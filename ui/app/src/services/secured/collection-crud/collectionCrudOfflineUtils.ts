@@ -175,3 +175,31 @@ export const applyCollectionUpsert = (
   upsertCollectionByIdDraft(collectionId, collection);
   void saveCollectionSnapshot(collectionId, collection);
 };
+
+export const projectCollectionCompetitorDisqualified = (
+  collectionId: string,
+  dogIdentification: string,
+) => {
+  const previous = getVisibleCollectionById(collectionId);
+
+  if (!previous) {
+    return;
+  }
+
+  applyCollectionUpsert(collectionId, {
+    ...previous,
+    obdx: {
+      competitors: previous.obdx.competitors.map((competitorScores) =>
+        competitorScores.competitor.dog.id === dogIdentification
+          ? {
+              ...competitorScores,
+              competitor: {
+                ...competitorScores.competitor,
+                scoresAllowed: false,
+              },
+            }
+          : competitorScores,
+      ),
+    },
+  });
+};

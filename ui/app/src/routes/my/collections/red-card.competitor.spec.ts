@@ -40,6 +40,12 @@ competitorTest.describe("Collection red card (write) - collector", () => {
         },
         assertOptimistic: async () => {
           await expect(dialog).toBeHidden();
+          await expect(
+            page.getByText(
+              "This competitor has been disqualified and cannot receive scores",
+            ),
+          ).toBeVisible();
+          await expect(redCardButton).toBeHidden();
         },
         assertRehydrated: async () => {
           await dismissPendingCollections(page);

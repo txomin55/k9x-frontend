@@ -15,6 +15,7 @@ import AtomButton, {
 import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
 import YellowCardDialog from "@/components/routes/my/collections/$id/obdx/yellow-card/YellowCardDialog";
 import RedCardDialog from "@/components/routes/my/collections/$id/obdx/red-card/RedCardDialog";
+import { projectCollectionCompetitorDisqualified } from "@/services/secured/collection-crud/collectionCrudOfflineUtils";
 import Page from "@/components/common/page/Page";
 import { EVENT_STATUS } from "@/utils/event";
 import { isDayAfterStageDateTo } from "@/utils/stage";
@@ -107,6 +108,8 @@ const applyPendingScores = ({
           };
     }),
   }));
+
+const DISQUALIFYING_YELLOW_CARDS = 2;
 
 export default function ObdxCollectionDetail() {
   const i18n = useI18n();
@@ -490,9 +493,20 @@ export default function ObdxCollectionDetail() {
             disabled={
               isPastStageEditWindow() || !isSelectedCompetitorScoresAllowed()
             }
-            onRegistered={(card) =>
-              addYellowCards(selectedCompetitor()?.value ?? "", [card])
-            }
+            onRegistered={(card) => {
+              const competitorId = selectedCompetitor()?.value ?? "";
+              addYellowCards(competitorId, [card]);
+
+              if (
+                (yellowCardsByCompetitor()[competitorId]?.length ?? 0) >=
+                DISQUALIFYING_YELLOW_CARDS
+              ) {
+                projectCollectionCompetitorDisqualified(
+                  params().id,
+                  competitorId,
+                );
+              }
+            }}
           />
 
           <RedCardDialog
