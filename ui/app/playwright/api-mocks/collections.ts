@@ -196,10 +196,11 @@ export const setupCollectionRedCard = (page: Page) => {
  * Stateful collections mocks: the score PUT persists into the detail so a
  * post-flush reload reflects it. The detail returns a single judge.
  */
-export const setupCollectionScoring = (page: Page) => {
-  const detail: CollectionResponseDTO = structuredClone(
-    defaultCollectionDetail,
-  );
+export const setupCollectionScoring = (
+  page: Page,
+  initialDetail: CollectionResponseDTO = defaultCollectionDetail,
+) => {
+  const detail: CollectionResponseDTO = structuredClone(initialDetail);
 
   return Promise.all([
     setRouteResponses(page, {

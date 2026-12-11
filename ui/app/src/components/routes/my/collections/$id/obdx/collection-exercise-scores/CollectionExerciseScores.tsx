@@ -3,7 +3,14 @@ import type {
   ExerciseResponseDTO,
   UpdateCollectionScoreRequestDTO,
 } from "@/services/secured/collection-crud/collectionCrud.types";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Index,
+  on,
+  Show,
+} from "solid-js";
 import AtomNumberInput from "@lib/components/atoms/number-input/AtomNumberInput";
 import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
 import yellowCardIcon from "@/assets/dogs/yellow-card.svg";
@@ -31,6 +38,14 @@ function CollectionExerciseScoreInput(props: {
   onCommitScore: (payload: UpdateCollectionScoreRequestDTO) => void;
 }) {
   const [rawValue, setRawValue] = createSignal(props.score.score);
+
+  createEffect(
+    on(
+      () => props.score.score,
+      (score) => setRawValue(score),
+      { defer: true },
+    ),
+  );
 
   const hasValue = () => Number.isFinite(rawValue());
 
@@ -95,21 +110,21 @@ export default (props: CollectionExerciseScoresProps) => {
           </span>
         </Show>
       </span>
-      <For each={props.scores}>
+      <Index each={props.scores}>
         {(score) => (
           <div class="collection-exercise-scores__score">
             <CollectionExerciseScoreInput
               competitorId={props.competitorId}
               eventId={props.eventId}
               exerciseId={props.exercise.id}
-              score={score}
+              score={score()}
               allowedValues={props.allowedValues}
               disabled={props.disabled}
               onCommitScore={props.onCommitScore}
             />
           </div>
         )}
-      </For>
+      </Index>
     </div>
   );
 };

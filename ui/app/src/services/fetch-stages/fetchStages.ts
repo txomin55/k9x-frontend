@@ -131,6 +131,12 @@ export const useStageById = (id: string, options?: TanstackCreateQuery) =>
     refetchOnMount: options?.refetchOnMount,
   });
 
+export const getClassificationRefetchInterval = (status?: string) => {
+  if (status === EVENT_STATUS.STARTED) return 5_000;
+  if (status === EVENT_STATUS.CREATED) return 30_000;
+  return false;
+};
+
 export const useEventClassification = (
   stageId: string,
   eventId: string,
@@ -142,7 +148,7 @@ export const useEventClassification = (
     refetchOnMount: options?.refetchOnMount,
     refetchInterval: (query: {
       state: { data?: StageEventClassificationResponseDTO };
-    }) => (query.state.data?.status === EVENT_STATUS.STARTED ? 5_000 : false),
+    }) => getClassificationRefetchInterval(query.state.data?.status),
   });
 
 export const getCachedStageById = (id: string) =>

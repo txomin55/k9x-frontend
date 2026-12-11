@@ -27,6 +27,7 @@ import {
   createMemo,
   createSignal,
   For,
+  Index,
   on,
   Show,
 } from "solid-js";
@@ -519,18 +520,18 @@ export default function ObdxCollectionDetail() {
           }}
         >
           <div class="collection-detail__exercises--rows">
-            <For each={collectionExercises()}>
+            <Index each={collectionExercises()}>
               {(exerciseScores) => (
                 <Show when={collectionData.data?.configuration}>
                   {(configuration) => (
                     <CollectionExerciseScore
                       competitorId={selectedCompetitor()?.value ?? ""}
                       eventId={params().id}
-                      exercise={exerciseScores.exercise}
+                      exercise={exerciseScores().exercise}
                       hasYellowCard={yellowCardExerciseIds().has(
-                        exerciseScores.exercise.id,
+                        exerciseScores().exercise.id,
                       )}
-                      scores={exerciseScores.scores.filter(
+                      scores={exerciseScores().scores.filter(
                         filterByEligibleJudges,
                       )}
                       allowedValues={configuration().allowedValues}
@@ -543,7 +544,7 @@ export default function ObdxCollectionDetail() {
                   )}
                 </Show>
               )}
-            </For>
+            </Index>
           </div>
         </div>
       </Show>
