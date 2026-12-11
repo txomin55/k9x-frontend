@@ -197,11 +197,11 @@ describe("RankingResults", () => {
     expect(mocks.navigate).toHaveBeenCalledWith({
       to: "/stages/$id/events/$eventId/classification",
       params: { id: "stage-2", eventId: "event-2" },
-      search: { competitors: "rex" },
+      search: { pinned: "rex" },
     });
   });
 
-  test("clicking a score opens that event's classification filtered by the competitor", () => {
+  test("clicking a score opens that event's classification with the competitor pinned", () => {
     const { container } = renderResults();
     expandGroup(container);
 
@@ -212,7 +212,7 @@ describe("RankingResults", () => {
     expect(mocks.navigate).toHaveBeenCalledWith({
       to: "/stages/$id/events/$eventId/classification",
       params: { id: "stage-1", eventId: "event-1" },
-      search: { competitors: "rex" },
+      search: { pinned: "rex" },
     });
   });
 

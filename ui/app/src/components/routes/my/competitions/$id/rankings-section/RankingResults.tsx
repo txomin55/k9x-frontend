@@ -64,8 +64,8 @@ export default function RankingResults(props: RankingResultsProps) {
   };
 
   /**
-   * A score opens that event's classification with the competitor preselected. The public classification page
-   * reads its filter from the `competitors` search param, keyed by dog identification.
+   * A score opens that event's full classification with the competitor pinned. The public classification page
+   * reads its pins from the `pinned` search param, keyed by dog identification.
    */
   const openClassification = (
     event: RankingClassificationEventResponseDTO,
@@ -74,7 +74,7 @@ export default function RankingResults(props: RankingResultsProps) {
     void navigate({
       to: "/stages/$id/events/$eventId/classification",
       params: { id: event.stageId, eventId: event.id },
-      search: { competitors: memberId },
+      search: { pinned: memberId },
     });
   };
 
