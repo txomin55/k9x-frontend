@@ -5,9 +5,10 @@ import AtomButton, {
 } from "@lib/components/atoms/button/AtomButton";
 import Carousel from "@lib/components/molecules/carousel/Carousel";
 import { useI18n } from "@/stores/i18n/i18n";
+import { useAuthUser } from "@/stores/auth/auth";
 import {
-  isWalkthroughDisabled,
-  setIsWalkthroughPending,
+  completeWalkthrough,
+  isWalkthroughPending,
 } from "@/components/global/app-shell/layout/walkthrough/walkthroughState";
 import breadcrumbsHint from "@/assets/miscelaneous/i_icon.webp";
 import loginHint from "@/assets/miscelaneous/walkthrough-login.webp";
@@ -17,17 +18,12 @@ import "@/components/global/app-shell/layout/walkthrough/styles.css";
 
 export default function WalkthroughDialog() {
   const i18n = useI18n();
+  const user = useAuthUser();
 
   const [open, setOpen] = createSignal(false);
-  const [dismissed, setDismissed] = createSignal(false);
 
   createEffect(() => {
-    if (isWalkthroughDisabled()) {
-      setIsWalkthroughPending(false);
-      return;
-    }
-
-    if (dismissed()) return;
+    if (!isWalkthroughPending()) return;
 
     const events = ["pointerup", "keydown", "wheel", "touchend", "scroll"];
     const openOnFirstInteraction = () => setOpen(true);
@@ -48,8 +44,7 @@ export default function WalkthroughDialog() {
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
     if (!isOpen) {
-      setDismissed(true);
-      setIsWalkthroughPending(false);
+      completeWalkthrough();
     }
   };
 
@@ -68,18 +63,22 @@ export default function WalkthroughDialog() {
         {i18n.t("GLOBAL.WALKTHROUGH.BREADCRUMBS_MESSAGE")}
       </p>
     </div>,
-    <div class="walkthrough__slide">
-      <figure class="walkthrough__figure">
-        <img
-          class="walkthrough__image"
-          src={loginHint}
-          alt={i18n.t("GLOBAL.WALKTHROUGH.LOGIN_IMAGE_ALT")}
-        />
-      </figure>
-      <p class="walkthrough__text">
-        {i18n.t("GLOBAL.WALKTHROUGH.LOGIN_FILTERS_MESSAGE")}
-      </p>
-    </div>,
+    ...(user()
+      ? []
+      : [
+          <div class="walkthrough__slide">
+            <figure class="walkthrough__figure">
+              <img
+                class="walkthrough__image"
+                src={loginHint}
+                alt={i18n.t("GLOBAL.WALKTHROUGH.LOGIN_IMAGE_ALT")}
+              />
+            </figure>
+            <p class="walkthrough__text">
+              {i18n.t("GLOBAL.WALKTHROUGH.LOGIN_FILTERS_MESSAGE")}
+            </p>
+          </div>,
+        ]),
     <div class="walkthrough__slide">
       <p class="walkthrough__text">
         {i18n.t("GLOBAL.WALKTHROUGH.OFFLINE_MESSAGE")}

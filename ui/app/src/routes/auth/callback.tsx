@@ -20,6 +20,7 @@ import { clearLocalFirstData } from "@/utils/local-first/storage/localFirstDatab
 import { logger } from "@/utils/logger/logger";
 import { processPendingTasks } from "@/utils/local-first/pending_tasks/pendingTasksRunner";
 import { resolveAppPath } from "@/utils/paths/app-paths";
+import { requestWalkthrough } from "@/components/global/app-shell/layout/walkthrough/walkthroughState";
 import { warmOfflineBundleInBackground } from "@/utils/service-worker/offline_bundle/warmOfflineBundle";
 
 const CALLBACK_PARAMS_KEY = "k9x_oauth_callback_params";
@@ -142,6 +143,7 @@ function AuthCallbackPage() {
         warmOfflineBundleInBackground({ force: true });
       }
 
+      requestWalkthrough();
       setStatus("loaded");
 
       await navigate({ to: readPostLoginRedirect() as "/", replace: true });
