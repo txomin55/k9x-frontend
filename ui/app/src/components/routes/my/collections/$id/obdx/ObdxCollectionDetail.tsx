@@ -520,31 +520,35 @@ export default function ObdxCollectionDetail() {
           }}
         >
           <div class="collection-detail__exercises--rows">
-            <Index each={collectionExercises()}>
-              {(exerciseScores) => (
-                <Show when={collectionData.data?.configuration}>
-                  {(configuration) => (
-                    <CollectionExerciseScore
-                      competitorId={selectedCompetitor()?.value ?? ""}
-                      eventId={params().id}
-                      exercise={exerciseScores().exercise}
-                      hasYellowCard={yellowCardExerciseIds().has(
-                        exerciseScores().exercise.id,
+            <Show when={selectedCompetitor()?.value} keyed>
+              {(competitorId) => (
+                <Index each={collectionExercises()}>
+                  {(exerciseScores) => (
+                    <Show when={collectionData.data?.configuration}>
+                      {(configuration) => (
+                        <CollectionExerciseScore
+                          competitorId={competitorId}
+                          eventId={params().id}
+                          exercise={exerciseScores().exercise}
+                          hasYellowCard={yellowCardExerciseIds().has(
+                            exerciseScores().exercise.id,
+                          )}
+                          scores={exerciseScores().scores.filter(
+                            filterByEligibleJudges,
+                          )}
+                          allowedValues={configuration().allowedValues}
+                          disabled={
+                            !isSelectedCompetitorScoresAllowed() ||
+                            isPastStageEditWindow()
+                          }
+                          onCommitScore={handleCommitScore}
+                        />
                       )}
-                      scores={exerciseScores().scores.filter(
-                        filterByEligibleJudges,
-                      )}
-                      allowedValues={configuration().allowedValues}
-                      disabled={
-                        !isSelectedCompetitorScoresAllowed() ||
-                        isPastStageEditWindow()
-                      }
-                      onCommitScore={handleCommitScore}
-                    />
+                    </Show>
                   )}
-                </Show>
+                </Index>
               )}
-            </Index>
+            </Show>
           </div>
         </div>
       </Show>
