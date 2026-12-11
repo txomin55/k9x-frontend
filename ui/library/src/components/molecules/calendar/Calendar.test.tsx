@@ -50,6 +50,21 @@ describe("Calendar", () => {
     expect(getByRole("button", { name: "Next month" })).toBeDisabled();
   });
 
+  test("opens on the current month when the range covers today", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(utc("2026-12-11"));
+
+    const { getByText } = render(() => (
+      <Calendar
+        range={{ from: utc("2026-11-11"), to: utc("2027-02-11") }}
+        locale="en-GB"
+      />
+    ));
+
+    expect(getByText("December 2026")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   test("marks the range boundaries and the days inside it", () => {
     const { container } = render(() => (
       <Calendar

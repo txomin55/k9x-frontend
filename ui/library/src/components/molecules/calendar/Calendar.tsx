@@ -64,8 +64,16 @@ export default function Calendar(props: CalendarProps) {
 
   const [internalMonth, setInternalMonth] = createSignal<number | undefined>();
 
+  const defaultMonth = () => {
+    const currentMonth = startOfUtcMonth(Date.now());
+    const isCurrentMonthInRange =
+      monthOrder(currentMonth) >= monthOrder(firstMonth()) &&
+      monthOrder(currentMonth) <= monthOrder(lastMonth());
+    return isCurrentMonthInRange ? currentMonth : firstMonth();
+  };
+
   const visibleMonth = createMemo(() => {
-    const selected = props.month ?? internalMonth() ?? firstMonth();
+    const selected = props.month ?? internalMonth() ?? defaultMonth();
     return clampMonth(selected, firstMonth(), lastMonth());
   });
 
