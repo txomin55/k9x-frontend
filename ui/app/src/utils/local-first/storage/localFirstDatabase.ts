@@ -63,15 +63,19 @@ const SESSION_INDEPENDENT_STORE_NAMES: LocalFirstStoreName[] = [
   LOCAL_FIRST_STORE_NAMES.notificationTranslations,
 ];
 
-export const clearLocalFirstData = async () => {
+export const clearLocalFirstData = async ({
+  keepPendingTasks = false,
+}: {
+  keepPendingTasks?: boolean;
+} = {}) => {
   const database = await getLocalFirstDatabase();
+  const keptStoreNames = keepPendingTasks
+    ? [...SESSION_INDEPENDENT_STORE_NAMES, LOCAL_FIRST_STORE_NAMES.pendingTasks]
+    : SESSION_INDEPENDENT_STORE_NAMES;
   await Promise.all(
     database.tables
       .filter(
-        (table) =>
-          !SESSION_INDEPENDENT_STORE_NAMES.includes(
-            table.name as LocalFirstStoreName,
-          ),
+        (table) => !keptStoreNames.includes(table.name as LocalFirstStoreName),
       )
       .map((table) => table.clear()),
   );

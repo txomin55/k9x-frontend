@@ -54,6 +54,19 @@ export const processPendingTasksInBackground = async () => {
       throw error;
     }
 
+    if (response.status === 401) {
+      await updatePendingTask(
+        task.id,
+        (currentTask) => ({
+          ...currentTask,
+          status: "failed",
+          updatedAt: Date.now(),
+        }),
+        storeOptions,
+      );
+      return;
+    }
+
     if (!response.ok) {
       await removePendingTask(task.id, storeOptions);
       continue;

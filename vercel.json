@@ -26,5 +26,11 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://k9x-backend.fly.dev/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

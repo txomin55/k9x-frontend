@@ -17,10 +17,17 @@ const CACHEABLE_EXTENSIONS =
 const PWA_BRANDING_ASSET_PATTERN =
   /(?:^|\/)(?:manifest\.webmanifest|k9x-(?:192|512)(?:-stg)?\.png)$/;
 
+const getApiProxyPath = (scope) =>
+  new URL("api/", scope.registration.scope).pathname;
+
 const isCacheableAssetRequest = (scope, request) => {
   const url = new URL(request.url);
 
   if (url.origin !== scope.location.origin) {
+    return false;
+  }
+
+  if (url.pathname.startsWith(getApiProxyPath(scope))) {
     return false;
   }
 

@@ -2,6 +2,7 @@ import {
   HttpRequestError,
   NetworkRequestError,
   rawRequest,
+  SessionExpiredError,
 } from "@/utils/http/client";
 import { logger } from "@/utils/logger/logger";
 import {
@@ -75,6 +76,15 @@ export const processPendingTasks = () => {
         await successHandler?.onSuccess?.(task);
         await removePendingTask(task.id);
       } catch (error) {
+        if (error instanceof SessionExpiredError) {
+          await updatePendingTask(task.id, (currentTask) => ({
+            ...currentTask,
+            status: "failed",
+            updatedAt: Date.now(),
+          }));
+          break;
+        }
+
         if (error instanceof NetworkRequestError) {
           try {
             const networkErrorHandler = pendingTaskHandlers.get(

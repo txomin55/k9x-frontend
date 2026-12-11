@@ -3,6 +3,8 @@ import {
   createSerializableRequest,
   HttpRequestError,
   rawRequest,
+  SessionExpiredError,
+  triggerInteractiveLogin,
 } from "@/utils/http/client";
 import {
   createPendingTaskId,
@@ -39,16 +41,52 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
 }) => {
   const body = method === "DELETE" && !sendsBody ? undefined : payload;
 
+  const queueTask = async () => {
+    const timestamp = Date.now();
+
+    await enqueuePendingTask({
+      attemptCount: 0,
+      entityId,
+      entityType,
+      id: createPendingTaskId({
+        entityId,
+        entityType,
+        method,
+        timestamp,
+      }),
+      method,
+      payload,
+      request: createSerializableRequest({
+        body,
+        method,
+        path: url,
+      }),
+      rollbackPayload,
+      sendsBody,
+      status: "pending",
+      timestamp,
+      updatedAt: timestamp,
+      url,
+    } satisfies PendingTask);
+  };
+
   if (!shouldQueueOfflineMutation()) {
     try {
       await rawRequest({
         body,
         method,
         path: url,
+        redirectOnSessionExpired: false,
       });
       await onCommitted?.();
       return;
     } catch (error) {
+      if (error instanceof SessionExpiredError) {
+        await queueTask();
+        triggerInteractiveLogin();
+        return;
+      }
+
       await rollback(rollbackPayload);
 
       if (error instanceof HttpRequestError) {
@@ -65,32 +103,7 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
     }
   }
 
-  const timestamp = Date.now();
-
-  await enqueuePendingTask({
-    attemptCount: 0,
-    entityId,
-    entityType,
-    id: createPendingTaskId({
-      entityId,
-      entityType,
-      method,
-      timestamp,
-    }),
-    method,
-    payload,
-    request: createSerializableRequest({
-      body,
-      method,
-      path: url,
-    }),
-    rollbackPayload,
-    sendsBody,
-    status: "pending",
-    timestamp,
-    updatedAt: timestamp,
-    url,
-  } satisfies PendingTask);
+  await queueTask();
 
   void requestPendingTasksBackgroundSync().catch(() => {});
   void processPendingTasks();

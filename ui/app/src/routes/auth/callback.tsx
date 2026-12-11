@@ -13,11 +13,12 @@ import {
   POST_LOGIN_REDIRECT_KEY,
 } from "@/utils/google-auth/googleAuth";
 import { useLogin } from "@/services/secured/do-login/doLogin";
-import { setUser } from "@/stores/auth/auth";
+import { setUser, startSession } from "@/stores/auth/auth";
 import { useI18n } from "@/stores/i18n/i18n";
 import { clearLocalFirstQueryCache } from "@/utils/local-first/query_snapshots/localFirstQueryCache";
 import { clearLocalFirstData } from "@/utils/local-first/storage/localFirstDatabase";
 import { logger } from "@/utils/logger/logger";
+import { processPendingTasks } from "@/utils/local-first/pending_tasks/pendingTasksRunner";
 import { resolveAppPath } from "@/utils/paths/app-paths";
 import { warmOfflineBundleInBackground } from "@/utils/service-worker/offline_bundle/warmOfflineBundle";
 
@@ -130,11 +131,12 @@ function AuthCallbackPage() {
       setStatus("loading");
 
       const token = await login.mutateAsync({ code });
-      globalThis.localStorage.setItem("k9x_access_token", token);
+      const isSameUser = startSession(token);
       clearLocalFirstQueryCache();
-      await clearLocalFirstData();
+      await clearLocalFirstData({ keepPendingTasks: isSameUser });
       clearCachedUserData();
       setUser(await fetchCachedUserData());
+      void processPendingTasks();
       globalThis.sessionStorage.removeItem(GOOGLE_OAUTH_STATE_KEY);
       if (!import.meta.env.DEV) {
         warmOfflineBundleInBackground({ force: true });

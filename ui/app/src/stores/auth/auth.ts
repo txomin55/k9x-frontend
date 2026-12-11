@@ -11,6 +11,34 @@ import { clearLocalFirstData } from "@/utils/local-first/storage/localFirstDatab
 import { createAppStore } from "@/utils/store/createAppStore";
 import { stripBasePath } from "@/utils/paths/app-paths";
 
+const SESSION_SUBJECT_KEY = "k9x_session_subject";
+
+const readTokenSubject = (token: string) => {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const subject: unknown = JSON.parse(globalThis.atob(payload)).sub;
+    return typeof subject === "string" ? subject : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const startSession = (token: string) => {
+  const subject = readTokenSubject(token);
+  const isSameSubject =
+    subject !== undefined &&
+    subject === globalThis.localStorage.getItem(SESSION_SUBJECT_KEY);
+
+  globalThis.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+  if (subject) {
+    globalThis.localStorage.setItem(SESSION_SUBJECT_KEY, subject);
+  } else {
+    globalThis.localStorage.removeItem(SESSION_SUBJECT_KEY);
+  }
+
+  return isSameSubject;
+};
+
 const { getState, setState, useAppStore } = createAppStore<AuthState>({
   user: null,
   loading: true,
@@ -93,6 +121,7 @@ const fetchUserIfAuthenticated = async (pathname: string) => {
 };
 
 const clearAuth = () => {
+  globalThis.localStorage.removeItem(SESSION_SUBJECT_KEY);
   clearCachedUserData();
   clearLocalFirstQueryCache();
   void clearLocalFirstData();
@@ -121,6 +150,7 @@ export {
   hasAccessToken,
   isOrganizer,
   setUser,
+  startSession,
   useAuthLoading,
   useAuthUser,
 };

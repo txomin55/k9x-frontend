@@ -27,10 +27,23 @@ vi.mock("@/utils/local-first/localFirstPolicy", () => ({
   shouldQueueOfflineMutation,
 }));
 
+const SessionExpiredError = vi.hoisted(
+  () =>
+    class SessionExpiredError extends HttpRequestError {
+      constructor(path: string) {
+        super(path, 401);
+        this.name = "SessionExpiredError";
+      }
+    },
+);
+const triggerInteractiveLogin = vi.hoisted(() => vi.fn());
+
 vi.mock("@/utils/http/client", () => ({
   createSerializableRequest,
   rawRequest,
   HttpRequestError,
+  SessionExpiredError,
+  triggerInteractiveLogin,
 }));
 
 vi.mock("@/utils/local-first/pending_tasks/pendingTasksStore", () => ({
@@ -62,6 +75,7 @@ describe("commitOptimisticMutation", () => {
     processPendingTasks.mockReset();
     requestPendingTasksBackgroundSync.mockReset();
     showToast.mockReset();
+    triggerInteractiveLogin.mockReset();
   });
 
   it("sends the mutation directly when the app is online", async () => {
@@ -83,6 +97,7 @@ describe("commitOptimisticMutation", () => {
       body: { name: "updated" },
       method: "PUT",
       path: "/api/competitions/1",
+      redirectOnSessionExpired: false,
     });
     expect(enqueuePendingTask).not.toHaveBeenCalled();
     expect(rollback).not.toHaveBeenCalled();
@@ -153,6 +168,7 @@ describe("commitOptimisticMutation", () => {
       body: { endpoint: "https://fcm/endpoint" },
       method: "DELETE",
       path: "/secured/notification-setup",
+      redirectOnSessionExpired: false,
     });
 
     shouldQueueOfflineMutation.mockReturnValue(true);
@@ -229,5 +245,67 @@ describe("commitOptimisticMutation", () => {
     expect(showToast).toHaveBeenCalledWith(
       "Stage cannot be deleted in its current state",
     );
+  });
+
+  it("queues the mutation instead of rolling back when the session expired, then asks to log in", async () => {
+    const rollback = vi.fn();
+
+    shouldQueueOfflineMutation.mockReturnValue(false);
+    rawRequest.mockRejectedValue(new SessionExpiredError("/secured/judges/1"));
+    createPendingTaskId.mockReturnValue("judge:1:PUT:1");
+    createSerializableRequest.mockReturnValue({
+      headers: {},
+      method: "PUT",
+      url: "https://api.example.test/secured/judges/1",
+    });
+    enqueuePendingTask.mockResolvedValue(undefined);
+
+    await expect(
+      commitOptimisticMutation({
+        entityId: "1",
+        entityType: "judge",
+        method: "PUT",
+        payload: { score: 9 },
+        rollback,
+        rollbackPayload: { entityId: "1" },
+        url: "/secured/judges/1",
+      }),
+    ).resolves.toBeUndefined();
+
+    expect(enqueuePendingTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "judge:1:PUT:1",
+        payload: { score: 9 },
+        status: "pending",
+      }),
+    );
+    expect(enqueuePendingTask.mock.invocationCallOrder[0]).toBeLessThan(
+      triggerInteractiveLogin.mock.invocationCallOrder[0],
+    );
+    expect(rollback).not.toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
+    expect(processPendingTasks).not.toHaveBeenCalled();
+  });
+
+  it("rolls back a 401 that is not an expired session", async () => {
+    const rollback = vi.fn();
+
+    shouldQueueOfflineMutation.mockReturnValue(false);
+    rawRequest.mockRejectedValue(
+      new HttpRequestError("/secured/stages/1", 401, "Not the organizer"),
+    );
+
+    await commitOptimisticMutation({
+      entityId: "1",
+      entityType: "stage",
+      method: "PUT",
+      rollback,
+      rollbackPayload: { entityId: "1" },
+      url: "/secured/stages/1",
+    });
+
+    expect(rollback).toHaveBeenCalledWith({ entityId: "1" });
+    expect(enqueuePendingTask).not.toHaveBeenCalled();
+    expect(triggerInteractiveLogin).not.toHaveBeenCalled();
   });
 });

@@ -16,6 +16,7 @@ export type RequestOptions = RequestShape<HeadersInit, string> & {
   body?: unknown;
   credentials?: RequestCredentials;
   path: string;
+  redirectOnSessionExpired?: boolean;
   responseType?: "auto" | "blob";
   retryOnUnauthorized?: boolean;
 };

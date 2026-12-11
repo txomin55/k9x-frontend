@@ -26,6 +26,13 @@ class HttpRequestError extends Error {
   }
 }
 
+class SessionExpiredError extends HttpRequestError {
+  constructor(path: string) {
+    super(path, 401, `Session expired for ${path}`);
+    this.name = "SessionExpiredError";
+  }
+}
+
 class NetworkRequestError extends Error {
   kind = "network" as const;
   path: string;
@@ -135,6 +142,7 @@ const rawRequest = async <TResponse>({
   headers,
   method = "GET",
   path,
+  redirectOnSessionExpired = true,
   responseType = "auto",
   retryOnUnauthorized = auth || path.startsWith("/secured/"),
 }: RequestOptions): Promise<TResponse> => {
@@ -165,26 +173,45 @@ const rawRequest = async <TResponse>({
     retryOnUnauthorized &&
     shouldAttemptSilentLogin(path)
   ) {
-    try {
-      const token = await refreshAccessToken();
-      globalThis.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    let token: string;
 
-      return rawRequest<TResponse>({
-        auth,
-        body,
-        headers: {
-          ...Object.fromEntries(new Headers(headers).entries()),
-          Authorization: `Bearer ${token}`,
-        },
-        method,
-        path,
-        responseType,
-        retryOnUnauthorized: false,
-      });
+    try {
+      token = await refreshAccessToken();
     } catch (error) {
-      triggerInteractiveLogin();
-      throw error;
+      if (!(error instanceof HttpRequestError && error.status === 401)) {
+        throw error;
+      }
+
+      if (redirectOnSessionExpired) {
+        triggerInteractiveLogin();
+      }
+      throw new SessionExpiredError(path);
     }
+
+    globalThis.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+
+    return rawRequest<TResponse>({
+      auth,
+      body,
+      credentials,
+      headers: {
+        ...Object.fromEntries(new Headers(headers).entries()),
+        Authorization: `Bearer ${token}`,
+      },
+      method,
+      path,
+      redirectOnSessionExpired,
+      responseType,
+      retryOnUnauthorized: false,
+    });
+  }
+
+  if (
+    response.status === 401 &&
+    path.startsWith("/secured/") &&
+    !globalThis.localStorage.getItem(ACCESS_TOKEN_KEY)
+  ) {
+    throw new SessionExpiredError(path);
   }
 
   if (!response.ok) {
@@ -278,9 +305,11 @@ const shouldAttemptSilentLogin = (path: string) => {
 
 export {
   HttpRequestError,
+  SessionExpiredError,
   loginWithToken,
   NetworkRequestError,
   rawRequest,
   refreshAccessToken,
+  triggerInteractiveLogin,
 };
 export { ACCESS_TOKEN_KEY, createSerializableRequest };

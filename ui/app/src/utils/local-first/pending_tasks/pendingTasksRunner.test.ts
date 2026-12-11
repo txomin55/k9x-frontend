@@ -7,11 +7,13 @@ const updatePendingTask = vi.fn();
 
 class HttpRequestError extends Error {}
 class NetworkRequestError extends Error {}
+class SessionExpiredError extends HttpRequestError {}
 
 vi.mock("@/utils/http/client", () => ({
   HttpRequestError,
   NetworkRequestError,
   rawRequest,
+  SessionExpiredError,
 }));
 
 vi.mock("@/utils/local-first/pending_tasks/pendingTasksStore", () => ({
@@ -169,5 +171,53 @@ describe("pendingTasksRunner", () => {
 
     unregisterBad();
     unregisterGood();
+  });
+
+  it("keeps the task and stops the queue when the session expired", async () => {
+    getRetryablePendingTasks.mockResolvedValue([
+      {
+        entityId: "1",
+        entityType: "judge",
+        id: "judge-1",
+        method: "PUT",
+        payload: { score: 9 },
+        status: "pending",
+        timestamp: 1,
+        updatedAt: 1,
+        url: "/secured/judges/1",
+      },
+      {
+        entityId: "2",
+        entityType: "judge",
+        id: "judge-2",
+        method: "PUT",
+        payload: { score: 7 },
+        status: "pending",
+        timestamp: 2,
+        updatedAt: 2,
+        url: "/secured/judges/2",
+      },
+    ]);
+    updatePendingTask.mockResolvedValue(undefined);
+    rawRequest.mockRejectedValueOnce(new SessionExpiredError());
+
+    const { processPendingTasks, registerPendingTaskHandler } = await import(
+      "@/utils/local-first/pending_tasks/pendingTasksRunner"
+    );
+
+    const onHttpError = vi.fn();
+    const unregister = registerPendingTaskHandler("judge", { onHttpError });
+
+    await processPendingTasks();
+
+    expect(rawRequest).toHaveBeenCalledTimes(1);
+    expect(onHttpError).not.toHaveBeenCalled();
+    expect(removePendingTask).not.toHaveBeenCalled();
+    const markFailed = updatePendingTask.mock.calls[1][1];
+    expect(markFailed({ id: "judge-1", status: "processing" })).toEqual(
+      expect.objectContaining({ status: "failed" }),
+    );
+
+    unregister();
   });
 });

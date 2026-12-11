@@ -100,4 +100,37 @@ describe("processPendingTasksInBackground", () => {
     expect(updatePendingTask).not.toHaveBeenCalled();
     expect(removePendingTask).not.toHaveBeenCalled();
   });
+
+  it("keeps the task and stops when the server rejects its credentials", async () => {
+    getRetryablePendingTasks.mockResolvedValue([
+      {
+        id: "task-3",
+        request: {
+          headers: { Authorization: "Bearer expired" },
+          method: "PUT",
+          url: "https://api.example.test/secured/judges/3",
+        },
+      },
+      {
+        id: "task-4",
+        request: {
+          headers: { Authorization: "Bearer expired" },
+          method: "PUT",
+          url: "https://api.example.test/secured/judges/4",
+        },
+      },
+    ]);
+    updatePendingTask.mockResolvedValue(undefined);
+    fetchMock.mockResolvedValue({ ok: false, status: 401 });
+
+    const { processPendingTasksInBackground } = await import(
+      "@/utils/service-worker/pending_tasks/processPendingTasksInBackground"
+    );
+
+    await processPendingTasksInBackground();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(removePendingTask).not.toHaveBeenCalled();
+    expect(updatePendingTask).toHaveBeenCalledTimes(2);
+  });
 });
