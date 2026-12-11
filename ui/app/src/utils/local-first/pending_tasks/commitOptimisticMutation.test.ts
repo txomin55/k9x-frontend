@@ -37,11 +37,22 @@ const SessionExpiredError = vi.hoisted(
     },
 );
 const triggerInteractiveLogin = vi.hoisted(() => vi.fn());
+const NetworkRequestError = vi.hoisted(
+  () =>
+    class NetworkRequestError extends Error {
+      constructor(path: string) {
+        super(`Network request failed for ${path}`);
+        this.name = "NetworkRequestError";
+      }
+    },
+);
+const schedulePendingTasksRetry = vi.hoisted(() => vi.fn());
 
 vi.mock("@/utils/http/client", () => ({
   createSerializableRequest,
   rawRequest,
   HttpRequestError,
+  NetworkRequestError,
   SessionExpiredError,
   triggerInteractiveLogin,
 }));
@@ -53,6 +64,7 @@ vi.mock("@/utils/local-first/pending_tasks/pendingTasksStore", () => ({
 
 vi.mock("@/utils/local-first/pending_tasks/pendingTasksRunner", () => ({
   processPendingTasks,
+  schedulePendingTasksRetry,
 }));
 
 vi.mock("@/utils/service-worker/pending_tasks/backgroundSync", () => ({
@@ -76,6 +88,7 @@ describe("commitOptimisticMutation", () => {
     requestPendingTasksBackgroundSync.mockReset();
     showToast.mockReset();
     triggerInteractiveLogin.mockReset();
+    schedulePendingTasksRetry.mockReset();
   });
 
   it("sends the mutation directly when the app is online", async () => {
@@ -308,4 +321,40 @@ describe("commitOptimisticMutation", () => {
     expect(enqueuePendingTask).not.toHaveBeenCalled();
     expect(triggerInteractiveLogin).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["a server outage", new HttpRequestError("/secured/judges/1", 503)],
+    ["a network failure", new NetworkRequestError("/secured/judges/1")],
+  ])(
+    "queues the mutation for retry instead of rolling back on %s",
+    async (_, error) => {
+      const rollback = vi.fn();
+
+      shouldQueueOfflineMutation.mockReturnValue(false);
+      rawRequest.mockRejectedValue(error);
+      createPendingTaskId.mockReturnValue("judge:1:PUT:1");
+      enqueuePendingTask.mockResolvedValue(undefined);
+      requestPendingTasksBackgroundSync.mockResolvedValue(true);
+
+      await expect(
+        commitOptimisticMutation({
+          entityId: "1",
+          entityType: "judge",
+          method: "PUT",
+          payload: { score: 9 },
+          rollback,
+          rollbackPayload: { entityId: "1" },
+          url: "/secured/judges/1",
+        }),
+      ).resolves.toBeUndefined();
+
+      expect(enqueuePendingTask).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "judge:1:PUT:1", status: "pending" }),
+      );
+      expect(requestPendingTasksBackgroundSync).toHaveBeenCalled();
+      expect(schedulePendingTasksRetry).toHaveBeenCalled();
+      expect(rollback).not.toHaveBeenCalled();
+      expect(showToast).not.toHaveBeenCalled();
+    },
+  );
 });

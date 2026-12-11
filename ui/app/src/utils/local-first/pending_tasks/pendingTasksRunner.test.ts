@@ -235,6 +235,55 @@ describe("pendingTasksRunner", () => {
     unregister();
   });
 
+  it("keeps the task, stops the queue and retries later when the server is down", async () => {
+    vi.useFakeTimers();
+    const task = {
+      entityId: "1",
+      entityType: "judge",
+      id: "judge-1",
+      method: "PUT",
+      payload: { score: 9 },
+      status: "pending",
+      timestamp: 1,
+      updatedAt: 1,
+      url: "/secured/judges/1",
+    };
+    getRetryablePendingTasks.mockResolvedValue([
+      task,
+      { ...task, id: "judge-2", url: "/secured/judges/2" },
+    ]);
+    updatePendingTask.mockResolvedValue(undefined);
+    rawRequest
+      .mockRejectedValueOnce(new HttpRequestError("/secured/judges/1", 503))
+      .mockResolvedValue(new Response(null, { status: 204 }));
+
+    const { processPendingTasks, registerPendingTaskHandler } = await import(
+      "@/utils/local-first/pending_tasks/pendingTasksRunner"
+    );
+
+    const onHttpError = vi.fn();
+    const unregister = registerPendingTaskHandler("judge", { onHttpError });
+
+    await processPendingTasks();
+
+    expect(rawRequest).toHaveBeenCalledTimes(1);
+    expect(onHttpError).not.toHaveBeenCalled();
+    expect(removePendingTask).not.toHaveBeenCalled();
+    const markFailed = updatePendingTask.mock.calls[1][1];
+    expect(markFailed({ id: "judge-1", status: "processing" })).toEqual(
+      expect.objectContaining({ status: "failed" }),
+    );
+
+    await vi.advanceTimersByTimeAsync(30 * 1000);
+
+    expect(rawRequest).toHaveBeenCalledTimes(3);
+    expect(removePendingTask).toHaveBeenCalledWith("judge-1");
+    expect(onHttpError).not.toHaveBeenCalled();
+
+    unregister();
+    vi.useRealTimers();
+  });
+
   describe("tasks the server rejected during background sync", () => {
     const rejectedJudgeTask = {
       attemptCount: 1,

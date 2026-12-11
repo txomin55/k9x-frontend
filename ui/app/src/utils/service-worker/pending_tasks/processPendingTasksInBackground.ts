@@ -1,4 +1,5 @@
 import { extractErrorMessage } from "@/utils/http/extractErrorMessage";
+import { isTransientHttpStatus } from "@/utils/http/isTransientHttpStatus";
 import {
   getRetryablePendingTasks,
   removePendingTask,
@@ -11,9 +12,6 @@ const STALE_PROCESSING_MS = 60 * 1000;
 const storeOptions = {
   skipPersistenceCheck: true,
 } as const;
-
-const isTransientHttpStatus = (status: number) =>
-  status === 408 || status === 429 || status >= 500;
 
 const markTaskFailed = (taskId: string) =>
   updatePendingTask(

@@ -2,17 +2,22 @@ import { shouldQueueOfflineMutation } from "@/utils/local-first/localFirstPolicy
 import {
   createSerializableRequest,
   HttpRequestError,
+  NetworkRequestError,
   rawRequest,
   SessionExpiredError,
   triggerInteractiveLogin,
 } from "@/utils/http/client";
+import { isTransientHttpStatus } from "@/utils/http/isTransientHttpStatus";
 import {
   createPendingTaskId,
   enqueuePendingTask,
   type PendingTask,
   type PendingTaskMethod,
 } from "@/utils/local-first/pending_tasks/pendingTasksStore";
-import { processPendingTasks } from "@/utils/local-first/pending_tasks/pendingTasksRunner";
+import {
+  processPendingTasks,
+  schedulePendingTasksRetry,
+} from "@/utils/local-first/pending_tasks/pendingTasksRunner";
 import { requestPendingTasksBackgroundSync } from "@/utils/service-worker/pending_tasks/backgroundSync";
 import { showToast } from "@/stores/toast/toast";
 
@@ -84,6 +89,17 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
       if (error instanceof SessionExpiredError) {
         await queueTask();
         triggerInteractiveLogin();
+        return;
+      }
+
+      if (
+        error instanceof NetworkRequestError ||
+        (error instanceof HttpRequestError &&
+          isTransientHttpStatus(error.status))
+      ) {
+        await queueTask();
+        void requestPendingTasksBackgroundSync().catch(() => {});
+        schedulePendingTasksRetry();
         return;
       }
 

@@ -4,9 +4,13 @@ import {
   rawRequest,
   SessionExpiredError,
 } from "@/utils/http/client";
+import { isTransientHttpStatus } from "@/utils/http/isTransientHttpStatus";
 import { logger } from "@/utils/logger/logger";
 import { showToast } from "@/stores/toast/toast";
-import { PENDING_TASKS_REJECTED_MESSAGE } from "@/utils/service-worker/pending_tasks/backgroundSync";
+import {
+  PENDING_TASKS_REJECTED_MESSAGE,
+  requestPendingTasksBackgroundSync,
+} from "@/utils/service-worker/pending_tasks/backgroundSync";
 import {
   getRejectedPendingTasks,
   getRetryablePendingTasks,
@@ -21,6 +25,18 @@ import type {
 export type { PendingTaskHandler } from "@/utils/local-first/pending_tasks/pendingTasks.types";
 
 const STALE_PROCESSING_MS = 60 * 1000;
+const TRANSIENT_FAILURE_RETRY_MS = 30 * 1000;
+
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+export const schedulePendingTasksRetry = () => {
+  if (retryTimer) return;
+
+  retryTimer = setTimeout(() => {
+    retryTimer = undefined;
+    void processPendingTasks();
+  }, TRANSIENT_FAILURE_RETRY_MS);
+};
 
 let currentRunPromise: Promise<void> | undefined;
 
@@ -145,11 +161,26 @@ export const processPendingTasks = () => {
               status: "failed",
               updatedAt: Date.now(),
             }));
+            schedulePendingTasksRetry();
           } catch (handlerError) {
             await discardPendingTask(task, handlerError);
             continue;
           }
 
+          break;
+        }
+
+        if (
+          error instanceof HttpRequestError &&
+          isTransientHttpStatus(error.status)
+        ) {
+          await updatePendingTask(task.id, (currentTask) => ({
+            ...currentTask,
+            status: "failed",
+            updatedAt: Date.now(),
+          }));
+          void requestPendingTasksBackgroundSync().catch(() => {});
+          schedulePendingTasksRetry();
           break;
         }
 
