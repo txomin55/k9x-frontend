@@ -35,7 +35,13 @@ vi.mock("@/services/secured/collection-crud/collectionCrud", () => ({
 }));
 
 vi.mock("@lib/components/atoms/select/AtomSelect", () => ({
-  default: () => <div />,
+  default: (props: { options: { label: string; value: string }[] }) => (
+    <ul>
+      {props.options.map((option) => (
+        <li>{option.label}</li>
+      ))}
+    </ul>
+  ),
 }));
 
 vi.mock(
@@ -154,5 +160,15 @@ describe("collection detail route", () => {
     await waitFor(() => {
       expect(getScoreInput()).toHaveValue(2);
     });
+  });
+
+  test("shows each competitor's running order next to its name", async () => {
+    const [collectionData] = createSignal(createCollection(1));
+    mocks.collectionDataAccessor = collectionData;
+
+    const Component = Route.options.component as () => JSX.Element;
+    render(() => <Component />);
+
+    expect(await screen.findByText("#1 Dog 1")).toBeInTheDocument();
   });
 });

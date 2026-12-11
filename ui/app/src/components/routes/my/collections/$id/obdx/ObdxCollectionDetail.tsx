@@ -31,6 +31,7 @@ import type {
   ExerciseScoresResponseDTO,
   UpdateCollectionScoreRequestDTO,
 } from "@/services/secured/collection-crud/collectionCrud.types";
+import type { EventCompetitorResponseDTO } from "@/services/secured/event-crud/eventCrud.types";
 import "./styles.css";
 
 const getJudgeShortName = (name: string) => {
@@ -48,6 +49,12 @@ const getJudgeShortName = (name: string) => {
 
   return `${firstName.charAt(0)}. ${lastNames.join(" ")}`;
 };
+
+export const getCompetitorOptionLabel = ({
+  dog,
+  position,
+}: Pick<EventCompetitorResponseDTO, "dog" | "position">) =>
+  position > 0 ? `#${position} ${dog.name}` : dog.name;
 
 const getPendingScoreKey = ({
   dogIdentification,
@@ -136,7 +143,7 @@ export default function ObdxCollectionDetail() {
       .flatMap((c) => {
         return [
           {
-            label: c.competitor.dog.name,
+            label: getCompetitorOptionLabel(c.competitor),
             value: c.competitor.dog.id,
             preLabel: (
               <ScoresCompetitorPreLabel
