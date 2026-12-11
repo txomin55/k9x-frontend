@@ -23,6 +23,27 @@
   border-radius: var(--radius-md);
 }
 
+.dog-detail__info {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.dog-detail__info-title {
+  margin: 0;
+  padding: var(--unit-1) var(--unit-2);
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+.dog-detail__info-content {
+  padding: var(--unit-1) var(--unit-2) var(--unit-2);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  line-height: var(--text-body-line-height);
+}
+
 /* The facts wrap into as many columns as fit, so a phone reads them as one list and a laptop as a grid. */
 .dog-detail__facts {
   display: grid;

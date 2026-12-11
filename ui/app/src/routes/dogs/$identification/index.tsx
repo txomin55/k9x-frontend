@@ -1,11 +1,9 @@
-import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import AtomSkeleton from "@lib/components/atoms/skeleton/AtomSkeleton";
 import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   createEffect,
   createMemo,
-  createSignal,
   For,
   Show,
   Suspense,
@@ -140,13 +138,22 @@ function DogDetailTabs(props: { bio: JSX.Element; country?: IdNameDTO }) {
   );
 }
 
+function DogInfoCard(props: { children: JSX.Element }) {
+  const i18n = useI18n();
+
+  return (
+    <section class="dog-detail__info">
+      <h2 class="dog-detail__info-title">{i18n.t("DOGS.DETAIL.INFO")}</h2>
+      <div class="dog-detail__info-content">{props.children}</div>
+    </section>
+  );
+}
+
 /**
  * Reuses the real page's boxes so swapping in the data shifts no layout. It carries no `Page` of its own,
  * so it serves both the route-level fallback and the in-page one, where the frame is already on screen.
  */
 function PublicDogDetailSkeleton() {
-  const i18n = useI18n();
-
   return (
     <div class="dog-detail">
       <div class="dog-detail__heading">
@@ -154,26 +161,22 @@ function PublicDogDetailSkeleton() {
       </div>
       <DogDetailTabs
         bio={
-          <AtomCollapsible
-            open
-            trigger={<span>{i18n.t("DOGS.DETAIL.INFO")}</span>}
-            content={
-              <dl class="dog-detail__facts">
-                <For each={Array.from({ length: FACT_COUNT })}>
-                  {() => (
-                    <div class="dog-detail__fact">
-                      <dt class="text-caption-sm">
-                        <AtomSkeleton width="50%" />
-                      </dt>
-                      <dd class="text-body-sm">
-                        <AtomSkeleton width="80%" />
-                      </dd>
-                    </div>
-                  )}
-                </For>
-              </dl>
-            }
-          />
+          <DogInfoCard>
+            <dl class="dog-detail__facts">
+              <For each={Array.from({ length: FACT_COUNT })}>
+                {() => (
+                  <div class="dog-detail__fact">
+                    <dt class="text-caption-sm">
+                      <AtomSkeleton width="50%" />
+                    </dt>
+                    <dd class="text-body-sm">
+                      <AtomSkeleton width="80%" />
+                    </dd>
+                  </div>
+                )}
+              </For>
+            </dl>
+          </DogInfoCard>
         }
       />
     </div>
@@ -185,7 +188,6 @@ function PublicDogDetailPage() {
   const params = Route.useParams();
   const dogQuery = usePublicDog(() => params().identification);
   const dog = () => dogQuery.data;
-  const [isInfoOpen, setInfoOpen] = createSignal(true);
 
   /**
    * "No such dog" is only true once the request is done: a query that is still pending — or errored, which
@@ -277,23 +279,18 @@ function PublicDogDetailPage() {
               <DogDetailTabs
                 country={detail().country}
                 bio={
-                  <AtomCollapsible
-                    open={isInfoOpen()}
-                    onOpenChange={setInfoOpen}
-                    trigger={<span>{i18n.t("DOGS.DETAIL.INFO")}</span>}
-                    content={
-                      <dl class="dog-detail__facts">
-                        <For each={facts(detail())}>
-                          {(fact) => (
-                            <div class="dog-detail__fact">
-                              <dt class="text-caption-sm">{fact.label}</dt>
-                              <dd class="text-body-sm">{fact.value}</dd>
-                            </div>
-                          )}
-                        </For>
-                      </dl>
-                    }
-                  />
+                  <DogInfoCard>
+                    <dl class="dog-detail__facts">
+                      <For each={facts(detail())}>
+                        {(fact) => (
+                          <div class="dog-detail__fact">
+                            <dt class="text-caption-sm">{fact.label}</dt>
+                            <dd class="text-body-sm">{fact.value}</dd>
+                          </div>
+                        )}
+                      </For>
+                    </dl>
+                  </DogInfoCard>
                 }
               />
             </div>
