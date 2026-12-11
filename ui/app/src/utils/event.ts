@@ -4,6 +4,7 @@ import type {
 } from "@/services/secured/event-crud/eventCrud.types";
 import { SCORE_CALCULATION } from "@/services/secured/event-crud/eventCrud.types";
 import { oneWeekBefore, oneWeekFromNow } from "@/utils/date";
+import { isStageLive } from "@/utils/stage";
 
 /**
  * The category is mandatory on the backend and drives the event's rank score, so an event that carries none
@@ -72,8 +73,19 @@ export function canSeeClassification(status: string) {
   ].includes(status);
 }
 
-export function canSeeCompetitorScores(eventStatus: string) {
-  return [EVENT_STATUS.STARTED, EVENT_STATUS.FINISHED].includes(eventStatus);
+export function canSeeCompetitorScores(
+  eventStatus: string,
+  stageStatus?: string,
+) {
+  if ([EVENT_STATUS.STARTED, EVENT_STATUS.FINISHED].includes(eventStatus)) {
+    return true;
+  }
+
+  return (
+    eventStatus === EVENT_STATUS.CREATED &&
+    !!stageStatus &&
+    isStageLive(stageStatus)
+  );
 }
 
 export function canAcceptCompetitorEnroll(competitorStatus: string) {

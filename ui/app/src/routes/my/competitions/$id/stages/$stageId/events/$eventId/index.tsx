@@ -103,6 +103,7 @@ function CompetitionObdxEventDetailBody(props: {
   onDelete: () => void;
   onUpdate: (eventId: string, event: UpdateEventRequestDTO) => void;
   stageDateFrom?: number;
+  stageStatus?: string;
   suggestedCommissioner?: string;
 }) {
   const i18n = useI18n();
@@ -1053,6 +1054,7 @@ function CompetitionObdxEventDetailBody(props: {
           competitorDialogDraft={competitorDialogDraft()}
           competitors={draftEvent().competitors}
           eventStatus={props.event().status}
+          stageStatus={props.stageStatus}
           editingCompetitorId={editingCompetitorId()}
           isCreatingCompetitor={isCreatingCompetitor()}
           isEditing={canManageCompetitors()}
@@ -1614,6 +1616,7 @@ function CompetitionEventDetailPage() {
           onDelete={onDelete}
           onUpdate={onUpdate}
           stageDateFrom={getStageDateFrom()}
+          stageStatus={stage()?.status}
           suggestedCommissioner={getSuggestedCommissioner()}
         />
       )}

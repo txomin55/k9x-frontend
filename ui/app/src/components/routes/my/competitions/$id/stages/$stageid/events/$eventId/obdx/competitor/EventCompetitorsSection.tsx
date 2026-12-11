@@ -53,6 +53,7 @@ type EventCompetitorsSectionProps = {
   competitorDialogDraft: EventCompetitorDetail | null;
   competitors: EventCompetitorDetail[];
   eventStatus: string;
+  stageStatus?: string;
   editingCompetitorId: string | null;
   isCreatingCompetitor: boolean;
   isEditing: boolean;
@@ -257,7 +258,9 @@ export default function EventCompetitorsSection(
       </div>
     ) : (
       <>
-        <Show when={canSeeCompetitorScores(props.eventStatus)}>
+        <Show
+          when={canSeeCompetitorScores(props.eventStatus, props.stageStatus)}
+        >
           <AtomButton
             type={BUTTON_TYPES.PRIMARY}
             onClick={() =>
@@ -339,7 +342,9 @@ export default function EventCompetitorsSection(
       </div>
     ) : (
       <div class="list-table__actions">
-        <Show when={canSeeCompetitorScores(props.eventStatus)}>
+        <Show
+          when={canSeeCompetitorScores(props.eventStatus, props.stageStatus)}
+        >
           <AtomButton
             type={BUTTON_TYPES.PRIMARY}
             onClick={() =>
