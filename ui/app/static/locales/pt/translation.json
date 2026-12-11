@@ -557,7 +557,7 @@
   "MY.COLLECTIONS.DETAIL.EXERCISE": "Exercício",
   "MY.COLLECTIONS.DETAIL.SELECT_EXERCISE": "Exercício",
   "MY.COLLECTIONS.DETAIL.ALLOWED_VALUES_BETWEEN": "Valores permitidos entre",
-  "MY.COLLECTIONS.DETAIL.SCORES_NOT_ALLOWED": "Este competidor não pode ter pontuações porque não compete",
+  "MY.COLLECTIONS.DETAIL.SCORES_NOT_ALLOWED": "Este competidor foi desclassificado e não pode receber pontuações",
   "MY.COLLECTIONS.DETAIL.EDIT_WINDOW_CLOSED": "Este evento já terminou, pelo que as pontuações já não podem ser modificadas",
   "MY.COLLECTIONS.DETAIL.READY": "P",
   "MY.COLLECTIONS.DETAIL.YELLOW_CARD.BUTTON": "Cartão amarelo",

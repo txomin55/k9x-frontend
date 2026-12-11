@@ -3,8 +3,10 @@ import type {
   ExerciseResponseDTO,
   UpdateCollectionScoreRequestDTO,
 } from "@/services/secured/collection-crud/collectionCrud.types";
-import { createMemo, createSignal, For } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import AtomNumberInput from "@lib/components/atoms/number-input/AtomNumberInput";
+import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
+import yellowCardIcon from "@/assets/dogs/yellow-card.svg";
 import i18n from "i18next";
 import "./styles.css";
 
@@ -12,6 +14,7 @@ interface CollectionExerciseScoresProps {
   competitorId: string;
   eventId: string;
   exercise: ExerciseResponseDTO;
+  hasYellowCard?: boolean;
   scores: CollectionScoreResponseDTO[];
   allowedValues: number[];
   disabled?: boolean;
@@ -83,6 +86,14 @@ export default (props: CollectionExerciseScoresProps) => {
     <div class="collection-exercise-scores">
       <span class="collection-exercise-scores__exercise">
         {props.exercise.name}
+        <Show when={props.hasYellowCard}>
+          <span class="collection-exercise-scores__yellow-card">
+            <AtomSvgIcon
+              src={yellowCardIcon}
+              alt={i18n.t("MY.COLLECTIONS.DETAIL.YELLOW_CARD.BUTTON")}
+            />
+          </span>
+        </Show>
       </span>
       <For each={props.scores}>
         {(score) => (

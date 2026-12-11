@@ -22,7 +22,16 @@ import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import { isOrganizer } from "@/stores/auth/auth";
 import { isUnknownJudge, UNKNOWN_JUDGE_LABEL } from "@/utils/judge";
 import { useI18n } from "@/stores/i18n/i18n";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  on,
+  Show,
+} from "solid-js";
+import { fetchYellowCards } from "@/services/secured/yellow-card-crud/yellowCardCrud";
+import type { YellowCardResponseDTO } from "@/services/secured/yellow-card-crud/yellowCardCrud.types";
 import ScoresCompetitorPreLabel from "@/components/routes/my/collections/$id/obdx/scores-competitor-pre-label/ScoresCompetitorPreLabel";
 import DisciplineIcon from "@/components/common/discipline-icon/DisciplineIcon";
 import CollectionExerciseScore from "@/components/routes/my/collections/$id/obdx/collection-exercise-scores/CollectionExerciseScores";
@@ -174,6 +183,56 @@ export default function ObdxCollectionDetail() {
       collectionData.data?.obdx.competitors.find(
         (c) => c.competitor.dog.id === selectedCompetitor()?.value,
       )?.competitor.scoresAllowed !== false,
+  );
+
+  const [yellowCardsByCompetitor, setYellowCardsByCompetitor] = createSignal<
+    Record<string, YellowCardResponseDTO[]>
+  >({});
+
+  const addYellowCards = (
+    competitorId: string,
+    cards: YellowCardResponseDTO[],
+  ) =>
+    setYellowCardsByCompetitor((current) => {
+      const merged = [...(current[competitorId] ?? [])];
+
+      for (const card of cards) {
+        const exists = merged.some(
+          (existing) =>
+            existing.exercise.id === card.exercise.id &&
+            existing.judge.id === card.judge.id,
+        );
+
+        if (!exists) {
+          merged.push(card);
+        }
+      }
+
+      return { ...current, [competitorId]: merged };
+    });
+
+  createEffect(
+    on(
+      () => selectedCompetitor()?.value,
+      (competitorId) => {
+        if (!competitorId || isOffline()) {
+          return;
+        }
+
+        fetchYellowCards(params().id, competitorId)
+          .then((cards) => addYellowCards(competitorId, cards))
+          .catch(() => undefined);
+      },
+    ),
+  );
+
+  const yellowCardExerciseIds = createMemo(
+    () =>
+      new Set(
+        (
+          yellowCardsByCompetitor()[selectedCompetitor()?.value ?? ""] ?? []
+        ).map((card) => card.exercise.id),
+      ),
   );
 
   const markCompetitorAsSeen = (opt: AtomSelectOption | null) => {
@@ -357,46 +416,6 @@ export default function ObdxCollectionDetail() {
         </span>
       </div>
 
-      <div class="obdx-collection-detail__competitor">
-        <AtomSelect
-          label={i18n.t("MY.COLLECTIONS.DETAIL.COMPETITORS")}
-          placeholder={i18n.t("MY.COLLECTIONS.DETAIL.SELECT_COMPETITOR")}
-          options={collectionCompetitors()}
-          value={selectedCompetitor()}
-          onChange={markCompetitorAsSeen}
-        />
-
-        <YellowCardDialog
-          eventId={params().id}
-          competitorId={
-            isSelectedCompetitorScoresAllowed()
-              ? (selectedCompetitor()?.value ?? "")
-              : ""
-          }
-          competitors={collectionData.data?.obdx.competitors ?? []}
-          judgesIds={search().judgesIds}
-          canChooseJudge={isOrganizer()}
-          disabled={
-            isPastStageEditWindow() || !isSelectedCompetitorScoresAllowed()
-          }
-        />
-
-        <RedCardDialog
-          eventId={params().id}
-          competitorId={
-            isSelectedCompetitorScoresAllowed()
-              ? (selectedCompetitor()?.value ?? "")
-              : ""
-          }
-          competitors={collectionData.data?.obdx.competitors ?? []}
-          judgesIds={search().judgesIds}
-          canChooseJudge={isOrganizer()}
-          disabled={
-            isPastStageEditWindow() || !isSelectedCompetitorScoresAllowed()
-          }
-        />
-      </div>
-
       <Show
         when={
           selectedCompetitor() &&
@@ -419,6 +438,65 @@ export default function ObdxCollectionDetail() {
         </ConfirmActionButton>
       </Show>
 
+      <div
+        class="obdx-collection-detail__sticky"
+        style={{
+          "--collection-detail-exercises-columns": exercisesGridTemplate(),
+        }}
+      >
+        <div class="obdx-collection-detail__competitor">
+          <AtomSelect
+            label={i18n.t("MY.COLLECTIONS.DETAIL.COMPETITORS")}
+            placeholder={i18n.t("MY.COLLECTIONS.DETAIL.SELECT_COMPETITOR")}
+            options={collectionCompetitors()}
+            value={selectedCompetitor()}
+            onChange={markCompetitorAsSeen}
+          />
+
+          <YellowCardDialog
+            eventId={params().id}
+            competitorId={
+              isSelectedCompetitorScoresAllowed()
+                ? (selectedCompetitor()?.value ?? "")
+                : ""
+            }
+            competitors={collectionData.data?.obdx.competitors ?? []}
+            judgesIds={search().judgesIds}
+            canChooseJudge={isOrganizer()}
+            disabled={
+              isPastStageEditWindow() || !isSelectedCompetitorScoresAllowed()
+            }
+            onRegistered={(card) =>
+              addYellowCards(selectedCompetitor()?.value ?? "", [card])
+            }
+          />
+
+          <RedCardDialog
+            eventId={params().id}
+            competitorId={
+              isSelectedCompetitorScoresAllowed()
+                ? (selectedCompetitor()?.value ?? "")
+                : ""
+            }
+            competitors={collectionData.data?.obdx.competitors ?? []}
+            judgesIds={search().judgesIds}
+            canChooseJudge={isOrganizer()}
+            disabled={
+              isPastStageEditWindow() || !isSelectedCompetitorScoresAllowed()
+            }
+          />
+        </div>
+
+        <Show when={selectedCompetitor()}>
+          <div class="collection-detail__exercises--headers">
+            <span>{i18n.t("MY.COLLECTIONS.DETAIL.EXERCISE")}</span>
+            <For each={collectionJudges()}>
+              {(score) => <span>{getJudgeShortName(score.judge.name)}</span>}
+            </For>
+          </div>
+        </Show>
+      </div>
+
       <Show when={selectedCompetitor()}>
         <Show
           when={isPastStageEditWindow()}
@@ -440,12 +518,6 @@ export default function ObdxCollectionDetail() {
             "--collection-detail-exercises-columns": exercisesGridTemplate(),
           }}
         >
-          <div class="collection-detail__exercises--headers">
-            <span>{i18n.t("MY.COLLECTIONS.DETAIL.EXERCISE")}</span>
-            <For each={collectionJudges()}>
-              {(score) => <span>{getJudgeShortName(score.judge.name)}</span>}
-            </For>
-          </div>
           <div class="collection-detail__exercises--rows">
             <For each={collectionExercises()}>
               {(exerciseScores) => (
@@ -455,6 +527,9 @@ export default function ObdxCollectionDetail() {
                       competitorId={selectedCompetitor()?.value ?? ""}
                       eventId={params().id}
                       exercise={exerciseScores.exercise}
+                      hasYellowCard={yellowCardExerciseIds().has(
+                        exerciseScores.exercise.id,
+                      )}
                       scores={exerciseScores.scores.filter(
                         filterByEligibleJudges,
                       )}

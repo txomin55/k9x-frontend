@@ -40,6 +40,12 @@ competitorTest.describe("Collection yellow card (write) - collector", () => {
         },
         assertOptimistic: async () => {
           await expect(dialog).toBeHidden();
+          await expect(page.getByText("Yellow card registered")).toBeVisible();
+          await expect(
+            page
+              .locator(".collection-exercise-scores")
+              .getByRole("img", { name: "Yellow card" }),
+          ).toBeVisible();
         },
         assertRehydrated: async () => {
           await dismissPendingCollections(page);

@@ -14,6 +14,7 @@ import {
 import type { RedCardResponseDTO } from "@/services/secured/red-card-crud/redCardCrud.types";
 import type { CompetitorScoresResponseDTO } from "@/services/secured/collection-crud/collectionCrud.types";
 import { useI18n } from "@/stores/i18n/i18n";
+import { showToast } from "@/stores/toast/toast";
 import redCardIcon from "@/assets/dogs/red-card.svg";
 import "./styles.css";
 
@@ -105,6 +106,7 @@ export default function RedCardDialog(props: RedCardDialogProps) {
       judgeId: judge.value,
     });
 
+    showToast(i18n.t("MY.COLLECTIONS.DETAIL.RED_CARD.REGISTERED"));
     setSelectedExercise(undefined);
     setIsOpen(false);
   };

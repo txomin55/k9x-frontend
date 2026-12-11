@@ -14,6 +14,7 @@ import {
 import type { YellowCardResponseDTO } from "@/services/secured/yellow-card-crud/yellowCardCrud.types";
 import type { CompetitorScoresResponseDTO } from "@/services/secured/collection-crud/collectionCrud.types";
 import { useI18n } from "@/stores/i18n/i18n";
+import { showToast } from "@/stores/toast/toast";
 import yellowCardIcon from "@/assets/dogs/yellow-card.svg";
 import "./styles.css";
 
@@ -24,6 +25,7 @@ type YellowCardDialogProps = {
   judgesIds: string[];
   canChooseJudge: boolean;
   disabled?: boolean;
+  onRegistered?: (card: YellowCardResponseDTO) => void;
 };
 
 export default function YellowCardDialog(props: YellowCardDialogProps) {
@@ -121,6 +123,12 @@ export default function YellowCardDialog(props: YellowCardDialogProps) {
       judgeId: judge.value,
     });
 
+    props.onRegistered?.({
+      exercise: { id: exercise.value, name: exercise.label },
+      judge: { id: judge.value, name: judge.label },
+      timestamp: Date.now(),
+    });
+    showToast(i18n.t("MY.COLLECTIONS.DETAIL.YELLOW_CARD.REGISTERED"));
     setSelectedExercise(undefined);
     setIsOpen(false);
   };
