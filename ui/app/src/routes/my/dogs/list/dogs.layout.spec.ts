@@ -73,20 +73,18 @@ competitorTest.describe("My dogs - list layout", () => {
       const offsets = await page
         .locator(".virtual-card-grid .card")
         .evaluateAll((cards) =>
-          [".card__content", ".card__actions"].map(
-            (selector) => [
-              ...new Set(
-                cards.map((card) =>
-                  Math.round(
-                    (
-                      card.querySelector(selector) as HTMLElement
-                    ).getBoundingClientRect().top -
-                      card.getBoundingClientRect().top,
-                  ),
+          [".card__content", ".card__actions"].map((selector) => [
+            ...new Set(
+              cards.map((card) =>
+                Math.round(
+                  (
+                    card.querySelector(selector) as HTMLElement
+                  ).getBoundingClientRect().top -
+                    card.getBoundingClientRect().top,
                 ),
               ),
-            ],
-          ),
+            ),
+          ]),
         );
 
       for (const offset of offsets) expect(offset).toHaveLength(1);

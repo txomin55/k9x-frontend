@@ -12,7 +12,8 @@
   flex: none;
 }
 
-.extraction-log > .atom-collapsible:has(> .atom-collapsible__content[data-expanded]) {
+.extraction-log
+  > .atom-collapsible:has(> .atom-collapsible__content[data-expanded]) {
   display: flex;
   flex-direction: column;
   flex: 0 1 auto;

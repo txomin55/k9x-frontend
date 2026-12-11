@@ -14,7 +14,10 @@ vi.mock("@/stores/auth/auth", () => ({
 const extraction = {
   extractionId: "extraction-1",
   hint: "Imported from the club results page",
-  source: { url: "https://example.com", extractionTimestamp: 1_757_721_600_000 },
+  source: {
+    url: "https://example.com",
+    extractionTimestamp: 1_757_721_600_000,
+  },
 };
 
 describe("ExtractionBreadcrumbNotice", () => {
@@ -22,11 +25,16 @@ describe("ExtractionBreadcrumbNotice", () => {
     const { getByRole, queryByText } = render(() => (
       <>
         <ExtractionBreadcrumbNotice />
-        <ExtractionSourceBanner extraction={extraction as never} context="Event" />
+        <ExtractionSourceBanner
+          extraction={extraction as never}
+          context="Event"
+        />
       </>
     ));
 
-    expect(queryByText("COMMON.EXTRACTION_BANNER.MESSAGE")).not.toBeInTheDocument();
+    expect(
+      queryByText("COMMON.EXTRACTION_BANNER.MESSAGE"),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(
       getByRole("img", {
@@ -34,10 +42,18 @@ describe("ExtractionBreadcrumbNotice", () => {
       }).closest("button") as HTMLElement,
     );
 
-    expect(await screen.findByText("COMMON.EXTRACTION_BANNER.MESSAGE")).toBeInTheDocument();
-    expect(await screen.findByText("Imported from the club results page")).toBeInTheDocument();
-    expect(await screen.findByText("COMMON.EXTRACTION_BANNER.SOURCE_LINK")).toBeInTheDocument();
-    expect(await screen.findByText("COMMON.EXTRACTION_BANNER.REPORT")).toBeInTheDocument();
+    expect(
+      await screen.findByText("COMMON.EXTRACTION_BANNER.MESSAGE"),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Imported from the club results page"),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("COMMON.EXTRACTION_BANNER.SOURCE_LINK"),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("COMMON.EXTRACTION_BANNER.REPORT"),
+    ).toBeInTheDocument();
   });
 
   test("the icon goes away when the page leaves", () => {
@@ -51,9 +67,13 @@ describe("ExtractionBreadcrumbNotice", () => {
       </>
     ));
 
-    expect(queryByRole("img", { name: "COMMON.EXTRACTION_BANNER.MESSAGE_SHORT" })).toBeInTheDocument();
+    expect(
+      queryByRole("img", { name: "COMMON.EXTRACTION_BANNER.MESSAGE_SHORT" }),
+    ).toBeInTheDocument();
     setMounted(false);
-    expect(queryByRole("img", { name: "COMMON.EXTRACTION_BANNER.MESSAGE_SHORT" })).not.toBeInTheDocument();
+    expect(
+      queryByRole("img", { name: "COMMON.EXTRACTION_BANNER.MESSAGE_SHORT" }),
+    ).not.toBeInTheDocument();
   });
 
   test("an inline banner stays in place and leaves the breadcrumb alone", () => {
@@ -64,7 +84,11 @@ describe("ExtractionBreadcrumbNotice", () => {
       </>
     ));
 
-    expect(queryByRole("img", { name: "COMMON.EXTRACTION_BANNER.MESSAGE_SHORT" })).not.toBeInTheDocument();
-    expect(getByText("COMMON.EXTRACTION_BANNER.MESSAGE_SHORT")).toBeInTheDocument();
+    expect(
+      queryByRole("img", { name: "COMMON.EXTRACTION_BANNER.MESSAGE_SHORT" }),
+    ).not.toBeInTheDocument();
+    expect(
+      getByText("COMMON.EXTRACTION_BANNER.MESSAGE_SHORT"),
+    ).toBeInTheDocument();
   });
 });
