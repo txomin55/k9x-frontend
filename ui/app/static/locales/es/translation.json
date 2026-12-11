@@ -557,6 +557,7 @@
   "MY.COLLECTIONS.DETAIL.EXERCISE": "Ejercicio",
   "MY.COLLECTIONS.DETAIL.SELECT_EXERCISE": "Ejercicio",
   "MY.COLLECTIONS.DETAIL.ALLOWED_VALUES_BETWEEN": "Valores permitidos entre",
+  "MY.COLLECTIONS.DETAIL.SCORE_NOT_SAVED": "Una nota no se ha guardado. Vuelve a escribirla.",
   "MY.COLLECTIONS.DETAIL.SCORES_NOT_ALLOWED": "Este competidor ha sido descalificado y no puede recibir puntuaciones",
   "MY.COLLECTIONS.DETAIL.EDIT_WINDOW_CLOSED": "Este evento ya ha finalizado, por lo que las puntuaciones ya no se pueden modificar",
   "MY.COLLECTIONS.DETAIL.READY": "R",

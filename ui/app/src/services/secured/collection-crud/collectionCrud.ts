@@ -193,7 +193,7 @@ const updateCollectionScoreProjection = (
   },
 });
 
-export const updateCollectionScore = (
+export const updateCollectionScore = async (
   eventId: string,
   payload: UpdateCollectionScoreRequestDTO,
 ) => {
@@ -216,23 +216,19 @@ export const updateCollectionScore = (
 
   applyCollectionUpsert(eventId, nextCollection);
 
-  void (async () => {
-    await commitCollectionMutation({
-      entityId,
-      method: "PUT",
-      payload,
-      onCommitted: () =>
-        commitCollectionMutationSuccess({
-          eventId,
-          method: "PUT",
-        }),
-      rollbackPayload: await createCollectionRollbackPayload(
+  return commitCollectionMutation({
+    entityId,
+    method: "PUT",
+    payload,
+    onCommitted: () =>
+      commitCollectionMutationSuccess({
         eventId,
-        previousCollection,
-      ),
-      url: `/secured/obdx/events/${eventId}/score`,
-    });
-  })();
-
-  return nextCollection;
+        method: "PUT",
+      }),
+    rollbackPayload: await createCollectionRollbackPayload(
+      eventId,
+      previousCollection,
+    ),
+    url: `/secured/obdx/events/${eventId}/score`,
+  });
 };

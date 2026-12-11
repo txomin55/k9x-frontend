@@ -15,6 +15,7 @@ import AtomNumberInput from "@lib/components/atoms/number-input/AtomNumberInput"
 import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
 import yellowCardIcon from "@/assets/dogs/yellow-card.svg";
 import i18n from "i18next";
+import { showToast } from "@/stores/toast/toast";
 import "./styles.css";
 
 interface CollectionExerciseScoresProps {
@@ -59,10 +60,15 @@ function CollectionExerciseScoreInput(props: {
       sortedAllowedValues().includes(rawValue() as number),
   );
 
-  const handleBlur = () => {
+  const handleBlur = (
+    event: FocusEvent & { currentTarget: HTMLInputElement },
+  ) => {
     const nextScore = rawValue();
 
     if (!Number.isFinite(nextScore) || !isValidValue()) {
+      if (event.currentTarget.value.trim()) {
+        showToast(i18n.t("MY.COLLECTIONS.DETAIL.SCORE_NOT_SAVED"));
+      }
       setRawValue(props.score.score);
       return;
     }

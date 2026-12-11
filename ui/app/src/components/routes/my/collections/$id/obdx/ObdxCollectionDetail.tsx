@@ -22,6 +22,8 @@ import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import { isOrganizer } from "@/stores/auth/auth";
 import { isUnknownJudge, UNKNOWN_JUDGE_LABEL } from "@/utils/judge";
 import { useI18n } from "@/stores/i18n/i18n";
+import { showToast } from "@/stores/toast/toast";
+import { reportError } from "@/utils/logger/errorReporter";
 import {
   createEffect,
   createMemo,
@@ -355,7 +357,28 @@ export default function ObdxCollectionDetail() {
       ...currentScores,
       [scoreKey]: payload.score,
     }));
-    updateCollectionScore(params().id, payload);
+    const discardPendingScore = () =>
+      setPendingScores((currentScores) => {
+        if (currentScores[scoreKey] !== payload.score) {
+          return currentScores;
+        }
+        const nextScores = { ...currentScores };
+        delete nextScores[scoreKey];
+        return nextScores;
+      });
+
+    updateCollectionScore(params().id, payload).then(
+      (outcome) => {
+        if (outcome === "rolled-back") {
+          discardPendingScore();
+        }
+      },
+      (error) => {
+        discardPendingScore();
+        reportError(error);
+        showToast(i18n.t("MY.COLLECTIONS.DETAIL.SCORE_NOT_SAVED"));
+      },
+    );
   };
 
   createEffect(() => {

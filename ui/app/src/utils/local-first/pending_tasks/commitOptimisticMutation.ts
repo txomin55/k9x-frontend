@@ -21,6 +21,8 @@ import {
 import { requestPendingTasksBackgroundSync } from "@/utils/service-worker/pending_tasks/backgroundSync";
 import { showToast } from "@/stores/toast/toast";
 
+export type OptimisticMutationOutcome = "committed" | "queued" | "rolled-back";
+
 export const commitOptimisticMutation = async <TRollbackPayload>({
   entityId,
   entityType,
@@ -43,7 +45,7 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
   rollback: (payload: TRollbackPayload) => Promise<void>;
   sendsBody?: boolean;
   url: string;
-}) => {
+}): Promise<OptimisticMutationOutcome> => {
   const body = method === "DELETE" && !sendsBody ? undefined : payload;
 
   const queueTask = async () => {
@@ -84,12 +86,12 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
         redirectOnSessionExpired: false,
       });
       await onCommitted?.();
-      return;
+      return "committed";
     } catch (error) {
       if (error instanceof SessionExpiredError) {
         await queueTask();
         triggerInteractiveLogin();
-        return;
+        return "queued";
       }
 
       if (
@@ -100,7 +102,7 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
         await queueTask();
         void requestPendingTasksBackgroundSync().catch(() => {});
         schedulePendingTasksRetry();
-        return;
+        return "queued";
       }
 
       await rollback(rollbackPayload);
@@ -108,11 +110,11 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
       if (error instanceof HttpRequestError) {
         if (error.status === 409 && onConflict) {
           onConflict();
-          return;
+          return "rolled-back";
         }
 
         showToast(error.message);
-        return;
+        return "rolled-back";
       }
 
       throw error;
@@ -123,4 +125,5 @@ export const commitOptimisticMutation = async <TRollbackPayload>({
 
   void requestPendingTasksBackgroundSync().catch(() => {});
   void processPendingTasks();
+  return "queued";
 };

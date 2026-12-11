@@ -115,4 +115,32 @@ competitorTest.describe("Collection scoring focus - competitor", () => {
         ]);
     },
   );
+
+  competitorTest(
+    "clears the score and warns when the server rejects it",
+    async ({ page }) => {
+      await setupCollectionScoring(page, twoExerciseDetail);
+      await page.route("**/secured/obdx/events/*/score", (route) =>
+        route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ message: "Score rejected" }),
+        }),
+      );
+
+      await page.goto("/my/collections/list");
+      await dismissPendingCollections(page);
+      await page.getByRole("button", { name: "Collect", exact: true }).click();
+      await page.getByRole("button", { name: "Competitors" }).click();
+      await page.getByRole("option", { name: "#1 Rex" }).click();
+
+      const firstScore = page.getByRole("spinbutton").nth(0);
+      await firstScore.click();
+      await page.keyboard.type("8");
+      await page.keyboard.press("Tab");
+
+      await expect(page.getByRole("status")).toBeVisible();
+      await expect(firstScore).toHaveValue("");
+    },
+  );
 });

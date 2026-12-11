@@ -1,6 +1,7 @@
 // @refresh reload
 import { mount, StartClient } from "@solidjs/start/client";
 import { logger } from "@/utils/logger/logger";
+import { setErrorNotifier } from "@/utils/logger/errorReporter";
 import { resolveAppPath } from "@/utils/paths/app-paths";
 
 // The API runs on a different origin (e.g. https://k9x-backend.onrender.com),
@@ -59,7 +60,10 @@ const options = {
 // the agent isn't even bundled outside production. The loader runs as soon as it is instantiated.
 if (import.meta.env.MODE === "production") {
   void import("@newrelic/browser-agent/loaders/browser-agent").then(
-    ({ BrowserAgent }) => new BrowserAgent(options),
+    ({ BrowserAgent }) => {
+      const agent = new BrowserAgent(options);
+      setErrorNotifier((error) => agent.noticeError(error));
+    },
   );
 }
 

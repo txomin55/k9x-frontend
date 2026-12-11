@@ -252,7 +252,7 @@ describe("commitOptimisticMutation", () => {
         rollbackPayload: { entityId: "1" },
         url: "/api/stages/1",
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("rolled-back");
 
     expect(rollback).toHaveBeenCalledWith({ entityId: "1" });
     expect(showToast).toHaveBeenCalledWith(
@@ -283,7 +283,7 @@ describe("commitOptimisticMutation", () => {
         rollbackPayload: { entityId: "1" },
         url: "/secured/judges/1",
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe("queued");
 
     expect(enqueuePendingTask).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -346,7 +346,7 @@ describe("commitOptimisticMutation", () => {
           rollbackPayload: { entityId: "1" },
           url: "/secured/judges/1",
         }),
-      ).resolves.toBeUndefined();
+      ).resolves.toBe("queued");
 
       expect(enqueuePendingTask).toHaveBeenCalledWith(
         expect.objectContaining({ id: "judge:1:PUT:1", status: "pending" }),
