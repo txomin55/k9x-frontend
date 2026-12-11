@@ -1,7 +1,7 @@
+import { obdxLogoSrc } from "@/utils/obdxLogo";
 import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import AtomSkeleton from "@lib/components/atoms/skeleton/AtomSkeleton";
 import { Link } from "@tanstack/solid-router";
-import obdxLogo from "@/assets/disciplines/obdx.svg";
 import { For, Show, Suspense } from "solid-js";
 import CountryFlag from "@/components/common/country-flag/CountryFlag";
 import PositionMedal from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/atoms/position-medal/PositionMedal";
@@ -234,7 +234,7 @@ function ParticipationRow(props: {
                   : formatScore(props.participation.obdxPoints)}
                 <img
                   class="dog-participations__obdx-logo"
-                  src={obdxLogo}
+                  src={obdxLogoSrc()}
                   alt={i18n.t("DOGS.DETAIL.PARTICIPATIONS_OBDX_POINTS")}
                   title={i18n.t("DOGS.DETAIL.PARTICIPATIONS_OBDX_POINTS")}
                 />

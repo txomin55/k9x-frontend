@@ -1,3 +1,4 @@
+import { obdxLogoSrc } from "@/utils/obdxLogo";
 import {
   createFileRoute,
   Link,
@@ -28,7 +29,6 @@ import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomSkeleton from "@lib/components/atoms/skeleton/AtomSkeleton";
 import { AtomLogo } from "@lib/components/atoms/logo/AtomLogo";
-import obdxIcon from "@/assets/disciplines/obdx.svg";
 import k9xLogo from "@/assets/miscelaneous/k9x-logo.svg";
 import { isStageLive } from "@/utils/stage";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
@@ -211,7 +211,7 @@ function EntryRoutePage() {
             <img
               alt={i18n.t("HOME.DISCIPLINE_OBDX_ALT")}
               class="landing-page__logo-link-image"
-              src={obdxIcon}
+              src={obdxLogoSrc()}
             />
             <span class="landing-page__logo-link-name">
               {i18n.t("HOME.DISCIPLINE_OBDX_NAME")}
