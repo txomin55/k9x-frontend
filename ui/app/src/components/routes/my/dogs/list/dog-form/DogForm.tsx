@@ -217,7 +217,7 @@ export default function DogForm(props: DogFormProps) {
       <AtomSelect
         label={i18n.t("MY.DOGS.DOG_FORM.SEX")}
         placeholder={i18n.t("MY.DOGS.DOG_FORM.SELECT_SEX")}
-        onChange={(option) => updateSex((option?.value as DogSex) ?? "MALE")}
+        onChange={(option) => option && updateSex(option.value as DogSex)}
         options={SEX_SELECT_OPTIONS()}
         value={selectedSexOption()}
       />
