@@ -3,6 +3,7 @@ import {
   getCurrentLocale,
   persistNotificationTranslations,
 } from "@/stores/i18n/i18n";
+import { extractErrorMessage } from "@/utils/http/extractErrorMessage";
 import type { LoginRequestDTO } from "@/services/secured/do-login/doLogin.types";
 import type {
   RequestOptions,
@@ -75,29 +76,6 @@ const serializeHeaders = (headers: Headers) =>
 
 const serializeBody = (body: unknown) =>
   body === undefined ? undefined : JSON.stringify(body);
-
-const extractErrorMessage = async (
-  response: Response,
-): Promise<string | undefined> => {
-  try {
-    const contentType = response.headers.get("content-type") ?? "";
-
-    if (contentType.includes("application/json")) {
-      const data = (await response.json()) as Record<string, unknown> | null;
-      const message = data?.msg ?? data?.message ?? data?.error ?? data?.detail;
-
-      return typeof message === "string" && message.length > 0
-        ? message
-        : undefined;
-    }
-
-    const text = (await response.text()).trim();
-
-    return text.length > 0 ? text : undefined;
-  } catch {
-    return undefined;
-  }
-};
 
 /**
  * Reads the download name the server suggests. Prefers the RFC 5987 `filename*` form, which is the one

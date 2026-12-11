@@ -1,11 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const rawRequest = vi.fn();
+const getRejectedPendingTasks = vi.fn();
 const getRetryablePendingTasks = vi.fn();
+const showToast = vi.fn();
 const removePendingTask = vi.fn();
 const updatePendingTask = vi.fn();
 
-class HttpRequestError extends Error {}
+class HttpRequestError extends Error {
+  status?: number;
+
+  constructor(path?: string, status?: number, message?: string) {
+    super(message ?? `Request failed for ${path} with status ${status}`);
+    this.status = status;
+  }
+}
 class NetworkRequestError extends Error {}
 class SessionExpiredError extends HttpRequestError {}
 
@@ -16,7 +25,10 @@ vi.mock("@/utils/http/client", () => ({
   SessionExpiredError,
 }));
 
+vi.mock("@/stores/toast/toast", () => ({ showToast }));
+
 vi.mock("@/utils/local-first/pending_tasks/pendingTasksStore", () => ({
+  getRejectedPendingTasks,
   getRetryablePendingTasks,
   removePendingTask,
   updatePendingTask,
@@ -32,7 +44,9 @@ describe("pendingTasksRunner", () => {
 
   afterEach(() => {
     rawRequest.mockReset();
+    getRejectedPendingTasks.mockReset();
     getRetryablePendingTasks.mockReset();
+    showToast.mockReset();
     removePendingTask.mockReset();
     updatePendingTask.mockReset();
     vi.restoreAllMocks();
@@ -219,5 +233,134 @@ describe("pendingTasksRunner", () => {
     );
 
     unregister();
+  });
+
+  describe("tasks the server rejected during background sync", () => {
+    const rejectedJudgeTask = {
+      attemptCount: 1,
+      entityId: "5",
+      entityType: "judge",
+      id: "judge-5",
+      method: "PUT",
+      payload: { score: 11 },
+      rejection: { message: "Score out of range", status: 422 },
+      rollbackPayload: { entityId: "5", previousScore: 8 },
+      status: "rejected",
+      timestamp: 5,
+      updatedAt: 5,
+      url: "/secured/judges/5",
+    };
+    const rejectedDogTask = {
+      ...rejectedJudgeTask,
+      entityType: "dog",
+      id: "dog-6",
+      url: "/secured/dogs/6",
+    };
+
+    let storedTasks: (typeof rejectedJudgeTask)[] = [];
+
+    beforeEach(() => {
+      storedTasks = [];
+      getRetryablePendingTasks.mockResolvedValue([]);
+      getRejectedPendingTasks.mockImplementation(async () => [...storedTasks]);
+      removePendingTask.mockImplementation(async (id: string) => {
+        storedTasks = storedTasks.filter((task) => task.id !== id);
+      });
+    });
+
+    it("rolls them back, removes them and reports the server's reason on app start", async () => {
+      storedTasks = [rejectedJudgeTask];
+
+      const { registerPendingTaskHandler, setupPendingTasksProcessing } =
+        await import("@/utils/local-first/pending_tasks/pendingTasksRunner");
+
+      const onHttpError = vi.fn();
+      const unregister = registerPendingTaskHandler("judge", { onHttpError });
+      const cleanup = setupPendingTasksProcessing();
+      const { processRejectedPendingTasks } = await import(
+        "@/utils/local-first/pending_tasks/pendingTasksRunner"
+      );
+      await processRejectedPendingTasks();
+
+      expect(onHttpError).toHaveBeenCalledTimes(1);
+      const [task, error] = onHttpError.mock.calls[0];
+      expect(task).toBe(rejectedJudgeTask);
+      expect(error).toBeInstanceOf(HttpRequestError);
+      expect(error.status).toBe(422);
+      expect(removePendingTask).toHaveBeenCalledTimes(1);
+      expect(removePendingTask).toHaveBeenCalledWith("judge-5");
+      expect(showToast).toHaveBeenCalledWith("Score out of range");
+
+      cleanup();
+      unregister();
+    });
+
+    it("waits for the page that owns the rollback to register its handler", async () => {
+      storedTasks = [rejectedDogTask];
+
+      const {
+        processRejectedPendingTasks,
+        registerPendingTaskHandler,
+        setupPendingTasksProcessing,
+      } = await import("@/utils/local-first/pending_tasks/pendingTasksRunner");
+
+      const cleanup = setupPendingTasksProcessing();
+      await processRejectedPendingTasks();
+
+      expect(removePendingTask).not.toHaveBeenCalled();
+      expect(showToast).not.toHaveBeenCalled();
+
+      const onHttpError = vi.fn();
+      const unregister = registerPendingTaskHandler("dog", { onHttpError });
+      await processRejectedPendingTasks();
+
+      expect(onHttpError).toHaveBeenCalledTimes(1);
+      expect(removePendingTask).toHaveBeenCalledTimes(1);
+      expect(removePendingTask).toHaveBeenCalledWith("dog-6");
+      expect(showToast).toHaveBeenCalledTimes(1);
+
+      cleanup();
+      unregister();
+    });
+
+    it("settles them when the service worker reports a rejection", async () => {
+      const listeners = new Map<string, (event: MessageEvent) => void>();
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true,
+        value: {
+          onLine: false,
+          serviceWorker: {
+            addEventListener: vi.fn((type, listener) =>
+              listeners.set(type, listener),
+            ),
+            removeEventListener: vi.fn(),
+          },
+        },
+      });
+
+      const {
+        processRejectedPendingTasks,
+        registerPendingTaskHandler,
+        setupPendingTasksProcessing,
+      } = await import("@/utils/local-first/pending_tasks/pendingTasksRunner");
+
+      const onHttpError = vi.fn();
+      const unregister = registerPendingTaskHandler("judge", { onHttpError });
+      const cleanup = setupPendingTasksProcessing();
+      await processRejectedPendingTasks();
+      expect(onHttpError).not.toHaveBeenCalled();
+
+      storedTasks = [rejectedJudgeTask];
+      listeners.get("message")?.({
+        data: { type: "PENDING_TASKS_REJECTED" },
+      } as MessageEvent);
+
+      await vi.waitFor(() => expect(onHttpError).toHaveBeenCalledTimes(1));
+      expect(removePendingTask).toHaveBeenCalledWith("judge-5");
+      expect(showToast).toHaveBeenCalledWith("Score out of range");
+
+      cleanup();
+      unregister();
+    });
   });
 });

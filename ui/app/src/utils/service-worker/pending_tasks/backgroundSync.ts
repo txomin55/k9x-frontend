@@ -1,5 +1,6 @@
 export const PENDING_TASKS_SYNC_TAG = "k9x-pending-tasks-sync";
 export const PROCESS_PENDING_TASKS_MESSAGE = "PROCESS_PENDING_TASKS";
+export const PENDING_TASKS_REJECTED_MESSAGE = "PENDING_TASKS_REJECTED";
 
 export const requestPendingTasksBackgroundSync = async () => {
   if (!("serviceWorker" in navigator)) {
@@ -25,7 +26,7 @@ export const requestPendingTasksBackgroundSync = async () => {
 
 export const registerPendingTasksBackgroundSync = (
   scope: ServiceWorkerGlobalScope,
-  handler: () => Promise<void>,
+  handler: (scope: ServiceWorkerGlobalScope) => Promise<void>,
 ) => {
   scope.addEventListener("sync", (event) => {
     if (event.tag !== PENDING_TASKS_SYNC_TAG) {
@@ -46,7 +47,7 @@ export const registerPendingTasksBackgroundSync = (
           return;
         }
 
-        await handler();
+        await handler(scope);
       })(),
     );
   });

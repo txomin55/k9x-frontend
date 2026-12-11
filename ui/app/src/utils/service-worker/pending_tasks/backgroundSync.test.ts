@@ -100,6 +100,6 @@ describe("backgroundSync", () => {
 
     await pendingWork;
 
-    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith(scope);
   });
 });

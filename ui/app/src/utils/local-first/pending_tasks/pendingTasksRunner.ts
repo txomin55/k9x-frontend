@@ -5,7 +5,10 @@ import {
   SessionExpiredError,
 } from "@/utils/http/client";
 import { logger } from "@/utils/logger/logger";
+import { showToast } from "@/stores/toast/toast";
+import { PENDING_TASKS_REJECTED_MESSAGE } from "@/utils/service-worker/pending_tasks/backgroundSync";
 import {
+  getRejectedPendingTasks,
   getRetryablePendingTasks,
   removePendingTask,
   updatePendingTask,
@@ -22,6 +25,10 @@ const STALE_PROCESSING_MS = 60 * 1000;
 let currentRunPromise: Promise<void> | undefined;
 
 const pendingTaskHandlers = new Map<string, PendingTaskHandler>();
+
+let rejectedTasksProcessingEnabled = false;
+
+let rejectedTasksRun: Promise<void> = Promise.resolve();
 
 const executePendingTask = (task: PendingTask) =>
   rawRequest<unknown>({
@@ -47,11 +54,53 @@ export const registerPendingTaskHandler = (
 ) => {
   pendingTaskHandlers.set(entityType, handler);
 
+  if (rejectedTasksProcessingEnabled) {
+    void processRejectedPendingTasks();
+  }
+
   return () => {
     if (pendingTaskHandlers.get(entityType) === handler) {
       pendingTaskHandlers.delete(entityType);
     }
   };
+};
+
+const settleRejectedPendingTask = async (task: PendingTask) => {
+  const error = new HttpRequestError(
+    task.url,
+    task.rejection?.status ?? 400,
+    task.rejection?.message,
+  );
+
+  try {
+    const httpErrorHandler = pendingTaskHandlers.get(task.entityType);
+    await httpErrorHandler?.onHttpError?.(task, error);
+    await removePendingTask(task.id);
+  } catch (handlerError) {
+    await discardPendingTask(task, handlerError);
+  }
+
+  showToast(error.message);
+};
+
+const settleRejectedPendingTasks = async () => {
+  try {
+    const tasks = await getRejectedPendingTasks();
+
+    for (const task of tasks) {
+      if (!pendingTaskHandlers.has(task.entityType)) continue;
+
+      await settleRejectedPendingTask(task);
+    }
+  } catch (error) {
+    logger.error("Could not settle rejected pending tasks", { error });
+  }
+};
+
+export const processRejectedPendingTasks = () => {
+  rejectedTasksRun = rejectedTasksRun.then(settleRejectedPendingTasks);
+
+  return rejectedTasksRun;
 };
 
 export const processPendingTasks = () => {
@@ -131,10 +180,27 @@ export const setupPendingTasksProcessing = () => {
     void processPendingTasks();
   };
 
+  const handleServiceWorkerMessage = (event: MessageEvent) => {
+    if (event.data?.type !== PENDING_TASKS_REJECTED_MESSAGE) return;
+
+    void processRejectedPendingTasks();
+  };
+
+  rejectedTasksProcessingEnabled = true;
+  void processRejectedPendingTasks();
   void processPendingTasks();
   globalThis.addEventListener("online", handleOnline);
+  globalThis.navigator.serviceWorker?.addEventListener(
+    "message",
+    handleServiceWorkerMessage,
+  );
 
   return () => {
+    rejectedTasksProcessingEnabled = false;
     globalThis.removeEventListener("online", handleOnline);
+    globalThis.navigator.serviceWorker?.removeEventListener(
+      "message",
+      handleServiceWorkerMessage,
+    );
   };
 };

@@ -11,6 +11,7 @@ import type {
 export type {
   PendingTask,
   PendingTaskMethod,
+  PendingTaskRejection,
   PendingTaskStatus,
 } from "@/utils/local-first/pending_tasks/pendingTasks.types";
 
@@ -56,7 +57,21 @@ export const getPendingTasksCount = async (options?: {
   if (!shouldAccessPendingTasksStore(options)) return 0;
 
   const pendingTasksTable = await getPendingTasksTable();
-  return pendingTasksTable.count();
+  return pendingTasksTable.filter((task) => task.status !== "rejected").count();
+};
+
+export const getRejectedPendingTasks = async (options?: {
+  skipPersistenceCheck?: boolean;
+}) => {
+  if (!shouldAccessPendingTasksStore(options)) return [];
+
+  const pendingTasksTable = await getPendingTasksTable();
+  const tasks = await pendingTasksTable
+    .where("status")
+    .equals("rejected")
+    .toArray();
+
+  return tasks.sort((left, right) => left.timestamp - right.timestamp);
 };
 
 export const getRetryablePendingTasks = async (

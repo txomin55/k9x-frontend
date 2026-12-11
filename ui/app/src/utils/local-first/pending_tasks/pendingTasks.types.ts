@@ -4,8 +4,17 @@ import type {
 } from "@/utils/http/client";
 import type { SerializableRequest } from "@/utils/http/client.types";
 
-export type PendingTaskStatus = "pending" | "processing" | "failed";
+export type PendingTaskStatus =
+  | "pending"
+  | "processing"
+  | "failed"
+  | "rejected";
 export type PendingTaskMethod = "POST" | "PUT" | "PATCH" | "DELETE";
+
+export interface PendingTaskRejection {
+  message?: string;
+  status: number;
+}
 
 export interface PendingTask {
   attemptCount: number;
@@ -14,6 +23,7 @@ export interface PendingTask {
   id: string;
   method: PendingTaskMethod;
   payload: unknown;
+  rejection?: PendingTaskRejection;
   request?: SerializableRequest;
   rollbackPayload?: unknown;
   /**
