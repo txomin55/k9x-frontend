@@ -121,11 +121,11 @@ describe("public dog detail route", () => {
     prefetchIndex.mockClear();
   });
 
-  test("shows every public field of the dog", () => {
+  test("shows every public field of the dog but its chip", () => {
     const { queryByText } = renderPage();
 
     expect(queryByText("Rex")).toBeInTheDocument();
-    expect(queryByText("981098106001010")).toBeInTheDocument();
+    expect(queryByText("981098106001010")).not.toBeInTheDocument();
     expect(queryByText("Border Collie")).toBeInTheDocument();
     expect(queryByText("Spain")).toBeInTheDocument();
     expect(queryByText("Ana")).toBeInTheDocument();

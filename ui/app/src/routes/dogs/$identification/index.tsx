@@ -46,7 +46,7 @@ const DOG_DETAIL_TABS = {
 const TAB_VALUES: string[] = Object.values(DOG_DETAIL_TABS);
 
 /** How many fact rows the real page shows, so the skeleton reserves the same grid. */
-const FACT_COUNT = 10;
+const FACT_COUNT = 9;
 
 /**
  * The route component reads no query of its own: reading `.data` is what suspends, and a read owned by
@@ -200,10 +200,6 @@ function PublicDogDetailPage() {
     value?.trim() ? value : "—";
 
   const facts = (detail: PublicDogDetail): Fact[] => [
-    {
-      label: i18n.t("DOGS.DETAIL.IDENTIFICATION"),
-      value: detail.identification,
-    },
     {
       label: i18n.t("DOGS.DETAIL.BREED"),
       value: orDash(detail.breed?.name),

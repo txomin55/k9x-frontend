@@ -799,7 +799,6 @@
   "DOGS.DETAIL.K9X_RANKING_OFF_CHART": "Este perro no aparece entre los {{total}} del ranking: solo cuentan los índices de 100 o más.",
   "DOGS.DETAIL.K9X_RANKING_AS_OF": "Ranking del {{date}} · se actualiza el 1 y el 16 de cada mes",
   "DOGS.DETAIL.K9X_RANKING_EMPTY": "Todavía no hay ranking: se calcula el 1 y el 16 de cada mes.",
-  "DOGS.DETAIL.IDENTIFICATION": "Identificación",
   "DOGS.DETAIL.BREED": "Raza",
   "DOGS.DETAIL.COUNTRY": "País",
   "DOGS.DETAIL.HANDLER": "Guía",
