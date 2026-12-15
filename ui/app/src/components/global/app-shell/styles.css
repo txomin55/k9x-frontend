@@ -93,6 +93,7 @@
 }
 
 .app-layout__wrapper {
+  position: relative;
   flex: 1 1 auto;
   height: 0;
   display: flex;

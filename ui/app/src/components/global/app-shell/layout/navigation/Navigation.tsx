@@ -82,6 +82,19 @@ export default function Navigation() {
           {i18n.t("GLOBAL.NAVIGATION.DOGS")}
         </Link>
       </Show>
+      <p>{i18n.t("GLOBAL.NAVIGATION.METHODOLOGY")}</p>
+      <Link
+        to={AppRoutePath.METHODOLOGY_K9X as "/methodology/k9x"}
+        activeProps={{ class: "navigation__link--active" }}
+      >
+        {i18n.t("GLOBAL.NAVIGATION.METHODOLOGY_K9X")}
+      </Link>
+      <Link
+        to={AppRoutePath.METHODOLOGY_OBDX as "/methodology/obdx"}
+        activeProps={{ class: "navigation__link--active" }}
+      >
+        {i18n.t("GLOBAL.NAVIGATION.METHODOLOGY_OBDX")}
+      </Link>
     </nav>
   );
 }

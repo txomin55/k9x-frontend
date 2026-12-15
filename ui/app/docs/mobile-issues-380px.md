@@ -191,12 +191,14 @@ Gravedad:
 - **Qué pasa:** hay un perro sin nombre cuyo campo de guía contiene "Lisa-Marie Designed by of Silent Storm…". En la tabla aparece como una primera fila vacía.
 - **Solución:** revisar la importación y corregir el registro.
 
-## ⚪ P13. Menú lateral
+## ✅ P13. Menú lateral
 
 - **Qué pasa:**
   - Tiene dos botones de cerrar (la hamburguesa convertida en X y otra "x" dentro).
   - No incluye Methodology ni Collections.
 - **Solución:** dejar un solo cierre y decidir si esas secciones van en el menú.
+
+> **Hecho.** En móvil el menú ya no es un diálogo centrado: es un panel lateral que entra desde la izquierda bajo la barra superior. El único cierre es la hamburguesa convertida en X; también se cierra tocando fuera, con Esc o al navegar. Cerrado es `inert`. Se añade el grupo **Metodología** (Índice K9X y Puntuación OBDX) para todos, también en escritorio. Collections ya estaba: solo aparece cuando hay puntuaciones pendientes de recoger.
 
 ## ⚪ P14. Rankings del evento: contexto y cabecera
 

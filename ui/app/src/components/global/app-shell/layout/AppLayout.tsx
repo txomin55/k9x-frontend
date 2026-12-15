@@ -118,8 +118,16 @@ export default function AppLayout(props: ParentProps) {
     }
   });
 
+  const closeNavOnEscape = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && !isDesktop() && isNavOpen()) {
+      setIsNavOpen(false);
+    }
+  };
+  document.addEventListener("keydown", closeNavOnEscape);
+
   onCleanup(() => {
     mediaQuery.removeEventListener("change", followSystemTheme);
+    document.removeEventListener("keydown", closeNavOnEscape);
   });
 
   return (
@@ -205,12 +213,24 @@ export default function AppLayout(props: ParentProps) {
         <Show
           when={isDesktop()}
           fallback={
-            <AtomDialog
-              closeButtonText={i18n.t("GLOBAL.APP_LAYOUT.CLOSE_DIALOG")}
-              content={<Navigation />}
-              onOpenChange={setIsNavOpen}
-              open={isNavOpen()}
-            />
+            <>
+              <Show when={isNavOpen()}>
+                <div
+                  class="navigation__backdrop"
+                  aria-hidden="true"
+                  onClick={() => setIsNavOpen(false)}
+                />
+              </Show>
+              <aside
+                class="navigation__sidebar navigation__sidebar--mobile"
+                classList={{ "navigation__sidebar--open": isNavOpen() }}
+                inert={!isNavOpen()}
+              >
+                <div class="navigation__sidebar-panel">
+                  <Navigation />
+                </div>
+              </aside>
+            </>
           }
         >
           <aside
