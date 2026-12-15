@@ -167,13 +167,50 @@ loggedOutTest.describe("Classification list height", () => {
       await expect(page.locator(".obdx-clf__pinned")).toBeVisible();
       await expectListFillsViewport(page);
 
-      await page
-        .locator(".obdx-clf__pinned")
-        .getByRole("button", { name: "See detail" })
-        .first()
-        .click();
+      const pinned = page.locator(".obdx-clf__pinned");
+      await pinned.getByRole("button", { name: "Show scores" }).click();
+      await pinned.getByRole("button", { name: "See detail" }).click();
       await expectListFillsViewport(page);
       await expectNoPageScroll(page);
+    },
+  );
+
+  loggedOutTest(
+    "keeps the list scrollable with several pins at 380px",
+    async ({ page }) => {
+      await page.setViewportSize({ width: 380, height: 760 });
+      await mockClassification(page);
+      await page.goto(`${CLASSIFICATION_URL}?pinned=dog-1,dog-2,dog-3,dog-4`);
+
+      const pinned = page.locator(".obdx-clf__pinned");
+      await expect(pinned.locator(".obdx-clf-pinned-row")).toHaveCount(4);
+
+      await expect
+        .poll(() =>
+          pinned.locator(".obdx-clf__pinned-list").evaluate((list) => {
+            const rows = list.querySelectorAll(".obdx-clf-pinned-row");
+            const third = rows[2].getBoundingClientRect();
+            return {
+              fitsThreeRows:
+                Math.abs(
+                  list.getBoundingClientRect().bottom - third.bottom,
+                ) <= 2,
+              scrolls: list.scrollHeight > list.clientHeight,
+            };
+          }),
+        )
+        .toEqual({ fitsThreeRows: true, scrolls: true });
+
+      const listHeight = await page
+        .locator(".obdx-clf__list")
+        .evaluate((element) => element.clientHeight);
+      expect(listHeight).toBeGreaterThan(250);
+      await expectListFillsViewport(page);
+      await expectNoPageScroll(page);
+
+      await pinned.getByRole("button", { name: /Pinned \(4\)/ }).click();
+      await expect(pinned.locator(".obdx-clf-pinned-row")).toHaveCount(0);
+      await expectListFillsViewport(page);
     },
   );
 });

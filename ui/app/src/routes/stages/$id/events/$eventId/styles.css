@@ -233,8 +233,7 @@
   color: var(--text-secondary);
 }
 
-.obdx-clf__list > .card,
-.obdx-clf__pinned > .card {
+.obdx-clf__list > .card {
   max-width: none;
 }
 
@@ -269,17 +268,36 @@
 
 .obdx-clf__pinned {
   flex: 0 0 auto;
-  overflow: visible;
-
-  padding-top: var(--unit-1);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--unit-1);
-
-  margin-bottom: var(--unit-2);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   padding-bottom: var(--unit-1);
-
   border-bottom: 1px solid var(--border);
+}
+
+.obdx-clf__pinned-toggle {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--unit-1);
+  min-height: var(--unit-5);
+  padding: 0 var(--unit-1);
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.obdx-clf__pinned-list {
+  position: relative;
+  max-height: min(var(--pinned-rows-height, 35dvh), 35dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--unit-05);
 }
 
 /* Notice shown in place of the results when the picked ranking is only readable with a session, same box as
@@ -296,18 +314,3 @@
   color: var(--primary);
 }
 
-@media (min-width: 768px) {
-  .obdx-clf__pinned {
-    max-height: 40vh;
-    overflow-y: auto;
-    margin-bottom: 0;
-  }
-
-  .obdx-clf__pinned > .card {
-    margin-bottom: 0;
-  }
-
-  .obdx-clf__pinned .card__content {
-    margin-bottom: 0;
-  }
-}

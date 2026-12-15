@@ -4,7 +4,14 @@ import type {
   StageEventClassificationItemResponseDTO,
   StageEventClassificationResponseDTO,
 } from "@/services/fetch-stages/fetchStages.types";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+} from "solid-js";
 import AtomButton from "@lib/components/atoms/button/AtomButton";
 import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import EventRankingsLink from "@/components/routes/stages/event-rankings-link/EventRankingsLink";
@@ -37,6 +44,7 @@ import ReserveIndicator from "@/components/common/reserve-indicator/ReserveIndic
 import NotCompetingIndicator from "@/components/common/not-competing-indicator/NotCompetingIndicator";
 import AwardBadges from "@/components/common/award-badges/AwardBadges";
 import RotateDeviceHint from "@/components/common/rotate-device-hint/RotateDeviceHint";
+import ObdxPinnedRow from "@/components/routes/stages/$id/events/$eventId/obdx/ObdxPinnedRow";
 import PinButton from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/atoms/pin-button/PinButton";
 import { useI18n } from "@/stores/i18n/i18n";
 import {
@@ -47,6 +55,37 @@ import { useDeviceType } from "@/utils/media-query/useDeviceType";
 import { formatDateTime } from "@/utils/date";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import "./styles.css";
+
+const PINNED_VISIBLE_ROWS = 3;
+
+const fitPinnedRows = (list: HTMLDivElement) => {
+  const update = () => {
+    const last = list.children[PINNED_VISIBLE_ROWS - 1] as
+      | HTMLElement
+      | undefined;
+    if (!last || list.children.length <= PINNED_VISIBLE_ROWS) {
+      list.style.removeProperty("--pinned-rows-height");
+      return;
+    }
+    list.style.setProperty(
+      "--pinned-rows-height",
+      `${last.offsetTop + last.offsetHeight}px`,
+    );
+  };
+  const resizeObserver = new ResizeObserver(update);
+  const observeRows = () => {
+    resizeObserver.disconnect();
+    for (const row of list.children) resizeObserver.observe(row);
+    update();
+  };
+  const mutationObserver = new MutationObserver(observeRows);
+  mutationObserver.observe(list, { childList: true });
+  observeRows();
+  onCleanup(() => {
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
+  });
+};
 
 export const Route = createFileRoute(
   "/stages/$id/events/$eventId/classification",
@@ -354,6 +393,8 @@ function EventClassificationPage() {
   const [pinnedOpenIds, setPinnedOpenIds] = createSignal<Set<string>>(
     new Set(),
   );
+
+  const [pinnedCollapsed, setPinnedCollapsed] = createSignal(false);
 
   const isPinnedOpen = (id: string) => pinnedOpenIds().has(id);
 
@@ -720,23 +761,41 @@ function EventClassificationPage() {
                 </div>
               </Show>
               <Show when={pinnedCompetitors().length}>
-                <div class="obdx-clf__pinned">
-                  <For each={pinnedCompetitors()}>
-                    {(competitor) => (
-                      <ObdxClassificationCard
-                        competitor={competitor}
-                        trend={trends().get(competitor.dog.id)}
-                        pinned
-                        pinDisabled={liveIds().has(competitor.dog.id)}
-                        onTogglePin={() => togglePin(competitor.dog.id)}
-                        open={isPinnedOpen(competitor.dog.id)}
-                        onOpenChange={(open) =>
-                          setPinnedOpen(competitor.dog.id, open)
-                        }
-                      />
-                    )}
-                  </For>
-                </div>
+                <section class="obdx-clf__pinned">
+                  <button
+                    type="button"
+                    class="obdx-clf__pinned-toggle text-caption-lg"
+                    aria-expanded={!pinnedCollapsed()}
+                    onClick={() => setPinnedCollapsed(!pinnedCollapsed())}
+                  >
+                    <span>
+                      {t("STAGES.CLASSIFICATION.PINNED", {
+                        count: pinnedCompetitors().length,
+                      })}
+                    </span>
+                    <span aria-hidden="true">
+                      {pinnedCollapsed() ? "▸" : "▾"}
+                    </span>
+                  </button>
+                  <Show when={!pinnedCollapsed()}>
+                    <div ref={fitPinnedRows} class="obdx-clf__pinned-list">
+                      <For each={pinnedCompetitors()}>
+                        {(competitor) => (
+                          <ObdxPinnedRow
+                            competitor={competitor}
+                            trend={trends().get(competitor.dog.id)}
+                            pinDisabled={liveIds().has(competitor.dog.id)}
+                            onTogglePin={() => togglePin(competitor.dog.id)}
+                            open={isPinnedOpen(competitor.dog.id)}
+                            onOpenChange={(open) =>
+                              setPinnedOpen(competitor.dog.id, open)
+                            }
+                          />
+                        )}
+                      </For>
+                    </div>
+                  </Show>
+                </section>
               </Show>
               <Show
                 when={classification()?.obdx?.competitors?.length}
