@@ -68,4 +68,24 @@ competitorTest.describe("My dogs - name filter", () => {
       await expect(filter).toHaveValue("koda");
     },
   );
+
+  competitorTest(
+    "shrinks the list when the filters unfold, so the page never gains a scroll",
+    async ({ page }) => {
+      await page.goto("/my/dogs/list");
+      await expect(page.getByText("Luna", { exact: true })).toBeVisible();
+
+      const pageOverflow = () =>
+        page.evaluate(() => {
+          const content = document.querySelector(
+            ".app-layout__content",
+          ) as HTMLElement;
+          return content.scrollHeight - content.clientHeight;
+        });
+
+      await openFilters(page);
+      await expect(page.getByLabel("Dog name")).toBeVisible();
+      await expect.poll(pageOverflow).toBeLessThanOrEqual(0);
+    },
+  );
 });

@@ -63,6 +63,9 @@ export function useFillRemainingHeight() {
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
     observer?.observe(scrollParent ?? document.documentElement);
+    if (node.parentElement && node.parentElement !== scrollParent) {
+      observer?.observe(node.parentElement);
+    }
 
     onCleanup(() => {
       window.removeEventListener("resize", update);
