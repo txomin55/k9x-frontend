@@ -1,29 +1,49 @@
-import { translate } from "@/stores/i18n/i18n";
+import { getCurrentLocale, translate } from "@/stores/i18n/i18n";
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+const formatterFor = (key: string, options: Intl.DateTimeFormatOptions) => {
+  const locale = getCurrentLocale();
+  const cacheKey = `${locale}|${key}`;
+  let formatter = formatters.get(cacheKey);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(cacheKey, formatter);
+  }
+  return formatter;
+};
+
+const dateFormatter = () =>
+  formatterFor("date", { dateStyle: "medium", timeZone: "UTC" });
 
 export function formatUtcDateOnly(timestamp: number) {
-  const date = new Date(timestamp);
-  return new Date(
-    date.getUTCFullYear(),
-    date.getUTCMonth(),
-    date.getUTCDate(),
-  ).toLocaleDateString();
+  return dateFormatter().format(timestamp);
+}
+
+export function formatOptionalDate(timestamp: number | null | undefined) {
+  if (!timestamp) return translate("COMMON.DATE.NO_DATE");
+  return formatUtcDateOnly(timestamp);
 }
 
 export function formatStageDateRange(dateFrom: number, dateTo: number) {
-  const from = formatUtcDateOnly(dateFrom);
-  const to = formatUtcDateOnly(dateTo);
-  return from === to ? from : `${from} - ${to}`;
+  if (dateTo < dateFrom) return formatUtcDateOnly(dateFrom);
+  return dateFormatter().formatRange(dateFrom, dateTo);
+}
+
+export function formatMonthYear(timestamp: number) {
+  return formatterFor("month-year", {
+    month: "short",
+    year: "2-digit",
+    timeZone: "UTC",
+  }).format(timestamp);
 }
 
 export function formatDateTime(timestamp: number) {
-  return new Date(timestamp).toLocaleString([], {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  return formatterFor("date-time", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    hourCycle: "h23",
+  }).format(timestamp);
 }
 
 export function toUndefinedIfBlank(value: string) {
@@ -88,10 +108,4 @@ export function oneWeekBefore(timestamp: number) {
 
 export function oneWeekFromNow() {
   return Date.now() + 7 * ONE_DAY_IN_MS;
-}
-
-export function formatDateLabel(value: string) {
-  if (!value) return translate("COMMON.DATE.NO_DATE");
-
-  return value;
 }

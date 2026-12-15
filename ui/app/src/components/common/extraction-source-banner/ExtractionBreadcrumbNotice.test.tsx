@@ -4,6 +4,7 @@ import ExtractionBreadcrumbNotice from "@/components/common/extraction-source-ba
 import ExtractionSourceBanner from "@/components/common/extraction-source-banner/ExtractionSourceBanner";
 
 vi.mock("@/stores/i18n/i18n", () => ({
+  getCurrentLocale: () => "en",
   useI18n: () => ({ t: (key: string) => key }),
 }));
 

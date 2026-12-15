@@ -41,7 +41,7 @@ import {
   STAGE_INFO_TABS,
 } from "@/utils/stage";
 import {
-  formatDateLabel,
+  formatStageDateRange,
   formatDateTime,
   oneWeekBefore,
   parseDateInputValue,
@@ -690,7 +690,7 @@ function CompetitionStageDetailBody(props: {
               <Show when={props.stage()?.status}>
                 {(status) => <StatusBadge status={status()} />}
               </Show>
-              <span class="text-caption-lg">{`${formatDateLabel(toDateInputValue(props.stage().dateFrom))} - ${formatDateLabel(toDateInputValue(props.stage().dateTo))}`}</span>
+              <span class="text-caption-lg">{formatStageDateRange(props.stage().dateFrom, props.stage().dateTo)}</span>
             </div>
           }
         >

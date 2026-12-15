@@ -31,6 +31,7 @@ vi.mock("@/services/fetch-dogs/fetchDogs", () => ({
 }));
 
 vi.mock("@/stores/i18n/i18n", () => ({
+  getCurrentLocale: () => "en",
   useI18n: () => ({ t: (key: string) => key }),
 }));
 

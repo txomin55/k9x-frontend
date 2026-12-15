@@ -15,9 +15,8 @@ import { startGoogleInteractiveLogin } from "@/utils/google-auth/googleAuth";
 import { canSeeClassification } from "@/utils/event";
 import { isStageLive, STAGE_STATUS } from "@/utils/stage";
 import {
-  formatDateLabel,
+  formatOptionalDate,
   formatStageDateRange,
-  toDateInputValue,
 } from "@/utils/date";
 import "./styles.css";
 
@@ -56,7 +55,7 @@ export default function StageRow(props: StageRowProps) {
 
   const enrollTitle = (event: StageEventSummaryResponseDTO) =>
     event.enrollmentDeadline
-      ? `${enrollLabel()} · ${formatDateLabel(toDateInputValue(event.enrollmentDeadline))}`
+      ? `${enrollLabel()} · ${formatOptionalDate(event.enrollmentDeadline)}`
       : enrollLabel();
 
   const enroll = (eventId: string) =>

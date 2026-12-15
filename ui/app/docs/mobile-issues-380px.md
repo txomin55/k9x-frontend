@@ -137,7 +137,7 @@ Gravedad:
 
 > **Hecho.** Toda página con botones flotantes deja debajo un hueco igual a la pila abierta: el círculo base más cada nivel que haya encima (`--floating-stack-clearance`). Así la última fila siempre puede subir por encima de la pila, también en modo edición con 3 o 4 botones. Las listas que llenan la pantalla y hacen scroll en su propia caja (My dogs, My judges) guardan ese hueco dentro de sí mismas, sin franja muerta. Los tests ya no desactivan los flotantes.
 
-## 🟡 P7. Formatos de fecha mezclados
+## ✅ P7. Formatos de fecha mezclados
 
 - **Dónde:**
   - `10/24/2026` (formato EE. UU.) en los listados.
@@ -146,6 +146,8 @@ Gravedad:
 - **Solución:**
   - Un único formateador según el idioma.
   - Mostrar una sola fecha cuando el día es el mismo.
+
+> **Hecho.** Todas las fechas pasan por `utils/date.ts`, que formatea con `Intl` en el idioma de la app (no el del navegador), con el mes en letras para que día y mes no se confundan: "Oct 24, 2026", "24 oct 2026", "24 de out. de 2026". Los rangos se compactan ("24–27 oct 2026") y si es el mismo día se muestra una sola fecha. Fuera los ISO de la info de la prueba, el detalle del organizador, la fecha límite de inscripción y el mapa. Fecha y hora en 24h.
 
 ## 🟡 P8. "Last updated 01/01/1970"
 

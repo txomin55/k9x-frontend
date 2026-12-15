@@ -13,9 +13,8 @@ import {
   isStageLive,
 } from "@/utils/stage";
 import {
-  formatDateLabel,
+  formatOptionalDate,
   formatStageDateRange,
-  toDateInputValue,
 } from "@/utils/date";
 import WrongLocationForm from "@/components/routes/stages/stages-map/WrongLocationForm";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
@@ -110,9 +109,7 @@ export function StageMapMarkerPopup(props: StageMapMarker) {
                       </span>
                     </AtomButton>
                     <span class="text-caption-sm">
-                      {formatDateLabel(
-                        toDateInputValue(event().enrollmentDeadline ?? 0),
-                      )}
+                      {formatOptionalDate(event().enrollmentDeadline)}
                     </span>
                   </div>
                 </Show>

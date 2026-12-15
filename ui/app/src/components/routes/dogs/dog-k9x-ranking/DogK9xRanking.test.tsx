@@ -72,6 +72,7 @@ vi.mock("@/features/methodology/api", () => ({
 }));
 
 vi.mock("@/stores/i18n/i18n", () => ({
+  getCurrentLocale: () => "en",
   useI18n: () => ({ t: (key: string) => key }),
 }));
 

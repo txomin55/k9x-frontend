@@ -8,9 +8,9 @@ import { useStageById } from "@/services/fetch-stages/fetchStages";
 import { useOwnedDogs } from "@/services/secured/dog-crud/dogCrud";
 import { createMemo, createSignal, For, Index, Show, Suspense } from "solid-js";
 import {
-  formatDateLabel,
+  formatOptionalDate,
   formatDateTime,
-  toDateInputValue,
+  formatStageDateRange,
 } from "@/utils/date";
 import AtomButton, {
   BUTTON_TYPES,
@@ -296,11 +296,7 @@ function StageInfoPage() {
                                 </span>
                               </AtomButton>
                               <span class="text-caption-sm">
-                                {formatDateLabel(
-                                  toDateInputValue(
-                                    event().enrollmentDeadline ?? 0,
-                                  ),
-                                )}
+                                {formatOptionalDate(event().enrollmentDeadline)}
                               </span>
                             </div>
                           </Show>
@@ -458,7 +454,7 @@ function StageInfoPage() {
                   </div>
                 </Show>
               </div>
-              <span class="text-caption-sm">{`${formatDateLabel(toDateInputValue(stage().dateFrom ?? 0))} - ${formatDateLabel(toDateInputValue(stage().dateTo ?? 0))}`}</span>
+              <span class="text-caption-sm">{formatStageDateRange(stage().dateFrom ?? 0, stage().dateTo ?? 0)}</span>
             </div>
             <span class="text-caption-lg">{stage().address}</span>
             <span class="text-caption-md">{stage().organizer}</span>

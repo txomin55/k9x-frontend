@@ -79,6 +79,7 @@ vi.mock("@tanstack/solid-router", () => ({
 }));
 
 vi.mock("@/stores/i18n/i18n", () => ({
+  getCurrentLocale: () => "en",
   useI18n: () => ({ t: (key: string) => key }),
 }));
 

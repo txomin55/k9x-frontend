@@ -35,7 +35,7 @@ import type {
 } from "@/services/fetch-dogs/fetchDogs.types";
 import { useI18n } from "@/stores/i18n/i18n";
 import { isDark } from "@/stores/theme/theme";
-import { formatUtcDateOnly } from "@/utils/date";
+import { formatMonthYear, formatUtcDateOnly } from "@/utils/date";
 import { rankColorOf, rankLetterOf, withAlpha } from "./rankBands";
 import "./styles.css";
 
@@ -96,13 +96,6 @@ export const roundJumps = (curve: DogIndexPoint[], jump: number) =>
   });
 
 const formatScore = (score: number) => Math.round(score * 100) / 100;
-
-const formatMonth = (timestamp: number) =>
-  new Date(timestamp).toLocaleDateString(undefined, {
-    month: "short",
-    year: "2-digit",
-    timeZone: "UTC",
-  });
 
 /** A vertical line across the whole index scale, drawn as a two-point dataset: Chart.js has no rule mark. */
 const verticalLine = (x: number): ChartPoint[] => [
@@ -383,7 +376,7 @@ function DogK9xIndexChart(props: {
             ticks: {
               color: theme.tick,
               maxTicksLimit: 8,
-              callback: (value) => formatMonth(Number(value)),
+              callback: (value) => formatMonthYear(Number(value)),
             },
           },
           y: {
