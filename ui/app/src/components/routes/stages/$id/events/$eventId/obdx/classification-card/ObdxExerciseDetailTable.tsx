@@ -24,19 +24,29 @@ export default function ObdxExerciseDetailTable(
   return (
     <>
       <div class="obdx-clf__detail">
-        <table class="obdx-clf__table">
-          <thead>
-            <tr>
-              <th>{t("STAGES.CLASSIFICATION_CARD.EXERCISE")}</th>
+        <table
+          class="obdx-clf__table"
+          role="table"
+          style={{ "--obdx-clf-judge-count": judges().length }}
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader">
+                {t("STAGES.CLASSIFICATION_CARD.EXERCISE")}
+              </th>
               <For each={judges()}>
                 {(judge) => (
-                  <th title={judge.name}>{judgeInitials(judge.name)}</th>
+                  <th role="columnheader" title={judge.name}>
+                    {judgeInitials(judge.name)}
+                  </th>
                 )}
               </For>
-              <th>{t("STAGES.CLASSIFICATION_CARD.SCORE")}</th>
+              <th role="columnheader">
+                {t("STAGES.CLASSIFICATION_CARD.SCORE")}
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             <For each={props.competitor.exercises}>
               {(exercise) => {
                 const scoreByJudge = (judgeId: string) =>
@@ -44,10 +54,11 @@ export default function ObdxExerciseDetailTable(
                 return (
                   <>
                     <tr
+                      role="row"
                       class="obdx-clf__ex-row"
                       classList={{ "is-last-line": exercise.tags.length === 0 }}
                     >
-                      <td>
+                      <td role="cell">
                         <span class="obdx-clf__ex-name text-body-sm">
                           {exercise.exercise.name}
                         </span>
@@ -56,7 +67,7 @@ export default function ObdxExerciseDetailTable(
                         {(judge) => {
                           const score = scoreByJudge(judge.id);
                           return (
-                            <td>
+                            <td role="cell">
                               <ScoreChip
                                 shape="pill"
                                 value={score?.value ?? null}
@@ -73,7 +84,7 @@ export default function ObdxExerciseDetailTable(
                           );
                         }}
                       </For>
-                      <td>
+                      <td role="cell">
                         <ScoreFraction
                           score={exercise.exerciseScore}
                           max={exercise.totalScore}
@@ -82,11 +93,11 @@ export default function ObdxExerciseDetailTable(
                       </td>
                     </tr>
                     <Show when={exercise.tags.length > 0}>
-                      <tr class="obdx-clf__tags-row">
-                        <td>
+                      <tr role="row" class="obdx-clf__tags-row">
+                        <td role="cell">
                           <TagList tags={exercise.tags} />
                         </td>
-                        <td colSpan={judges().length + 1} />
+                        <td role="cell" colSpan={judges().length + 1} />
                       </tr>
                     </Show>
                   </>

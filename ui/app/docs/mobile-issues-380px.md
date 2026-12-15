@@ -165,7 +165,7 @@ Gravedad:
 
 > **No reproducible.** Probado contra producción a 380px: desde una clasificación de 21 perros scrolleada hasta el final, desde All dogs con la lista muy abajo, desde otra ficha scrolleada pasando por participaciones y clasificación, y con atrás/adelante. Siempre abre arriba. La app ya vuelve arriba al cambiar de página desde agosto (`5955eaa`). De paso se quitó el chip (Identification) de la ficha pública (`b8948e5`).
 
-## 🟡 P10. El detalle de puntuaciones de la clasificación no cabe
+## ✅ P10. El detalle de puntuaciones de la clasificación no cabe
 
 - **Dónde:** "See detail" en la clasificación.
 - **Qué pasa:**
@@ -175,6 +175,8 @@ Gravedad:
 - **Solución:**
   - Abreviar los ejercicios (SG, DG… como en los chips) o fijar la primera columna.
   - Usar un título real en la cabecera del bloque.
+
+> **Hecho.** Con datos reales (final del World Cup, 4 jueces) la tabla medía 404px en una caja de 330px: lo que quedaba cortado era la columna Score. En pantallas de menos de 500px cada ejercicio ocupa ahora dos líneas: su nombre completo a todo el ancho y, debajo, las notas de cada juez alineadas con sus iniciales y el total a la derecha. Sin scroll horizontal de 320 a 480px, y sin abreviar los ejercicios. La tabla conserva su semántica con roles ARIA. La cabecera "Close" ya no existía desde que la clasificación pasó a fila densa.
 
 ## 🟡 P11. Fichas con formato etiqueta-encima-del-valor
 
