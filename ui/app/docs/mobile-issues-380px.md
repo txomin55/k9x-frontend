@@ -30,7 +30,7 @@ Gravedad:
   - **Causa:** las notas importadas están a nombre de jueces de relleno (`UNKNOWN_x`), así que ningún perro llegaba a `SETTLED`.
   - **Arreglo:** el backend devuelve como `SETTLED` a todos los perros de una prueba terminada.
 
-## 🟠 P2. Las listas muestran 1,7–3 elementos por pantalla
+## ✅ P2. Las listas muestran 1,7–3 elementos por pantalla
 
 > **Hecho.** Componente común `DenseRow` (`src/components/common/dense-row/`): fila de 1–2 líneas tocable entera, con iconos de acción a la derecha y "›" cuando abre algo.
 >
