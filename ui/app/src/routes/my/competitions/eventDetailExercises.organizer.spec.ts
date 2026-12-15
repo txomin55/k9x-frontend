@@ -11,9 +11,8 @@ import { openEditMode } from "@test/utils/detailEditMenu";
 
 const EVENT_DETAIL_URL = `/my/competitions/${EVENT_DETAIL_COMPETITION_ID}/stages/${EVENT_DETAIL_STAGE_ID}/events/${EVENT_DETAIL_ID}`;
 
-/** The list renders an exercise as "#1 Heel work", so the name alone never matches exactly. */
 const exerciseNamed = (page: Page, name: string) =>
-  page.getByText(new RegExp(`^#\\d+\\s+${name}$`));
+  page.getByRole("article").filter({ has: page.getByText(name, { exact: true }) });
 
 organizerTest.describe("Event detail exercises (write) - organizer", () => {
   organizerTest(
@@ -74,7 +73,7 @@ organizerTest.describe("Event detail exercises (write) - organizer", () => {
         mutation: { method: "PUT", urlIncludes: "/secured/obdx/events/" },
         entityType: "event",
         performMutation: async () => {
-          await page.getByText("Edit", { exact: true }).click();
+          await page.getByRole("button", { name: /^Edit: / }).first().click();
           const dialog = page.getByRole("dialog");
           await dialog.getByLabel("Tags").fill("edited-tag");
           await dialog.getByLabel("Tags").blur();

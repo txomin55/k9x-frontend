@@ -51,7 +51,7 @@ organizerTest.describe("Event detail judges (write) - organizer", () => {
       await setupEventDetailCrud(page, { eventStatus: "CREATED" });
       await page.goto(EVENT_DETAIL_URL);
       await expect(
-        page.getByText("Email: alpha@k9x.test", { exact: true }),
+        page.getByText("alpha@k9x.test", { exact: true }),
       ).toBeVisible();
       await openEditMode(page);
 
@@ -59,8 +59,7 @@ organizerTest.describe("Event detail judges (write) - organizer", () => {
         mutation: { method: "PUT", urlIncludes: "/secured/obdx/events/" },
         entityType: "event",
         performMutation: async () => {
-          // The judge card's "Edit" trigger is a span (not a button).
-          await page.getByText("Edit", { exact: true }).click();
+          await page.getByRole("button", { name: /^Edit: / }).first().click();
           const dialog = page.getByRole("dialog");
           await dialog.getByLabel("Email").fill("edited@k9x.test");
           await dialog.getByLabel("Email").blur();
@@ -68,7 +67,7 @@ organizerTest.describe("Event detail judges (write) - organizer", () => {
         },
         assertOptimistic: async () => {
           await expect(
-            page.getByText("Email: edited@k9x.test", { exact: true }),
+            page.getByText("edited@k9x.test", { exact: true }),
           ).toBeVisible();
         },
       });
@@ -87,7 +86,7 @@ organizerTest.describe("Event detail judges (write) - organizer", () => {
       // Judge Alpha is the seeded main judge, so the badge starts on its card.
       await expect(
         page
-          .locator(".card", { hasText: "Judge Alpha" })
+          .getByRole("article").filter({ hasText: "Judge Alpha" })
           .getByText("Main judge"),
       ).toBeVisible();
       await openEditMode(page);
@@ -114,15 +113,14 @@ organizerTest.describe("Event detail judges (write) - organizer", () => {
       await openEditMode(page);
 
       // Free the main-judge box first: the checkbox for anybody else stays blocked until Alpha releases it.
-      // The judge card's "Edit" trigger is a span (not a button).
-      await page.getByText("Edit", { exact: true }).click();
+      await page.getByRole("button", { name: /^Edit: / }).first().click();
       const alphaDialog = page.getByRole("dialog");
       // Kobalte keeps the native checkbox input visually hidden, so the label is what can be clicked.
       await alphaDialog.getByText("Main judge", { exact: true }).click();
       await alphaDialog.getByRole("button", { name: "Close" }).click();
       await expect(
         page
-          .locator(".card", { hasText: "Judge Alpha" })
+          .getByRole("article").filter({ hasText: "Judge Alpha" })
           .getByText("Main judge"),
       ).toHaveCount(0);
 
@@ -144,12 +142,12 @@ organizerTest.describe("Event detail judges (write) - organizer", () => {
         assertOptimistic: async () => {
           await expect(
             page
-              .locator(".card", { hasText: "Judge Beta" })
+              .getByRole("article").filter({ hasText: "Judge Beta" })
               .getByText("Main judge"),
           ).toBeVisible();
           await expect(
             page
-              .locator(".card", { hasText: "Judge Alpha" })
+              .getByRole("article").filter({ hasText: "Judge Alpha" })
               .getByText("Main judge"),
           ).toHaveCount(0);
         },
