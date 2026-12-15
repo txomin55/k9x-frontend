@@ -10,7 +10,9 @@ export function formatUtcDateOnly(timestamp: number) {
 }
 
 export function formatStageDateRange(dateFrom: number, dateTo: number) {
-  return `${formatUtcDateOnly(dateFrom)} - ${formatUtcDateOnly(dateTo)}`;
+  const from = formatUtcDateOnly(dateFrom);
+  const to = formatUtcDateOnly(dateTo);
+  return from === to ? from : `${from} - ${to}`;
 }
 
 export function formatDateTime(timestamp: number) {

@@ -47,7 +47,7 @@ export default function ObdxClassificationRow(
   );
 
   return (
-    <div
+    <article
       class="obdx-clf-row"
       classList={{ "obdx-clf-row--open": props.open }}
     >
@@ -141,6 +141,6 @@ export default function ObdxClassificationRow(
           <ObdxExerciseDetailTable competitor={props.competitor} />
         </div>
       </Show>
-    </div>
+    </article>
   );
 }

@@ -380,7 +380,7 @@ test("capture the guide screenshots", async ({ page }) => {
   await revealFilters();
   await shot(page, "21-stages-filters.png");
 
-  await page.getByRole("button", { name: "+ Info" }).first().click();
+  await page.getByRole("article").first().getByRole("link").first().click();
   await expect(page).toHaveURL(/\/stages\/[^/]+\/info/);
   await settle(page);
   await shot(page, "22-plus-info.png");

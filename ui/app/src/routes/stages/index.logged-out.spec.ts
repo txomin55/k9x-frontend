@@ -38,11 +38,7 @@ loggedOutTest.describe("Trials list - logged out", () => {
     async ({ page }) => {
       await page.goto(AppRoutePath.STAGES);
 
-      await page
-        .getByRole("article")
-        .filter({ hasText: "Sevilla Summer Trial" })
-        .getByRole("button", { name: "+ Info" })
-        .click();
+      await page.getByRole("link", { name: "Sevilla Summer Trial" }).click();
 
       await expect(
         page.getByText("Agility Standard", { exact: true }),
@@ -64,7 +60,8 @@ loggedOutTest.describe("Trials list - logged out", () => {
       await page
         .getByRole("article")
         .filter({ hasText: "Valencia Autumn Trial" })
-        .getByRole("button", { name: "Classification" })
+        .getByRole("link", { name: /^Classification:/ })
+        .first()
         .click();
 
       await expect(page.getByText("Rex")).toBeVisible();

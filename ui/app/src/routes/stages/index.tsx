@@ -21,8 +21,8 @@ import {
 import PageSeo from "@/components/common/page-seo/PageSeo";
 import CountryFlag from "@/components/common/country-flag/CountryFlag";
 import StatusBadge from "@/components/common/status-badge/StatusBadge";
-import StageCard from "@/components/routes/stages/stage-card/StageCard";
-import StageCardSkeleton from "@/components/routes/stages/stage-card/StageCardSkeleton";
+import StageRow from "@/components/routes/stages/stage-row/StageRow";
+import StageRowSkeleton from "@/components/routes/stages/stage-row/StageRowSkeleton";
 import StageCardEventsContent from "@/components/routes/stages/stage-card/StageCardEventsContent";
 import StagesFilters from "@/components/routes/stages/stages-filters/StagesFilters";
 import StagesMap from "@/components/routes/stages/stages-map/StagesMap";
@@ -266,8 +266,8 @@ function StagesEmptyState() {
 
 function StagesListSkeleton() {
   return (
-    <div class="card-list">
-      <StageCardSkeleton count={3} />
+    <div class="stage-row-list">
+      <StageRowSkeleton count={3} />
     </div>
   );
 }
@@ -278,10 +278,10 @@ function StagesListView(props: { onEnroll: EnrollHandler }) {
   return (
     <Show when={!isLoading()} fallback={<StagesListSkeleton />}>
       <Show when={filteredStages().length > 0} fallback={<StagesEmptyState />}>
-        <div class="card-list">
+        <div class="stage-row-list">
           <For each={filteredStages()}>
             {(stage) => (
-              <StageCard
+              <StageRow
                 id={stage.id}
                 country={stage.country ?? ""}
                 name={stage.name}
@@ -289,7 +289,6 @@ function StagesListView(props: { onEnroll: EnrollHandler }) {
                 from={stage.dateFrom ?? 0}
                 to={stage.dateTo ?? 0}
                 competitionName={stage.competitionName ?? ""}
-                organizer={stage.organizer}
                 address={stage?.location?.address}
                 events={stage.events ?? []}
                 includesRankings={stage.includesRankings}

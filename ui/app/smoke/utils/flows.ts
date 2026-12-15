@@ -607,7 +607,7 @@ export const visitStagesListing = async (page: Page, stageName: string) => {
   await revealStagesFilters(page);
   await page.getByLabel("Trial name").fill(query);
 
-  const info = page.getByRole("button", { name: "+ Info" }).first();
+  const info = page.getByRole("article").first().getByRole("link").first();
   await expect(info).toBeVisible();
   await info.click();
   await expect(page).toHaveURL(/\/stages\/[^/]+\/info/);
