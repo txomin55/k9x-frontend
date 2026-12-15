@@ -25,7 +25,6 @@ import {
   useStages,
   useStagesByCountry,
 } from "@/services/fetch-stages/fetchStages";
-import type { StageSummaryResponseDTO } from "@/services/fetch-stages/fetchStages.types";
 import { enrollStageEvent } from "@/services/fetch-stages/stageEnroll";
 import { useOwnedDogs } from "@/services/secured/dog-crud/dogCrud";
 import { useAuthUser } from "@/stores/auth/auth";

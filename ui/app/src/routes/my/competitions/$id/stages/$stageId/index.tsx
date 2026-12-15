@@ -50,7 +50,6 @@ import {
 import AtomTabs from "@lib/components/atoms/tabs/AtomTabs";
 import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
 import trashIcon from "@/assets/miscelaneous/trash.svg";
-import AtomButton from "@lib/components/atoms/button/AtomButton";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomInput from "@lib/components/atoms/input/AtomInput";
 import FloatingEditMenu from "@/components/common/floating-edit-menu/FloatingEditMenu";
@@ -58,7 +57,6 @@ import plusIcon from "@/assets/miscelaneous/plus.svg";
 import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
 import StatusBadge from "@/components/common/status-badge/StatusBadge";
 import ExtractionSourceBanner from "@/components/common/extraction-source-banner/ExtractionSourceBanner";
-import DisciplineIcon from "@/components/common/discipline-icon/DisciplineIcon";
 import RankBadge from "@/components/common/rank-badge/RankBadge";
 import RichText from "@/components/common/rich-text/RichText";
 import Card from "@lib/components/molecules/card/Card";
