@@ -1,5 +1,6 @@
 import {
   createFileRoute,
+  Link,
   useNavigate,
   useParams,
   useSearch,
@@ -54,6 +55,7 @@ import {
   canDeleteEvent,
   canEditEvent,
   canManageEvent,
+  canSeeClassification,
   COMPETITOR_STATUS,
   DEFAULT_EVENT_CATEGORY,
   EVENT_STATUS,
@@ -71,6 +73,7 @@ import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomButton from "@lib/components/atoms/button/AtomButton";
 import trashIcon from "@/assets/miscelaneous/trash.svg";
 import downloadIcon from "@/assets/miscelaneous/download.svg";
+import scoresIcon from "@/assets/miscelaneous/scores.svg";
 import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
 import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
 import StatusBadge from "@/components/common/status-badge/StatusBadge";
@@ -1333,6 +1336,35 @@ function CompetitionObdxEventDetailBody(props: {
               />
             </span>
           </button>
+        </div>
+      </Show>
+
+      <Show
+        when={
+          showsExportAction() && canSeeClassification(props.event().status)
+        }
+      >
+        <div
+          class="floating-action"
+          classList={{
+            "floating-action--level-2": showsEditMenu(),
+            "floating-action--level-1": !showsEditMenu(),
+          }}
+        >
+          <Link
+            class="floating-action__trigger"
+            to="/stages/$id/events/$eventId/classification"
+            params={{ id: params().stageId, eventId: params().eventId }}
+            aria-label={i18n.t("STAGES.STAGE_CARD.SEE_CLASSIFICATION")}
+          >
+            <span class="floating-action__circle">
+              <AtomSvgIcon
+                src={scoresIcon}
+                alt={i18n.t("STAGES.STAGE_CARD.SEE_CLASSIFICATION")}
+                tinted
+              />
+            </span>
+          </Link>
         </div>
       </Show>
 
