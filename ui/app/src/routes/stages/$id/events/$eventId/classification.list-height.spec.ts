@@ -187,18 +187,18 @@ loggedOutTest.describe("Classification list height", () => {
       await expect
         .poll(() =>
           pinned.locator(".obdx-clf__pinned-list").evaluate((list) => {
-            const rows = list.querySelectorAll(".obdx-clf-row");
-            const third = rows[2].getBoundingClientRect();
+            const rows = Array.from(list.querySelectorAll(".obdx-clf-row"));
+            const bottom = list.getBoundingClientRect().bottom;
             return {
-              fitsThreeRows:
-                Math.abs(
-                  list.getBoundingClientRect().bottom - third.bottom,
-                ) <= 2,
+              endsOnWholeRow: rows.some(
+                (row) =>
+                  Math.abs(row.getBoundingClientRect().bottom - bottom) <= 2,
+              ),
               scrolls: list.scrollHeight > list.clientHeight,
             };
           }),
         )
-        .toEqual({ fitsThreeRows: true, scrolls: true });
+        .toEqual({ endsOnWholeRow: true, scrolls: true });
 
       const listHeight = await page
         .locator(".obdx-clf__list")

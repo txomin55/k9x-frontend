@@ -21,7 +21,7 @@ import { EVENT_STATUS } from "@/utils/event";
 import { isDayAfterStageDateTo } from "@/utils/stage";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import { isOrganizer } from "@/stores/auth/auth";
-import { isUnknownJudge, UNKNOWN_JUDGE_LABEL } from "@/utils/judge";
+import { isUnknownJudge, unknownJudgeShortLabel } from "@/utils/judge";
 import { useI18n } from "@/stores/i18n/i18n";
 import { showToast } from "@/stores/toast/toast";
 import { reportError } from "@/utils/logger/errorReporter";
@@ -49,7 +49,7 @@ import "./styles.css";
 
 const getJudgeShortName = (name: string) => {
   if (isUnknownJudge(name)) {
-    return UNKNOWN_JUDGE_LABEL;
+    return unknownJudgeShortLabel(name);
   }
 
   const parts = name.trim().split(/\s+/);
@@ -232,14 +232,17 @@ export default function ObdxCollectionDetail() {
     ),
   );
 
-  const yellowCardExerciseIds = createMemo(
-    () =>
-      new Set(
-        (
-          yellowCardsByCompetitor()[selectedCompetitor()?.value ?? ""] ?? []
-        ).map((card) => card.exercise.id),
-      ),
-  );
+  const yellowCardJudgesByExercise = createMemo(() => {
+    const byExercise = new Map<string, Set<string>>();
+    for (const card of yellowCardsByCompetitor()[
+      selectedCompetitor()?.value ?? ""
+    ] ?? []) {
+      const judges = byExercise.get(card.exercise.id) ?? new Set<string>();
+      judges.add(card.judge.id);
+      byExercise.set(card.exercise.id, judges);
+    }
+    return byExercise;
+  });
 
   const markCompetitorAsSeen = (opt: AtomSelectOption | null) => {
     if (!opt) {
@@ -265,6 +268,21 @@ export default function ObdxCollectionDetail() {
       notCompeting: true,
     });
   };
+
+  createEffect(
+    on(
+      () => [search().competitorId, collectionCompetitors()] as const,
+      ([competitorId, options]) => {
+        if (!competitorId || selectedCompetitor()?.value === competitorId) {
+          return;
+        }
+        const match = options.find((option) => option.value === competitorId);
+        if (match) {
+          setSelectedCompetitor(match);
+        }
+      },
+    ),
+  );
 
   createEffect(() => {
     if (selectedCompetitor()) {
@@ -567,7 +585,7 @@ export default function ObdxCollectionDetail() {
                           competitorId={competitorId}
                           eventId={params().id}
                           exercise={exerciseScores().exercise}
-                          hasYellowCard={yellowCardExerciseIds().has(
+                          yellowCardJudgeIds={yellowCardJudgesByExercise().get(
                             exerciseScores().exercise.id,
                           )}
                           scores={exerciseScores().scores.filter(

@@ -3,7 +3,7 @@ import type {
   EventEditorDraft,
 } from "@/services/secured/event-crud/eventCrud.types";
 import { SCORE_CALCULATION } from "@/services/secured/event-crud/eventCrud.types";
-import { oneWeekBefore, oneWeekFromNow } from "@/utils/date";
+import { defaultEnrollmentDeadline, oneWeekFromNow } from "@/utils/date";
 import { isStageLive } from "@/utils/stage";
 
 /**
@@ -36,7 +36,7 @@ export const toEventEditorDraft = (
   enrollmentDeadline:
     event.enrollmentDeadline ||
     (stageDateFrom !== undefined
-      ? oneWeekBefore(stageDateFrom)
+      ? defaultEnrollmentDeadline(stageDateFrom)
       : oneWeekFromNow()),
   exercises: event.exercises.map((exercise) => ({ ...exercise })),
   id: event.id,

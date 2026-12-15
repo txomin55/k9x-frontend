@@ -70,8 +70,6 @@ function K9xMethodologyContent(props: { data: K9xMethodology }) {
       />
 
       <MethodologyHeader
-        brand={i18n.t("METHODOLOGY.K9X.BRAND")}
-        discipline="k9x"
         subtitle={i18n.t("METHODOLOGY.K9X.SUBTITLE")}
         title={i18n.t("METHODOLOGY.K9X.TITLE")}
       />

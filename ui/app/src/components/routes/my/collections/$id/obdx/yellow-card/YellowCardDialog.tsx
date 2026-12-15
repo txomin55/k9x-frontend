@@ -17,6 +17,7 @@ import { useI18n } from "@/stores/i18n/i18n";
 import { showToast } from "@/stores/toast/toast";
 import yellowCardIcon from "@/assets/dogs/yellow-card.svg";
 import "./styles.css";
+import { judgeDisplayName } from "@/utils/judge";
 
 type YellowCardDialogProps = {
   eventId: string;
@@ -53,7 +54,10 @@ export default function YellowCardDialog(props: YellowCardDialogProps) {
           ? props.judgesIds.includes(score.judge.id)
           : true,
       )
-      .map((score) => ({ label: score.judge.name, value: score.judge.id }));
+      .map((score) => ({
+        label: judgeDisplayName(score.judge.name),
+        value: score.judge.id,
+      }));
   });
 
   const exerciseOptions = createMemo<AtomSelectOption[]>(
@@ -192,7 +196,7 @@ export default function YellowCardDialog(props: YellowCardDialogProps) {
                     </p>
                     <p class="text-caption-sm">
                       {i18n.t("MY.COLLECTIONS.DETAIL.YELLOW_CARD.JUDGE")}:{" "}
-                      {card.judge.name}
+                      {judgeDisplayName(card.judge.name)}
                     </p>
                   </div>
                 )}

@@ -32,9 +32,7 @@ organizerTest.describe("My competitions - country filter", () => {
         page.getByText("No results match the filter."),
       ).toBeVisible();
 
-      // Folded again, the filters row still says which country is applied.
       const filters = page.getByRole("button", { name: /^Filters/ });
-      await filters.click();
       await expect(filters).toHaveAttribute("aria-expanded", "false");
       await expect(filters).toContainText("FR");
 

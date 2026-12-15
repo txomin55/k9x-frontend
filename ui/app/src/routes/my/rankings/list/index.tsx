@@ -255,18 +255,18 @@ function MyRankingsListPage() {
               count: ranking.eventCount,
             })}
             actions={
-              <>
-                <DenseRowIconAction
-                  label={i18n.t("MY.RANKINGS.RANKING_CARD.EDIT")}
-                  icon={pencilIcon}
-                  onClick={() => openEdit(ranking)}
-                />
-                <DenseRowRemoveAction
-                  label={i18n.t("MY.RANKINGS.RANKING_CARD.DELETE")}
-                  itemName={ranking.name}
-                  onConfirm={() => deleteRanking(ranking.rankingId)}
-                />
-              </>
+              <DenseRowIconAction
+                label={i18n.t("MY.RANKINGS.RANKING_CARD.EDIT")}
+                icon={pencilIcon}
+                onClick={() => openEdit(ranking)}
+              />
+            }
+            remove={
+              <DenseRowRemoveAction
+                label={i18n.t("MY.RANKINGS.RANKING_CARD.DELETE")}
+                itemName={ranking.name}
+                onConfirm={() => deleteRanking(ranking.rankingId)}
+              />
             }
           />
         )}

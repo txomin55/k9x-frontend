@@ -163,15 +163,18 @@ export const Route = createFileRoute("/my/collections/$id")({
     breadcrumbInfo: CollectionDetailBreadcrumbInfo,
   },
   validateSearch: (
-    search: Record<string, string | string[]>,
+    search: Record<string, string | number | string[]>,
   ): CollectionDetailSearch => {
     const validatedSearch: CollectionDetailSearch = {
       competitorId: "",
       judgesIds: [],
     };
 
-    if (typeof search.competitorId === "string") {
-      validatedSearch.competitorId = search.competitorId ?? "";
+    if (
+      typeof search.competitorId === "string" ||
+      typeof search.competitorId === "number"
+    ) {
+      validatedSearch.competitorId = String(search.competitorId);
     }
 
     if (Array.isArray(search.judgesIds)) {

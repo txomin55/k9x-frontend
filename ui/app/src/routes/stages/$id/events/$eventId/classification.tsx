@@ -24,6 +24,7 @@ import ObdxExerciseSquares from "@/components/routes/stages/$id/events/$eventId/
 import {
   hasScoreDetail,
   isLive,
+  judgeInitials,
   positionTrend,
   type TrendDirection,
 } from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/classificationCard.utils";
@@ -54,22 +55,30 @@ import { useDeviceType } from "@/utils/media-query/useDeviceType";
 import { formatDateTime } from "@/utils/date";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import "./styles.css";
+import { judgeDisplayName } from "@/utils/judge";
 
 const PINNED_VISIBLE_ROWS = 3;
+const PINNED_MAX_VIEWPORT_SHARE = 0.35;
 
 const fitPinnedRows = (list: HTMLDivElement) => {
   const update = () => {
-    const last = list.children[PINNED_VISIBLE_ROWS - 1] as
-      | HTMLElement
-      | undefined;
-    if (!last || list.children.length <= PINNED_VISIBLE_ROWS) {
+    const rows = Array.from(list.children).slice(
+      0,
+      PINNED_VISIBLE_ROWS,
+    ) as HTMLElement[];
+    const bottoms = rows.map((row) => row.offsetTop + row.offsetHeight);
+    const cap = window.innerHeight * PINNED_MAX_VIEWPORT_SHARE;
+    const fitting = bottoms.filter((bottom) => bottom <= cap);
+    const height = fitting.at(-1) ?? bottoms[0];
+    if (
+      height === undefined ||
+      (list.children.length <= PINNED_VISIBLE_ROWS &&
+        fitting.length === rows.length)
+    ) {
       list.style.removeProperty("--pinned-rows-height");
       return;
     }
-    list.style.setProperty(
-      "--pinned-rows-height",
-      `${last.offsetTop + last.offsetHeight}px`,
-    );
+    list.style.setProperty("--pinned-rows-height", `${height}px`);
   };
   const resizeObserver = new ResizeObserver(update);
   const observeRows = () => {
@@ -629,7 +638,6 @@ function EventClassificationPage() {
         {(classification) => {
           const disciplineBlock = () => (
             <div class="classification__discipline">
-              <RankBadge rank={classification().rank} />
               <DisciplineIcon disciplineId={classification().discipline.id} />
               <span class="text-caption-md">
                 {classification().configuration.name}
@@ -679,18 +687,35 @@ function EventClassificationPage() {
             </Show>
           );
 
-          const judgesBlock = () => (
+          const eventTitle = () => (
+            <div class="classification__event">
+              <RankBadge rank={classification().rank} />
+              <h1 class="classification__event-name text-heading-xs">
+                {classification().event.name}
+              </h1>
+              <span class="classification__event-competition text-caption-md">
+                {classification().competitionName}
+              </span>
+            </div>
+          );
+
+          const judgesChips = () => (
             <Show when={classification().obdx?.judges?.length}>
-              <div class="classification__judges">
-                <span class="text-caption-sm">
-                  {t("STAGES.CLASSIFICATION.JUDGES")}
-                </span>
-                <span class="text-caption-md">
-                  {classification()
-                    .obdx?.judges.map((judge) => judge.name)
-                    .join(", ")}
-                </span>
-              </div>
+              <ul
+                class="classification__judges"
+                aria-label={t("STAGES.CLASSIFICATION.JUDGES")}
+              >
+                <For each={classification().obdx?.judges}>
+                  {(judge) => (
+                    <li class="classification__judge text-caption-md">
+                      <span class="classification__judge-initials">
+                        {judgeInitials(judge.name)}
+                      </span>
+                      {judgeDisplayName(judge.name)}
+                    </li>
+                  )}
+                </For>
+              </ul>
             </Show>
           );
 
@@ -719,16 +744,14 @@ function EventClassificationPage() {
                   <>
                     <div class="classification__header">
                       <div class="classification__header--title">
-                        <span class="text-caption-lg">
-                          {classification().competitionName}
-                        </span>
+                        {eventTitle()}
                         {lastUpdatedBlock()}
                       </div>
+                      {judgesChips()}
                       <div class="classification__header--info">
                         <div class="classification__config-row">
                           {disciplineBlock()}
                           {scoreCalculationBlock()}
-                          {judgesBlock()}
                           <EventRankingsLink
                             stageId={params().id}
                             eventId={params().eventId}
@@ -742,26 +765,27 @@ function EventClassificationPage() {
               >
                 <div class="classification__header classification__header--mobile">
                   <div class="classification__header--mobile-top">
+                    {eventTitle()}
                     <Show when={competitorOptions().length}>
                       <RotateDeviceHint />
                     </Show>
-                    {lastUpdatedBlock()}
                   </div>
+                  {judgesChips()}
                   <div class="classification__mobile-collapsible-row">
                     <AtomCollapsible
+                      size="sm"
                       trigger={
-                        <span class="text-caption-lg">
-                          {classification().competitionName}
+                        <span class="classification__mobile-trigger">
+                          <span class="text-caption-md">
+                            {classification().configuration.name}
+                          </span>
+                          {lastUpdatedBlock()}
                         </span>
                       }
                       content={
                         <div class="classification__mobile-content">
-                          <span class="text-caption-md">
-                            {classification().event.name}
-                          </span>
                           {configurationRow()}
                           {scoreCalculationBlock()}
-                          {judgesBlock()}
                           {filters()}
                         </div>
                       }
@@ -800,6 +824,7 @@ function EventClassificationPage() {
                             onOpenChange={(open) =>
                               setPinnedOpen(competitor.dog.id, open)
                             }
+                            showScores
                           />
                         )}
                       </For>

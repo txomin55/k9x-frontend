@@ -48,6 +48,7 @@ import DenseRow, {
   DenseRowIconAction,
 } from "@/components/common/dense-row/DenseRow";
 import scoresIcon from "@/assets/miscelaneous/scores.svg";
+import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
 import userPlusIcon from "@/assets/miscelaneous/user-plus.svg";
 
 export const Route = createFileRoute("/stages/$id/info")({
@@ -270,17 +271,20 @@ function StageInfoPage() {
                 actions={
                   <>
                     <Show when={event().enrollmentOpened && user()}>
-                      <DenseRowIconAction
-                        label={i18n.t("STAGES.INFO.ENROLL")}
-                        icon={userPlusIcon}
-                        positive
-                        onClick={() => openEnrollDialog(event().id)}
-                      />
+                      <AtomButton onClick={() => openEnrollDialog(event().id)}>
+                        <span class="stage-info__enroll-btn-icon">
+                          <AtomSvgIcon src={userPlusIcon} alt="" tinted />
+                        </span>
+                        <span class="stage-info__enroll-btn-label">
+                          {i18n.t("STAGES.INFO.ENROLL")}
+                        </span>
+                      </AtomButton>
                     </Show>
                     <Show when={canSeeClassification(event().status)}>
                       <DenseRowIconAction
                         label={i18n.t("STAGES.INFO.SEE_CLASSIFICATION")}
                         icon={scoresIcon}
+                        primary
                         onClick={() => navigateToClassification(event().id)}
                       />
                     </Show>
@@ -432,7 +436,12 @@ function StageInfoPage() {
                   </div>
                 </Show>
               </div>
-              <span class="text-caption-sm">{formatStageDateRange(stage().dateFrom ?? 0, stage().dateTo ?? 0)}</span>
+              <span class="text-caption-sm">
+                {formatStageDateRange(
+                  stage().dateFrom ?? 0,
+                  stage().dateTo ?? 0,
+                )}
+              </span>
             </div>
             <span class="text-caption-lg">{stage().address}</span>
             <span class="text-caption-md">{stage().organizer}</span>

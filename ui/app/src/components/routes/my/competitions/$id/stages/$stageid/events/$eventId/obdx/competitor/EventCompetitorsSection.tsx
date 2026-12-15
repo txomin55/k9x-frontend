@@ -48,6 +48,7 @@ type EventCompetitorsSectionProps = {
   onOpenCompetitorEditor: (competitor: EventCompetitorDetail) => void;
   onCreateCompetitor: () => void;
   onAcceptCompetitor: (dogIdentification: string) => void;
+  onDenyCompetitor: (dogIdentification: string) => void;
   onMarkCompetitorNotCompeting: (dogIdentification: string) => void;
 };
 
@@ -116,12 +117,15 @@ export default function EventCompetitorsSection(
         searchText: `${dog.name} ${dog.handler ?? ""} ${dog.identification}`,
       }));
   });
+  const seenDogs = new Map<string, Dog>();
   const dogsById = createMemo(() => {
-    const map = new Map<string, Dog>();
-    for (const dog of listedDogs()) {
-      map.set(dog.identification, dog);
+    for (const dog of [
+      ...(dogsQuery.data ?? []),
+      ...(dogSearchQuery.data ?? []),
+    ]) {
+      seenDogs.set(dog.identification, dog);
     }
-    return map;
+    return new Map(seenDogs);
   });
   const getCompetitorDetails = (competitor: EventCompetitorDetail) => {
     const dog = dogsById().get(competitor.dogIdentification);
@@ -159,7 +163,11 @@ export default function EventCompetitorsSection(
     ),
   });
 
-  const [dialogOpen, setDialogOpen] = createSignal(false);
+  const [dialogOpen, setDialogOpenSignal] = createSignal(false);
+  const setDialogOpen = (open: boolean) => {
+    if (!open) setDogSearch("");
+    setDialogOpenSignal(open);
+  };
 
   const openCompetitorEditor = (competitor: EventCompetitorDetail) => {
     props.onOpenCompetitorEditor(competitor);
@@ -209,6 +217,12 @@ export default function EventCompetitorsSection(
       );
     const accept = () =>
       props.onAcceptCompetitor(competitor().dogIdentification);
+    const canDeny = () =>
+      !props.isEditing &&
+      active() &&
+      pending() &&
+      props.eventStatus === EVENT_STATUS.CREATED;
+    const deny = () => props.onDenyCompetitor(competitor().dogIdentification);
 
     return (
       <EventCompetitorRow
@@ -233,12 +247,18 @@ export default function EventCompetitorsSection(
           !props.isEditing && active() && pending() ? accept : undefined
         }
         removeLabel={
-          isStarted()
-            ? i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.NOT_PRESENTED")
-            : i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DELETE")
+          canDeny()
+            ? i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DENY_ENROLL")
+            : isStarted()
+              ? i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.NOT_PRESENTED")
+              : i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DELETE")
         }
         onRemove={
-          props.isEditing && active() && canRemove() ? remove : undefined
+          props.isEditing && active() && canRemove()
+            ? remove
+            : canDeny()
+              ? deny
+              : undefined
         }
       />
     );

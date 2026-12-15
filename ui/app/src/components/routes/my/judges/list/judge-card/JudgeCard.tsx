@@ -4,6 +4,7 @@ import DenseRow, {
 import type { JudgeResponseDTO } from "@/services/secured/judge-crud/judgeCrud.types";
 import CountryFlag from "@/components/common/country-flag/CountryFlag";
 import { useI18n } from "@/stores/i18n/i18n";
+import { judgeDisplayName } from "@/utils/judge";
 
 type JudgeCardProps = {
   judge: JudgeResponseDTO;
@@ -18,14 +19,14 @@ export default function JudgeCard(props: JudgeCardProps) {
 
   return (
     <DenseRow
-      title={props.judge.name}
+      title={judgeDisplayName(props.judge.name)}
       primaryLabel={i18n.t("MY.JUDGES.JUDGE_CARD.EDIT")}
       onPrimary={props.onEdit}
       titleStart={<CountryFlag country={props.judge.country} />}
-      actions={
+      remove={
         <DenseRowRemoveAction
           label={i18n.t("MY.JUDGES.JUDGE_CARD.DELETE")}
-          itemName={props.judge.name}
+          itemName={judgeDisplayName(props.judge.name)}
           onConfirm={props.onDelete}
         />
       }

@@ -43,7 +43,7 @@ import {
 import {
   formatStageDateRange,
   formatDateTime,
-  oneWeekBefore,
+  defaultEnrollmentDeadline,
   parseDateInputValue,
   toDateInputValue,
 } from "@/utils/date";
@@ -76,9 +76,7 @@ import type {
   StageEditorModel,
   UpdateStageRequestDTO,
 } from "@/services/secured/stage-crud/stageCrud.types";
-import type {
-  ExtractionResponseDTO,
-} from "@/services/fetch-stages/fetchStages.types";
+import type { ExtractionResponseDTO } from "@/services/fetch-stages/fetchStages.types";
 import { useI18n } from "@/stores/i18n/i18n";
 import { useSearchParam } from "@/utils/search-params/useSearchParam";
 import { generateEntityId } from "@/utils/id/generateEntityId";
@@ -299,7 +297,6 @@ function CompetitionStageDetailContentContainer(props: {
   );
 }
 
-
 const TABS = STAGE_INFO_TABS;
 
 function CompetitionStageDetailBody(props: {
@@ -402,7 +399,7 @@ function CompetitionStageDetailBody(props: {
         id: draft.disciplineId,
         name: "",
       },
-      enrollmentDeadline: oneWeekBefore(props.stage().dateFrom),
+      enrollmentDeadline: defaultEnrollmentDeadline(props.stage().dateFrom),
       exercises: [],
       id: draft.id ?? generateEntityId("event"),
       judges: [],
@@ -554,7 +551,7 @@ function CompetitionStageDetailBody(props: {
             titleStart={<RankBadge rank={event().rank} />}
             titleEnd={<StatusBadge status={event().status} />}
             sub={event().discipline.name}
-            actions={
+            remove={
               <Show when={isEditing() && canDeleteEvent(event().status)}>
                 <DenseRowRemoveAction
                   label={i18n.t("MY.COMPETITIONS.STAGE_DETAIL.DELETE")}
@@ -690,7 +687,12 @@ function CompetitionStageDetailBody(props: {
               <Show when={props.stage()?.status}>
                 {(status) => <StatusBadge status={status()} />}
               </Show>
-              <span class="text-caption-lg">{formatStageDateRange(props.stage().dateFrom, props.stage().dateTo)}</span>
+              <span class="text-caption-lg">
+                {formatStageDateRange(
+                  props.stage().dateFrom,
+                  props.stage().dateTo,
+                )}
+              </span>
             </div>
           }
         >

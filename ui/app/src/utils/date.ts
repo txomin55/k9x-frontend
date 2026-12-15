@@ -106,6 +106,13 @@ export function oneWeekBefore(timestamp: number) {
   return timestamp - 7 * ONE_DAY_IN_MS;
 }
 
+export function defaultEnrollmentDeadline(stageDateFrom: number) {
+  return Math.min(
+    stageDateFrom - ONE_DAY_IN_MS,
+    Math.max(oneWeekBefore(stageDateFrom), Date.now()),
+  );
+}
+
 export function oneWeekFromNow() {
   return Date.now() + 7 * ONE_DAY_IN_MS;
 }

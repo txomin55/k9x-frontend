@@ -113,6 +113,18 @@
   pointer-events: none;
 }
 
+.dense-row__remove {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.dense-row__remove:empty {
+  display: none;
+}
+
 .dense-row__actions {
   position: relative;
   z-index: 1;
@@ -147,10 +159,34 @@
   color: var(--text-primary);
 }
 
-.dense-row__icon-action--positive {
-  border-color: var(--success-400);
-  background: var(--success-100);
-  color: var(--success-800);
+.dense-row__icon-action--destructive {
+  width: var(--unit-3);
+  height: var(--unit-3);
+  color: var(--error);
+}
+
+.dense-row__icon-action--destructive .atom-svg-icon {
+  width: var(--unit-15);
+  height: var(--unit-15);
+}
+
+.dense-row__icon-action--destructive:hover,
+.dense-row__icon-action--destructive:active {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.dense-row__icon-action--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--text-inverted);
+}
+
+.dense-row__icon-action--primary:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+  color: var(--text-inverted);
 }
 
 .dense-row__chevron {

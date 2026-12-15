@@ -41,7 +41,7 @@ const catalog: NotificationCatalog = {
       competition_name: metadata.competition_name,
       stage_name: metadata.stage_name,
     }),
-    url: `/my/competitions/${metadata.competition_id}/stages/${metadata.stage_id}/events/${metadata.event_id}?unverified=true`,
+    url: `/my/competitions/${metadata.competition_id}/stages/${metadata.stage_id}/events/${metadata.event_id}?unverified=true&tab=COMPETITORS`,
   }),
   // The announcement's text is the organizer's own, so it is shown as-is instead of through a key. The
   // click opens the public stage page — the one every recipient can see — straight on its notifications

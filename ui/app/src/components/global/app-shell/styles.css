@@ -197,9 +197,8 @@
 .notifications-list__item--unseen::after {
   content: "";
   position: absolute;
-  top: 6%;
-  left: -1%;
-  transform: translateY(-50%);
+  top: calc(var(--unit-1) + var(--unit-075));
+  left: var(--unit-1);
   width: var(--unit-1);
   height: var(--unit-1);
   border-radius: 50%;

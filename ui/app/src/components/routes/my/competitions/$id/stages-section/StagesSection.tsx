@@ -66,7 +66,7 @@ export default function StagesSection(props: StagesSectionProps) {
                   "MY.COMPETITIONS.STAGES_SECTION.EVENTS_COUNT",
                   { count: stage().events?.length ?? 0 },
                 )}`}
-                actions={
+                remove={
                   <Show
                     when={props.isEditing && canDeleteStage(stage().status)}
                   >

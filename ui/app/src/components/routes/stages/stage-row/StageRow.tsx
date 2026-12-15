@@ -14,10 +14,7 @@ import { useAuthUser } from "@/stores/auth/auth";
 import { startGoogleInteractiveLogin } from "@/utils/google-auth/googleAuth";
 import { canSeeClassification } from "@/utils/event";
 import { isStageLive, STAGE_STATUS } from "@/utils/stage";
-import {
-  formatOptionalDate,
-  formatStageDateRange,
-} from "@/utils/date";
+import { formatOptionalDate, formatStageDateRange } from "@/utils/date";
 import "./styles.css";
 
 export interface StageRowProps {
@@ -72,6 +69,13 @@ export default function StageRow(props: StageRowProps) {
   return (
     <article class="stage-row">
       <div class="stage-row__head">
+        <Show
+          when={props.status !== STAGE_STATUS.FINISHED && props.events.length}
+        >
+          <div class="stage-row__action">
+            <StageNotificationsToggle eventIds={eventIds()} />
+          </div>
+        </Show>
         <div class="stage-row__title">
           <CountryFlag country={props.country} alt="" />
           <Link
@@ -99,15 +103,11 @@ export default function StageRow(props: StageRowProps) {
             <StatusBadge status={props.status!} dotMode />
           </Show>
         </div>
-        <Show when={props.status !== STAGE_STATUS.FINISHED}>
-          <div class="stage-row__action">
-            <StageNotificationsToggle eventIds={eventIds()} />
-          </div>
-        </Show>
+        <span class="stage-row__chevron" aria-hidden="true">
+          ›
+        </span>
       </div>
-      <span class="stage-row__meta text-caption-md">
-        {meta().join(" · ")}
-      </span>
+      <span class="stage-row__meta text-caption-md">{meta().join(" · ")}</span>
       <Show when={props.events.length}>
         <div class="stage-row__events">
           <For each={props.events}>
@@ -127,14 +127,18 @@ export default function StageRow(props: StageRowProps) {
                   }
                 >
                   <Link
-                    class={`stage-row__event stage-row__event--link${
-                      event.enrollmentOpened ? " stage-row__event--joined" : ""
-                    }`}
+                    class="stage-row__event stage-row__event--link"
+                    classList={{
+                      "stage-row__event--joined": event.enrollmentOpened,
+                    }}
                     to="/stages/$id/events/$eventId/classification"
                     params={{ id: props.id, eventId: event.id }}
                     aria-label={`${i18n.t("STAGES.STAGE_CARD.SEE_CLASSIFICATION")}: ${event.name}`}
                   >
                     {chipContent(event)}
+                    <span class="stage-row__event-chevron" aria-hidden="true">
+                      ›
+                    </span>
                   </Link>
                 </Show>
                 <Show when={event.enrollmentOpened}>
@@ -145,7 +149,7 @@ export default function StageRow(props: StageRowProps) {
                     aria-label={`${enrollLabel()}: ${event.name}`}
                     onClick={() => enroll(event.id)}
                   >
-                    + {i18n.t("STAGES.INFO.ENROLL")}
+                    + {enrollLabel()}
                   </button>
                 </Show>
               </span>

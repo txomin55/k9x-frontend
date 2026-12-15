@@ -26,6 +26,7 @@ import { Route as MyDogsRouteRouteImport } from './routes/my/dogs/route'
 import { Route as MyCompetitionsRouteRouteImport } from './routes/my/competitions/route'
 import { Route as MyCollectionsRouteRouteImport } from './routes/my/collections/route'
 import { Route as DogsIdentificationRouteRouteImport } from './routes/dogs/$identification/route'
+import { Route as StagesIdIndexRouteImport } from './routes/stages/$id/index'
 import { Route as MyRankingsIndexRouteImport } from './routes/my/rankings/index'
 import { Route as MyJudgesIndexRouteImport } from './routes/my/judges/index'
 import { Route as MyDogsIndexRouteImport } from './routes/my/dogs/index'
@@ -42,6 +43,7 @@ import { Route as MyCompetitionsListIndexRouteImport } from './routes/my/competi
 import { Route as MyCompetitionsIdIndexRouteImport } from './routes/my/competitions/$id/index'
 import { Route as MyCollectionsListIndexRouteImport } from './routes/my/collections/list/index'
 import { Route as StagesIdEventsEventIdRouteRouteImport } from './routes/stages/$id/events/$eventId/route'
+import { Route as StagesIdEventsEventIdIndexRouteImport } from './routes/stages/$id/events/$eventId/index'
 import { Route as StagesIdEventsEventIdRankingsRouteImport } from './routes/stages/$id/events/$eventId/rankings'
 import { Route as StagesIdEventsEventIdClassificationRouteImport } from './routes/stages/$id/events/$eventId/classification'
 import { Route as MyCompetitionsIdStagesStageIdRouteRouteImport } from './routes/my/competitions/$id/stages/$stageId/route'
@@ -133,6 +135,11 @@ const DogsIdentificationRouteRoute = DogsIdentificationRouteRouteImport.update({
   path: '/$identification',
   getParentRoute: () => DogsRouteRoute,
 } as any)
+const StagesIdIndexRoute = StagesIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StagesIdRouteRoute,
+} as any)
 const MyRankingsIndexRoute = MyRankingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -214,6 +221,12 @@ const StagesIdEventsEventIdRouteRoute =
     path: '/events/$eventId',
     getParentRoute: () => StagesIdRouteRoute,
   } as any)
+const StagesIdEventsEventIdIndexRoute =
+  StagesIdEventsEventIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => StagesIdEventsEventIdRouteRoute,
+  } as any)
 const StagesIdEventsEventIdRankingsRoute =
   StagesIdEventsEventIdRankingsRouteImport.update({
     id: '/rankings',
@@ -272,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/my/dogs/': typeof MyDogsIndexRoute
   '/my/judges/': typeof MyJudgesIndexRoute
   '/my/rankings/': typeof MyRankingsIndexRoute
+  '/stages/$id/': typeof StagesIdIndexRoute
   '/stages/$id/events/$eventId': typeof StagesIdEventsEventIdRouteRouteWithChildren
   '/my/collections/list/': typeof MyCollectionsListIndexRoute
   '/my/competitions/$id/': typeof MyCompetitionsIdIndexRoute
@@ -282,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/my/competitions/$id/stages/$stageId': typeof MyCompetitionsIdStagesStageIdRouteRouteWithChildren
   '/stages/$id/events/$eventId/classification': typeof StagesIdEventsEventIdClassificationRoute
   '/stages/$id/events/$eventId/rankings': typeof StagesIdEventsEventIdRankingsRoute
+  '/stages/$id/events/$eventId/': typeof StagesIdEventsEventIdIndexRoute
   '/my/competitions/$id/stages/$stageId/': typeof MyCompetitionsIdStagesStageIdIndexRoute
   '/my/competitions/$id/stages/$stageId/events/$eventId/': typeof MyCompetitionsIdStagesStageIdEventsEventIdIndexRoute
 }
@@ -289,7 +304,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/methodology': typeof MethodologyRouteRouteWithChildren
   '/my': typeof MyRouteRouteWithChildren
-  '/stages/$id': typeof StagesIdRouteRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/methodology/k9x': typeof MethodologyK9xRoute
   '/methodology/obdx': typeof MethodologyObdxRoute
@@ -303,7 +317,7 @@ export interface FileRoutesByTo {
   '/my/dogs': typeof MyDogsIndexRoute
   '/my/judges': typeof MyJudgesIndexRoute
   '/my/rankings': typeof MyRankingsIndexRoute
-  '/stages/$id/events/$eventId': typeof StagesIdEventsEventIdRouteRouteWithChildren
+  '/stages/$id': typeof StagesIdIndexRoute
   '/my/collections/list': typeof MyCollectionsListIndexRoute
   '/my/competitions/$id': typeof MyCompetitionsIdIndexRoute
   '/my/competitions/list': typeof MyCompetitionsListIndexRoute
@@ -312,6 +326,7 @@ export interface FileRoutesByTo {
   '/my/rankings/list': typeof MyRankingsListIndexRoute
   '/stages/$id/events/$eventId/classification': typeof StagesIdEventsEventIdClassificationRoute
   '/stages/$id/events/$eventId/rankings': typeof StagesIdEventsEventIdRankingsRoute
+  '/stages/$id/events/$eventId': typeof StagesIdEventsEventIdIndexRoute
   '/my/competitions/$id/stages/$stageId': typeof MyCompetitionsIdStagesStageIdIndexRoute
   '/my/competitions/$id/stages/$stageId/events/$eventId': typeof MyCompetitionsIdStagesStageIdEventsEventIdIndexRoute
 }
@@ -343,6 +358,7 @@ export interface FileRoutesById {
   '/my/dogs/': typeof MyDogsIndexRoute
   '/my/judges/': typeof MyJudgesIndexRoute
   '/my/rankings/': typeof MyRankingsIndexRoute
+  '/stages/$id/': typeof StagesIdIndexRoute
   '/stages/$id/events/$eventId': typeof StagesIdEventsEventIdRouteRouteWithChildren
   '/my/collections/list/': typeof MyCollectionsListIndexRoute
   '/my/competitions/$id/': typeof MyCompetitionsIdIndexRoute
@@ -353,6 +369,7 @@ export interface FileRoutesById {
   '/my/competitions/$id/stages/$stageId': typeof MyCompetitionsIdStagesStageIdRouteRouteWithChildren
   '/stages/$id/events/$eventId/classification': typeof StagesIdEventsEventIdClassificationRoute
   '/stages/$id/events/$eventId/rankings': typeof StagesIdEventsEventIdRankingsRoute
+  '/stages/$id/events/$eventId/': typeof StagesIdEventsEventIdIndexRoute
   '/my/competitions/$id/stages/$stageId/': typeof MyCompetitionsIdStagesStageIdIndexRoute
   '/my/competitions/$id/stages/$stageId/events/$eventId/': typeof MyCompetitionsIdStagesStageIdEventsEventIdIndexRoute
 }
@@ -385,6 +402,7 @@ export interface FileRouteTypes {
     | '/my/dogs/'
     | '/my/judges/'
     | '/my/rankings/'
+    | '/stages/$id/'
     | '/stages/$id/events/$eventId'
     | '/my/collections/list/'
     | '/my/competitions/$id/'
@@ -395,6 +413,7 @@ export interface FileRouteTypes {
     | '/my/competitions/$id/stages/$stageId'
     | '/stages/$id/events/$eventId/classification'
     | '/stages/$id/events/$eventId/rankings'
+    | '/stages/$id/events/$eventId/'
     | '/my/competitions/$id/stages/$stageId/'
     | '/my/competitions/$id/stages/$stageId/events/$eventId/'
   fileRoutesByTo: FileRoutesByTo
@@ -402,7 +421,6 @@ export interface FileRouteTypes {
     | '/'
     | '/methodology'
     | '/my'
-    | '/stages/$id'
     | '/auth/callback'
     | '/methodology/k9x'
     | '/methodology/obdx'
@@ -416,7 +434,7 @@ export interface FileRouteTypes {
     | '/my/dogs'
     | '/my/judges'
     | '/my/rankings'
-    | '/stages/$id/events/$eventId'
+    | '/stages/$id'
     | '/my/collections/list'
     | '/my/competitions/$id'
     | '/my/competitions/list'
@@ -425,6 +443,7 @@ export interface FileRouteTypes {
     | '/my/rankings/list'
     | '/stages/$id/events/$eventId/classification'
     | '/stages/$id/events/$eventId/rankings'
+    | '/stages/$id/events/$eventId'
     | '/my/competitions/$id/stages/$stageId'
     | '/my/competitions/$id/stages/$stageId/events/$eventId'
   id:
@@ -455,6 +474,7 @@ export interface FileRouteTypes {
     | '/my/dogs/'
     | '/my/judges/'
     | '/my/rankings/'
+    | '/stages/$id/'
     | '/stages/$id/events/$eventId'
     | '/my/collections/list/'
     | '/my/competitions/$id/'
@@ -465,6 +485,7 @@ export interface FileRouteTypes {
     | '/my/competitions/$id/stages/$stageId'
     | '/stages/$id/events/$eventId/classification'
     | '/stages/$id/events/$eventId/rankings'
+    | '/stages/$id/events/$eventId/'
     | '/my/competitions/$id/stages/$stageId/'
     | '/my/competitions/$id/stages/$stageId/events/$eventId/'
   fileRoutesById: FileRoutesById
@@ -599,6 +620,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof DogsIdentificationRouteRouteImport
       parentRoute: typeof DogsRouteRoute
     }
+    '/stages/$id/': {
+      id: '/stages/$id/'
+      path: '/'
+      fullPath: '/stages/$id/'
+      preLoaderRoute: typeof StagesIdIndexRouteImport
+      parentRoute: typeof StagesIdRouteRoute
+    }
     '/my/rankings/': {
       id: '/my/rankings/'
       path: '/'
@@ -710,6 +738,13 @@ declare module '@tanstack/solid-router' {
       fullPath: '/stages/$id/events/$eventId'
       preLoaderRoute: typeof StagesIdEventsEventIdRouteRouteImport
       parentRoute: typeof StagesIdRouteRoute
+    }
+    '/stages/$id/events/$eventId/': {
+      id: '/stages/$id/events/$eventId/'
+      path: '/'
+      fullPath: '/stages/$id/events/$eventId/'
+      preLoaderRoute: typeof StagesIdEventsEventIdIndexRouteImport
+      parentRoute: typeof StagesIdEventsEventIdRouteRoute
     }
     '/stages/$id/events/$eventId/rankings': {
       id: '/stages/$id/events/$eventId/rankings'
@@ -918,6 +953,7 @@ const MyRouteRouteWithChildren =
 interface StagesIdEventsEventIdRouteRouteChildren {
   StagesIdEventsEventIdClassificationRoute: typeof StagesIdEventsEventIdClassificationRoute
   StagesIdEventsEventIdRankingsRoute: typeof StagesIdEventsEventIdRankingsRoute
+  StagesIdEventsEventIdIndexRoute: typeof StagesIdEventsEventIdIndexRoute
 }
 
 const StagesIdEventsEventIdRouteRouteChildren: StagesIdEventsEventIdRouteRouteChildren =
@@ -925,6 +961,7 @@ const StagesIdEventsEventIdRouteRouteChildren: StagesIdEventsEventIdRouteRouteCh
     StagesIdEventsEventIdClassificationRoute:
       StagesIdEventsEventIdClassificationRoute,
     StagesIdEventsEventIdRankingsRoute: StagesIdEventsEventIdRankingsRoute,
+    StagesIdEventsEventIdIndexRoute: StagesIdEventsEventIdIndexRoute,
   }
 
 const StagesIdEventsEventIdRouteRouteWithChildren =
@@ -934,11 +971,13 @@ const StagesIdEventsEventIdRouteRouteWithChildren =
 
 interface StagesIdRouteRouteChildren {
   StagesIdInfoRoute: typeof StagesIdInfoRoute
+  StagesIdIndexRoute: typeof StagesIdIndexRoute
   StagesIdEventsEventIdRouteRoute: typeof StagesIdEventsEventIdRouteRouteWithChildren
 }
 
 const StagesIdRouteRouteChildren: StagesIdRouteRouteChildren = {
   StagesIdInfoRoute: StagesIdInfoRoute,
+  StagesIdIndexRoute: StagesIdIndexRoute,
   StagesIdEventsEventIdRouteRoute: StagesIdEventsEventIdRouteRouteWithChildren,
 }
 

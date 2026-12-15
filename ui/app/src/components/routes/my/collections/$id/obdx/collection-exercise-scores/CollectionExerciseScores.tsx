@@ -22,7 +22,7 @@ interface CollectionExerciseScoresProps {
   competitorId: string;
   eventId: string;
   exercise: ExerciseResponseDTO;
-  hasYellowCard?: boolean;
+  yellowCardJudgeIds?: Set<string>;
   scores: CollectionScoreResponseDTO[];
   allowedValues: number[];
   disabled?: boolean;
@@ -107,27 +107,29 @@ export default (props: CollectionExerciseScoresProps) => {
     <div class="collection-exercise-scores">
       <span class="collection-exercise-scores__exercise">
         {props.exercise.name}
-        <Show when={props.hasYellowCard}>
-          <span class="collection-exercise-scores__yellow-card">
-            <AtomSvgIcon
-              src={yellowCardIcon}
-              alt={i18n.t("MY.COLLECTIONS.DETAIL.YELLOW_CARD.BUTTON")}
-            />
-          </span>
-        </Show>
       </span>
       <Index each={props.scores}>
         {(score) => (
           <div class="collection-exercise-scores__score">
-            <CollectionExerciseScoreInput
-              competitorId={props.competitorId}
-              eventId={props.eventId}
-              exerciseId={props.exercise.id}
-              score={score()}
-              allowedValues={props.allowedValues}
-              disabled={props.disabled}
-              onCommitScore={props.onCommitScore}
-            />
+            <div class="collection-exercise-scores__score-box">
+              <Show when={props.yellowCardJudgeIds?.has(score().judge.id)}>
+                <span class="collection-exercise-scores__yellow-card">
+                  <AtomSvgIcon
+                    src={yellowCardIcon}
+                    alt={i18n.t("MY.COLLECTIONS.DETAIL.YELLOW_CARD.BUTTON")}
+                  />
+                </span>
+              </Show>
+              <CollectionExerciseScoreInput
+                competitorId={props.competitorId}
+                eventId={props.eventId}
+                exerciseId={props.exercise.id}
+                score={score()}
+                allowedValues={props.allowedValues}
+                disabled={props.disabled}
+                onCommitScore={props.onCommitScore}
+              />
+            </div>
           </div>
         )}
       </Index>

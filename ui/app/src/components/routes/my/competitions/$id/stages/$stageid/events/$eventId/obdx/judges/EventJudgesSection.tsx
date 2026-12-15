@@ -13,6 +13,7 @@ import type { EventJudgeDetailResponseDTO } from "@/services/secured/event-crud/
 import { useI18n } from "@/stores/i18n/i18n";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import "./styles.css";
+import { judgeDisplayName } from "@/utils/judge";
 
 type EventJudgesSectionProps = {
   editingJudgeId: string | null;
@@ -42,7 +43,7 @@ export default function EventJudgesSection(props: EventJudgesSectionProps) {
   const judgeNameById = createMemo(() => {
     const map = new Map<string, string>();
     for (const judge of judgesQuery.data ?? []) {
-      map.set(judge.id, judge.name);
+      map.set(judge.id, judgeDisplayName(judge.name));
     }
     return map;
   });
@@ -57,7 +58,7 @@ export default function EventJudgesSection(props: EventJudgesSectionProps) {
     return (judgesQuery.data ?? [])
       .filter((judge) => !addedJudgeIds.has(judge.id))
       .map((judge) => ({
-        label: judge.name,
+        label: judgeDisplayName(judge.name),
         value: judge.id,
         preLabel: (
           <CountryFlag country={judge.country} alt={`${judge.country} flag`} />
@@ -128,7 +129,7 @@ export default function EventJudgesSection(props: EventJudgesSectionProps) {
               </Show>
             }
             sub={judge().collectorEmail}
-            actions={
+            remove={
               <Show when={props.isEditing}>
                 <DenseRowRemoveAction
                   label={i18n.t("MY.COMPETITIONS.EVENT_JUDGES.DELETE")}

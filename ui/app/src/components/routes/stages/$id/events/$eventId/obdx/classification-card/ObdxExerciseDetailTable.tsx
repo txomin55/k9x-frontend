@@ -10,6 +10,7 @@ import {
 } from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/classificationCard.utils";
 import type { StageEventClassificationItemResponseDTO } from "@/services/fetch-stages/fetchStages.types";
 import "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/styles.css";
+import { judgeDisplayName } from "@/utils/judge";
 
 export type ObdxExerciseDetailTableProps = {
   competitor: StageEventClassificationItemResponseDTO;
@@ -36,7 +37,7 @@ export default function ObdxExerciseDetailTable(
               </th>
               <For each={judges()}>
                 {(judge) => (
-                  <th role="columnheader" title={judge.name}>
+                  <th role="columnheader" title={judgeDisplayName(judge.name)}>
                     {judgeInitials(judge.name)}
                   </th>
                 )}

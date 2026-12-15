@@ -13,6 +13,7 @@ import type {
 } from "@/services/secured/event-crud/eventCrud.types";
 import type { AtomSelectOption } from "library/src/components/atoms/select/AtomSelect";
 import { useI18n } from "@/stores/i18n/i18n";
+import { judgeDisplayName } from "@/utils/judge";
 
 type EventExercisesSectionProps = {
   onCommitExercise: () => void;
@@ -91,9 +92,7 @@ export default function EventExercisesSection(
             leading={`#${exercise().position}`}
             primaryLabel={i18n.t("MY.COMPETITIONS.EVENT_EXERCISES.EDIT")}
             onPrimary={
-              props.isEditing
-                ? () => openExerciseEditor(exercise())
-                : undefined
+              props.isEditing ? () => openExerciseEditor(exercise()) : undefined
             }
             titleEnd={
               <Index each={exercise().tags}>
@@ -105,9 +104,9 @@ export default function EventExercisesSection(
               </Index>
             }
             sub={exercise()
-              .judges.map((judge) => judge.name)
+              .judges.map((judge) => judgeDisplayName(judge.name))
               .join(" · ")}
-            actions={
+            remove={
               <Show when={props.isEditing}>
                 <DenseRowRemoveAction
                   label={i18n.t("MY.COMPETITIONS.EVENT_EXERCISES.DELETE")}

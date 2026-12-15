@@ -77,23 +77,23 @@ export default function EventCompetitorRow(props: EventCompetitorRowProps) {
         </>
       }
       actions={
-        <>
-          <Show when={props.onAccept}>
-            <DenseRowIconAction
-              label={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
-              icon={checkIcon}
-              positive
-              onClick={() => props.onAccept?.()}
-            />
-          </Show>
-          <Show when={props.onRemove}>
-            <DenseRowRemoveAction
-              label={props.removeLabel ?? ""}
-              itemName={props.details.handler}
-              onConfirm={() => props.onRemove?.()}
-            />
-          </Show>
-        </>
+        <Show when={props.onAccept}>
+          <DenseRowIconAction
+            label={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
+            icon={checkIcon}
+            primary
+            onClick={() => props.onAccept?.()}
+          />
+        </Show>
+      }
+      remove={
+        <Show when={props.onRemove}>
+          <DenseRowRemoveAction
+            label={props.removeLabel ?? ""}
+            itemName={props.details.name}
+            onConfirm={() => props.onRemove?.()}
+          />
+        </Show>
       }
     />
   );

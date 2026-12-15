@@ -56,9 +56,10 @@ const options = {
   },
 };
 
-// Production only: staging and local builds don't report to New Relic. The import is dynamic so
-// the agent isn't even bundled outside production. The loader runs as soon as it is instantiated.
-if (import.meta.env.MODE === "production") {
+// Production builds only: staging builds and any dev server, even one run with `--mode production`
+// against the production backend, don't report to New Relic. The import is dynamic so the agent isn't
+// even bundled outside production. The loader runs as soon as it is instantiated.
+if (import.meta.env.PROD && import.meta.env.MODE === "production") {
   void import("@newrelic/browser-agent/loaders/browser-agent").then(
     ({ BrowserAgent }) => {
       const agent = new BrowserAgent(options);

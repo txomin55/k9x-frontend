@@ -917,6 +917,22 @@ function CompetitionObdxEventDetailBody(props: {
     );
   };
 
+  const handleDenyCompetitor = (dogIdentification: string) => {
+    if (!hasConfiguration()) return;
+
+    const nextDraftEvent = updateDraftEvent((current) => ({
+      ...current,
+      competitors: current.competitors
+        .filter((entry) => entry.dogIdentification !== dogIdentification)
+        .map((entry, index) => ({ ...entry, position: index + 1 })),
+    }));
+
+    props.onUpdate(
+      nextDraftEvent.id,
+      buildUpdatePayload(nextDraftEvent, name()),
+    );
+  };
+
   const handleMarkCompetitorNotCompeting = (dogIdentification: string) => {
     if (!hasConfiguration()) return;
 
@@ -1071,6 +1087,7 @@ function CompetitionObdxEventDetailBody(props: {
           onCreateCompetitor={createCompetitor}
           onCommitCompetitor={saveCompetitorEditor}
           onAcceptCompetitor={handleAcceptCompetitor}
+          onDenyCompetitor={handleDenyCompetitor}
           onMarkCompetitorNotCompeting={handleMarkCompetitorNotCompeting}
         />
       ),
@@ -1366,9 +1383,7 @@ function CompetitionObdxEventDetailBody(props: {
       </Show>
 
       <Show
-        when={
-          showsExportAction() && canSeeClassification(props.event().status)
-        }
+        when={showsExportAction() && canSeeClassification(props.event().status)}
       >
         <div
           class="floating-action"

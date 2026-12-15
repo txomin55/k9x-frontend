@@ -14,6 +14,7 @@ import type {
 } from "@/services/secured/event-crud/eventCrud.types";
 import { createMemo, Show } from "solid-js";
 import { useI18n } from "@/stores/i18n/i18n";
+import { judgeDisplayName } from "@/utils/judge";
 
 type OrderBounds = {
   minValue: number;
@@ -97,7 +98,7 @@ export default function ExerciseEditorForm(props: ExerciseEditorFormProps) {
 
   const judgeOptions = createMemo<AtomComboboxOption[]>(() =>
     props.eventJudges.map((judge) => ({
-      label: judge.name,
+      label: judgeDisplayName(judge.name),
       value: judge.id,
     })),
   );

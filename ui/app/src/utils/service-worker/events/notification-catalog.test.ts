@@ -31,4 +31,23 @@ describe("notification catalog", () => {
     expect(rendered.body).toBe("Ceremony delayed");
     expect(rendered.url).toBe("/stages/stage-1/info?tab=NOTIFICATIONS");
   });
+
+  it("opens a new enrollment on the event's competitors tab", () => {
+    const rendered = renderNotificationWith(
+      "NEW_ENROLL",
+      {
+        competition_id: "comp-1",
+        competition_name: "Spring Cup",
+        stage_id: "stage-1",
+        stage_name: "Trial 1",
+        event_id: "event-1",
+        event_name: "Grade 1",
+      },
+      t,
+    );
+
+    expect(rendered.url).toBe(
+      "/my/competitions/comp-1/stages/stage-1/events/event-1?unverified=true&tab=COMPETITORS",
+    );
+  });
 });

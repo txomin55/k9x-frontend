@@ -41,6 +41,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     publicDir: "static",
+    server: {
+      watch: {
+        ignored: [
+          "**/.reports/**",
+          "**/test-results/**",
+          "**/playwright-report/**",
+        ],
+      },
+    },
     optimizeDeps: {
       include: ["source-map-js"],
     },

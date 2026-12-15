@@ -23,7 +23,7 @@ import {
 import type { CollectionResponseDTO } from "@/services/secured/collection-crud/collectionCrud.types";
 import { translate } from "@/stores/i18n/i18n";
 import { COMPETITOR_STATUS, EVENT_STATUS } from "@/utils/event";
-import { oneWeekBefore, oneWeekFromNow } from "@/utils/date";
+import { defaultEnrollmentDeadline, oneWeekFromNow } from "@/utils/date";
 import { generateEntityId } from "@/utils/id/generateEntityId";
 import {
   EMPTY_FEDERATION_CONFIGURATION,
@@ -327,7 +327,7 @@ const mergeApiEventWithPayload = (
       updatePayload?.enrollmentDeadline ??
       previousEvent?.enrollmentDeadline ??
       (context?.stageDateFrom !== undefined
-        ? oneWeekBefore(context.stageDateFrom)
+        ? defaultEnrollmentDeadline(context.stageDateFrom)
         : oneWeekFromNow()),
     exercises:
       updatePayload?.exercises.map((exercise) =>

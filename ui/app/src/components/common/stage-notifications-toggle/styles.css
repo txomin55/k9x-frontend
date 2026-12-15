@@ -3,14 +3,9 @@
   align-items: center;
 }
 
-.stage-notifications-toggle .icon-toggle {
+.stage-notifications-toggle .icon-toggle .atom-svg-icon {
   width: var(--unit-3);
   height: var(--unit-3);
-}
-
-.stage-notifications-toggle .icon-toggle .atom-svg-icon {
-  width: var(--unit-15);
-  height: var(--unit-15);
 }
 
 .stage-notifications-toggle__login {

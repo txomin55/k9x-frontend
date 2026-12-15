@@ -15,8 +15,20 @@
   background: var(--surface);
 }
 
-.stage-row:hover {
+.stage-row:hover,
+.stage-row:has(.stage-row__name:active) {
   border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.stage-row__chevron {
+  flex: 0 0 auto;
+  width: var(--unit-2);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--unit-3);
+  line-height: 1;
+  pointer-events: none;
 }
 
 .stage-row__head {
@@ -73,6 +85,9 @@
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
+  width: var(--unit-4);
+  height: var(--unit-4);
+  margin-left: calc(var(--unit-05) * -1);
 }
 
 .stage-row__meta {
@@ -84,6 +99,7 @@
 
 .stage-row__events {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--unit-05);
   margin-top: var(--unit-025);
@@ -93,12 +109,17 @@
   position: relative;
   z-index: 1;
   display: inline-flex;
+  align-items: center;
+  gap: var(--unit-05);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .stage-row__event {
   display: inline-flex;
   align-items: center;
   gap: var(--unit-05);
+  min-width: 0;
   min-height: var(--unit-4);
   padding: 0 var(--unit-1) 0 var(--unit-05);
   border: 1px solid var(--border);
@@ -120,9 +141,31 @@
   cursor: pointer;
 }
 
-.stage-row__event--link:hover {
+.stage-row__event-chevron {
+  color: var(--text-secondary);
+  font-size: var(--text-body-md);
+  line-height: 1;
+}
+
+.stage-row__event--link {
+  border-color: var(--border-strong);
+}
+
+.stage-row__event--link:hover,
+.stage-row__event--link:active {
   border-color: var(--border-strong);
   background: var(--surface-hover);
+}
+
+.stage-row__event > * {
+  flex-shrink: 0;
+}
+
+.stage-row__event > .stage-row__event-name {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stage-row__event--joined {
@@ -132,20 +175,24 @@
 
 .stage-row__enroll {
   appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
   min-height: var(--unit-4);
   padding: 0 var(--unit-1);
-  border: 1px solid var(--border);
-  border-left: none;
+  border: 1px solid var(--primary);
   border-radius: 0 var(--radius-full) var(--radius-full) 0;
-  background: var(--surface);
-  color: var(--accent);
+  background: var(--primary);
+  color: var(--text-inverted);
   font: inherit;
   font-size: var(--text-caption-lg);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.stage-row__enroll:hover {
-  background: var(--surface-hover);
+.stage-row__enroll:hover,
+.stage-row__enroll:active {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
 }

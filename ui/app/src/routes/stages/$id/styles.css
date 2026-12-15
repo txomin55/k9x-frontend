@@ -111,3 +111,36 @@
   width: 100%;
   justify-content: space-between;
 }
+
+.stage-info__enroll-btn-icon {
+  display: none;
+  align-items: center;
+}
+
+.stage-info__enroll-btn-icon .atom-svg-icon {
+  width: var(--unit-2);
+  height: var(--unit-2);
+}
+
+@media (max-width: 767px) {
+  .stage-info__enroll-btn-icon {
+    display: inline-flex;
+  }
+
+  .stage-info__enroll-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .atom-button:has(.stage-info__enroll-btn-label) {
+    min-width: var(--unit-4);
+    padding: 0 var(--unit-1);
+  }
+}

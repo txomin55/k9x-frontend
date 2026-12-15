@@ -12,6 +12,7 @@ type DenseRowProps = {
   leading?: JSX.Element;
   trailing?: JSX.Element;
   actions?: JSX.Element;
+  remove?: JSX.Element;
   primaryLabel?: string;
   onPrimary?: () => void;
   muted?: boolean;
@@ -39,6 +40,9 @@ export default function DenseRow(props: DenseRowProps) {
           aria-expanded={expandable() ? props.expanded : undefined}
           onClick={() => props.onPrimary?.()}
         />
+      </Show>
+      <Show when={props.remove}>
+        <div class="dense-row__remove">{props.remove}</div>
       </Show>
       <Show when={props.leading}>
         <span class="dense-row__leading text-heading-xs">{props.leading}</span>
@@ -79,8 +83,9 @@ export function DenseRowRemoveAction(props: {
   return (
     <ConfirmActionButton
       text={props.itemName}
+      confirmText={props.label}
       onConfirm={props.onConfirm}
-      triggerClass="dense-row__icon-action"
+      triggerClass="dense-row__icon-action dense-row__icon-action--destructive"
     >
       <AtomSvgIcon src={trashIcon} alt={props.label} tinted />
     </ConfirmActionButton>
@@ -90,15 +95,14 @@ export function DenseRowRemoveAction(props: {
 export function DenseRowIconAction(props: {
   label: string;
   icon: string;
-  positive?: boolean;
+  primary?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       class="dense-row__icon-action"
-      classList={{ "dense-row__icon-action--positive": props.positive }}
-      title={props.label}
+      classList={{ "dense-row__icon-action--primary": props.primary }}
       onClick={() => props.onClick()}
     >
       <AtomSvgIcon src={props.icon} alt={props.label} tinted />

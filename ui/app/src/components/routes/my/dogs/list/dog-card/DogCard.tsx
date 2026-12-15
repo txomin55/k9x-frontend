@@ -21,11 +21,16 @@ export default function DogCard(props: DogCardProps) {
       primaryLabel={i18n.t("MY.DOGS.DOG_CARD.EDIT")}
       onPrimary={props.onEdit}
       titleStart={
-        <CountryFlag country={props.dog.country.id} alt={props.dog.country.name} />
+        <CountryFlag
+          country={props.dog.country.id}
+          alt={props.dog.country.name}
+        />
       }
       titleEnd={<SexIcon sex={props.dog.sex} />}
-      sub={[props.dog.breed.name, props.dog.handler].filter(Boolean).join(" · ")}
-      actions={
+      sub={[props.dog.breed.name, props.dog.handler]
+        .filter(Boolean)
+        .join(" · ")}
+      remove={
         <DenseRowRemoveAction
           label={i18n.t("MY.DOGS.DOG_CARD.DELETE")}
           itemName={props.dog.name}

@@ -213,8 +213,6 @@ function ObdxMethodologyContent(props: { data: ObdxMethodology }) {
       />
 
       <MethodologyHeader
-        brand={i18n.t("METHODOLOGY.OBDX.BRAND")}
-        discipline="obdx"
         subtitle={i18n.t("METHODOLOGY.OBDX.SUBTITLE")}
         title={i18n.t("METHODOLOGY.OBDX.TITLE")}
       >
