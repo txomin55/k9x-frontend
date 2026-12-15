@@ -1,6 +1,5 @@
 import {
   createFileRoute,
-  Link,
   useNavigate,
   useParams,
 } from "@tanstack/solid-router";
@@ -48,21 +47,13 @@ import {
   parseDateInputValue,
   toDateInputValue,
 } from "@/utils/date";
-import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
 import AtomTabs from "@lib/components/atoms/tabs/AtomTabs";
 import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
-import AtomTable, {
-  type ColumnDef,
-} from "@lib/components/atoms/table/AtomTable";
 import trashIcon from "@/assets/miscelaneous/trash.svg";
-import AtomButton, {
-  BUTTON_TYPES,
-} from "@lib/components/atoms/button/AtomButton";
+import AtomButton from "@lib/components/atoms/button/AtomButton";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomInput from "@lib/components/atoms/input/AtomInput";
 import FloatingEditMenu from "@/components/common/floating-edit-menu/FloatingEditMenu";
-import pencilIcon from "@/assets/miscelaneous/pencil.svg";
-import eyeIcon from "@/assets/miscelaneous/eye.svg";
 import plusIcon from "@/assets/miscelaneous/plus.svg";
 import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
 import StatusBadge from "@/components/common/status-badge/StatusBadge";
@@ -71,6 +62,9 @@ import DisciplineIcon from "@/components/common/discipline-icon/DisciplineIcon";
 import RankBadge from "@/components/common/rank-badge/RankBadge";
 import RichText from "@/components/common/rich-text/RichText";
 import Card from "@lib/components/molecules/card/Card";
+import DenseRow, {
+  DenseRowRemoveAction,
+} from "@/components/common/dense-row/DenseRow";
 import EventEditorForm from "@/components/routes/my/competitions/$id/stages/$stageid/event-editor-form/EventEditorForm";
 import NotificationEditorForm, {
   createEmptyNotificationDraft,
@@ -86,7 +80,6 @@ import type {
 } from "@/services/secured/stage-crud/stageCrud.types";
 import type {
   ExtractionResponseDTO,
-  StageNotificationResponseDTO,
 } from "@/services/fetch-stages/fetchStages.types";
 import { useI18n } from "@/stores/i18n/i18n";
 import { useSearchParam } from "@/utils/search-params/useSearchParam";
@@ -308,7 +301,6 @@ function CompetitionStageDetailContentContainer(props: {
   );
 }
 
-const VIEW = { LIST: "LIST", TABLE: "TABLE" } as const;
 
 const TABS = STAGE_INFO_TABS;
 
@@ -463,17 +455,6 @@ function CompetitionStageDetailBody(props: {
         },
         to: "/my/competitions/$id/stages/$stageId/events/$eventId",
       });
-  const createEditDialogOpenChange =
-    (event: Accessor<EventDetailResponseDTO>) => (isOpen: boolean) => {
-      if (isOpen) {
-        openEventEditor(event());
-        return;
-      }
-
-      if (editingEventId() === event().id) {
-        closeEventEditor();
-      }
-    };
   const deleteEventClick = (event: Accessor<EventDetailResponseDTO>) => () => {
     if (editingEventId() === event().id) {
       closeEventEditor();
@@ -519,10 +500,6 @@ function CompetitionStageDetailBody(props: {
     closeEventEditor();
   };
 
-  const [view, setView] = createSignal<string>(VIEW.LIST);
-  const [notificationsView, setNotificationsView] = createSignal<string>(
-    VIEW.LIST,
-  );
   const [isNotifying, setIsNotifying] = createSignal(false);
   const [notificationDraft, setNotificationDraft] =
     createSignal<NotificationEditorDraft>(createEmptyNotificationDraft());
@@ -557,186 +534,62 @@ function CompetitionStageDetailBody(props: {
     });
   };
 
-  /**
-   * Single source for the per-event actions: the permission rules live here once, and only the
-   * presentation follows the view (icon buttons in the table, text buttons in the cards).
-   */
-  const eventActions = (
-    event: Accessor<EventDetailResponseDTO>,
-    view: (typeof VIEW)[keyof typeof VIEW],
-    editing: boolean,
-  ) => {
-    const asIcons = view === VIEW.TABLE;
-    const label = (key: string, icon: string) =>
-      asIcons ? (
-        <AtomSvgIcon
-          src={icon}
-          alt={i18n.t(`MY.COMPETITIONS.STAGE_DETAIL.${key}`)}
-          tinted
-        />
-      ) : (
-        i18n.t(`MY.COMPETITIONS.STAGE_DETAIL.${key}`)
-      );
-
-    return (
-      <div
-        class={
-          asIcons
-            ? "list-table__actions"
-            : "stage-detail__content--event-actions"
-        }
-      >
-        <Show
-          when={editing}
-          fallback={
-            <AtomButton
-              type={BUTTON_TYPES.ACCENT}
-              onClick={createNavigateToEvent(event)}
-            >
-              {label("INFO", eyeIcon)}
-            </AtomButton>
-          }
-        >
-          <Show when={canDeleteEvent(event().status)}>
-            <ConfirmActionButton
-              text={event().name}
-              onConfirm={deleteEventClick(event)}
-            >
-              <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-                {label("DELETE", trashIcon)}
-              </AtomButton>
-            </ConfirmActionButton>
-          </Show>
-          <Show when={canEditEvent(event().status)}>
-            <AtomButton
-              type={BUTTON_TYPES.ACCENT}
-              onClick={() => openEventEditor(event())}
-            >
-              {label("EDIT", pencilIcon)}
-            </AtomButton>
-            <AtomDialog
-              closeButtonText={i18n.t(
-                "MY.COMPETITIONS.STAGE_DETAIL.CLOSE_DIALOG",
-              )}
-              content={
-                <Show when={eventDialogDraft()}>
-                  {(draft) => (
-                    <EventEditorForm
-                      draft={draft()}
-                      onCancel={closeEventEditor}
-                      onChange={setEventDialogDraft}
-                      onSave={saveEventEditor}
-                    />
-                  )}
-                </Show>
-              }
-              onOpenChange={createEditDialogOpenChange(event)}
-              open={editingEventId() === event().id}
-              title={`${i18n.t("MY.COMPETITIONS.STAGE_DETAIL.EDIT")} ${event().name}`}
-            />
-          </Show>
-        </Show>
-      </div>
-    );
-  };
-
-  const eventColumns = createMemo<ColumnDef<EventDetailResponseDTO, any>[]>(
-    () => {
-      const editing = isEditing();
-      const cols: ColumnDef<EventDetailResponseDTO, any>[] = [
-        {
-          accessorKey: "name",
-          header: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NAME"),
-          cell: (info) => (
-            <Link
-              class="list-table__link"
-              to="/my/competitions/$id/stages/$stageId/events/$eventId"
-              params={{
-                id: props.stage().competitionId,
-                stageId: props.stage().id,
-                eventId: info.row.original.id,
-              }}
-            >
-              {info.row.original.name}
-            </Link>
-          ),
-        },
-        {
-          id: "status",
-          accessorFn: (event) => event.status,
-          header: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.STATUS"),
-          enableSorting: false,
-          cell: (info) => <StatusBadge status={info.row.original.status} />,
-        },
-        {
-          id: "discipline",
-          header: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.DISCIPLINE"),
-          enableSorting: false,
-          cell: (info) => (
-            <div class="stage-detail__discipline-cell">
-              <RankBadge rank={info.row.original.rank} />
-              <DisciplineIcon disciplineId={info.row.original.discipline.id} />
-            </div>
-          ),
-        },
-      ];
-
-      if (editing) {
-        cols.push({
-          id: "actions",
-          header: () => null,
-          enableSorting: false,
-          cell: (info) =>
-            eventActions(() => info.row.original, VIEW.TABLE, editing),
-        });
-      }
-
-      return cols;
-    },
-  );
+  const editingEvent = () =>
+    props.stage().events.find((event) => event.id === editingEventId());
 
   const listContent = () => (
-    <div class="stage-detail__content--event">
+    <div class="dense-row-list">
       <Index each={props.stage().events}>
         {(event) => (
-          <Card
-            topLeft={event().name}
-            subHeader={<StatusBadge status={event().status} />}
-            content={
-              <div class="stage-detail__discipline-cell">
-                <RankBadge rank={event().rank} />
-                <DisciplineIcon disciplineId={event().discipline.id} />
-              </div>
+          <DenseRow
+            title={event().name}
+            primaryLabel={
+              isEditing() && canEditEvent(event().status)
+                ? i18n.t("MY.COMPETITIONS.STAGE_DETAIL.EDIT")
+                : i18n.t("MY.COMPETITIONS.STAGE_DETAIL.INFO")
             }
-            actions={eventActions(event, VIEW.LIST, isEditing())}
+            onPrimary={
+              isEditing() && canEditEvent(event().status)
+                ? () => openEventEditor(event())
+                : createNavigateToEvent(event)
+            }
+            titleStart={<RankBadge rank={event().rank} />}
+            titleEnd={<StatusBadge status={event().status} />}
+            sub={event().discipline.name}
+            actions={
+              <Show when={isEditing() && canDeleteEvent(event().status)}>
+                <DenseRowRemoveAction
+                  label={i18n.t("MY.COMPETITIONS.STAGE_DETAIL.DELETE")}
+                  itemName={event().name}
+                  onConfirm={deleteEventClick(event)}
+                />
+              </Show>
+            }
           />
         )}
       </Index>
-    </div>
-  );
-
-  const tableContent = () => (
-    <div class="stage-detail__events-table">
-      <AtomTable<EventDetailResponseDTO>
-        data={props.stage().events}
-        columns={eventColumns()}
-        getRowId={(row) => row.id}
+      <AtomDialog
+        closeButtonText={i18n.t("MY.COMPETITIONS.STAGE_DETAIL.CLOSE_DIALOG")}
+        content={
+          <Show when={eventDialogDraft()}>
+            {(draft) => (
+              <EventEditorForm
+                draft={draft()}
+                onCancel={closeEventEditor}
+                onChange={setEventDialogDraft}
+                onSave={saveEventEditor}
+              />
+            )}
+          </Show>
+        }
+        onOpenChange={(isOpen) => {
+          if (!isOpen) closeEventEditor();
+        }}
+        open={isEditing() && Boolean(editingEvent())}
+        title={`${i18n.t("MY.COMPETITIONS.STAGE_DETAIL.EDIT")} ${editingEvent()?.name ?? ""}`}
       />
     </div>
   );
-
-  const controls = createMemo(() => [
-    {
-      value: VIEW.LIST,
-      text: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.LIST"),
-      content: listContent,
-    },
-    {
-      value: VIEW.TABLE,
-      text: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.TABLE"),
-      content: tableContent,
-    },
-  ]);
 
   const notifications = createMemo(() =>
     [...props.stage().notifications].sort(
@@ -749,39 +602,6 @@ function CompetitionStageDetailBody(props: {
   );
   const affectedEventNames = (eventIds: string[]) =>
     eventIds.map((eventId) => eventNameById().get(eventId) ?? eventId);
-
-  const notificationColumns = createMemo<
-    ColumnDef<StageNotificationResponseDTO, any>[]
-  >(() => [
-    {
-      id: "date",
-      accessorFn: (notification) => notification.timestamp,
-      header: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NOTIFICATION_DATE"),
-      cell: (info) => formatDateTime(info.row.original.timestamp),
-    },
-    {
-      id: "content",
-      accessorFn: (notification) => notification.content,
-      header: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NOTIFICATION_CONTENT"),
-      cell: (info) => <RichText content={info.row.original.content} inline />,
-    },
-    {
-      id: "events",
-      header: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NOTIFICATION_EVENTS"),
-      enableSorting: false,
-      cell: (info) => (
-        <div class="stage-detail__notification-events">
-          <For each={affectedEventNames(info.row.original.eventIds)}>
-            {(eventName) => (
-              <span class="stage-detail__notification-event text-caption-sm">
-                {eventName}
-              </span>
-            )}
-          </For>
-        </div>
-      ),
-    },
-  ]);
 
   const notificationListContent = () => (
     <div class="stage-detail__notifications">
@@ -813,29 +633,6 @@ function CompetitionStageDetailBody(props: {
     </div>
   );
 
-  const notificationTableContent = () => (
-    <div class="stage-detail__notifications-table">
-      <AtomTable<StageNotificationResponseDTO>
-        data={notifications()}
-        columns={notificationColumns()}
-        getRowId={(row, index) => `${row.timestamp}-${index}`}
-      />
-    </div>
-  );
-
-  const notificationControls = createMemo(() => [
-    {
-      value: VIEW.LIST,
-      text: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.LIST"),
-      content: notificationListContent,
-    },
-    {
-      value: VIEW.TABLE,
-      text: i18n.t("MY.COMPETITIONS.STAGE_DETAIL.TABLE"),
-      content: notificationTableContent,
-    },
-  ]);
-
   const tabsTitles = createMemo(() => [
     {
       value: TABS.EVENTS,
@@ -857,12 +654,7 @@ function CompetitionStageDetailBody(props: {
           when={props.stage().events.length > 0}
           fallback={<p>{i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NO_EVENTS")}</p>}
         >
-          <AtomSegmentedControl
-            title={i18n.t("MY.COMPETITIONS.STAGE_DETAIL.EVENTS_BY")}
-            control={view()}
-            onControlChange={setView}
-            controls={controls()}
-          />
+          {listContent()}
         </Show>
       ),
     },
@@ -875,12 +667,7 @@ function CompetitionStageDetailBody(props: {
             <p>{i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NO_NOTIFICATIONS")}</p>
           }
         >
-          <AtomSegmentedControl
-            title={i18n.t("MY.COMPETITIONS.STAGE_DETAIL.NOTIFICATIONS_BY")}
-            control={notificationsView()}
-            onControlChange={setNotificationsView}
-            controls={notificationControls()}
-          />
+          {notificationListContent()}
         </Show>
       ),
     },

@@ -9,7 +9,7 @@ const STAGE_NOTIFICATIONS_URL =
 
 organizerTest.describe("Stage notifications - organizer", () => {
   organizerTest(
-    "lists the sent notifications as cards and as a table",
+    "lists the sent notifications with their events, with no table view",
     async ({ page }) => {
       await setupCompetitionsCrud(page);
       await page.goto(STAGE_NOTIFICATIONS_URL);
@@ -19,11 +19,8 @@ organizerTest.describe("Stage notifications - organizer", () => {
         page.getByText("Ring 1 starts one hour later").first(),
       ).toBeVisible({ timeout: 15000 });
 
-      await page.getByText("Table", { exact: true }).click();
-      await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
-      await expect(
-        page.getByRole("cell", { name: "Existing Event" }),
-      ).toBeVisible();
+      await expect(page.getByText("Existing Event").first()).toBeVisible();
+      await expect(page.getByRole("radio", { name: "Table" })).toHaveCount(0);
     },
   );
 
