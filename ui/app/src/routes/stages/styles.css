@@ -80,13 +80,27 @@
 .stages-table__name-cell {
   display: flex;
   flex-direction: column;
-  gap: var(--unit-1);
+  gap: var(--unit-025);
 }
 
 .stages-table__name-row {
   display: flex;
   align-items: center;
-  gap: var(--unit-1);
+  gap: var(--unit-075);
+}
+
+.stages-table__name-row > * {
+  flex-shrink: 0;
+}
+
+.stages-table__name {
+  flex-shrink: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.stages-table__date {
+  white-space: nowrap;
 }
 
 .stages-table__name-caption {

@@ -309,12 +309,6 @@ function StagesTableView(props: { onEnroll: EnrollHandler }) {
 
   const columns = createMemo<ColumnDef<StageSummaryResponseDTO>[]>(() => [
     {
-      accessorKey: "country",
-      header: i18n.t("STAGES.INDEX.COUNTRY"),
-      enableSorting: false,
-      cell: (info) => <CountryFlag country={info.getValue<string>()} />,
-    },
-    {
       id: "name_status",
       accessorFn: (stage) => stage,
       header: i18n.t("STAGES.INDEX.NAME"),
@@ -323,6 +317,9 @@ function StagesTableView(props: { onEnroll: EnrollHandler }) {
         return (
           <div class="stages-table__name-cell">
             <div class="stages-table__name-row">
+              <Show when={stage.country}>
+                <CountryFlag country={stage.country!} />
+              </Show>
               {/* Marks read as one token before the name: `*` rankings, `*` extracted, `**` both. */}
               <Show when={stage.includesRankings || Boolean(stage.extraction)}>
                 <span class="stages-table__marks">
@@ -340,7 +337,7 @@ function StagesTableView(props: { onEnroll: EnrollHandler }) {
                   </Show>
                 </span>
               </Show>
-              <span class="text-heading-xs">{stage.name}</span>
+              <span class="stages-table__name text-body-md">{stage.name}</span>
               <Show when={stage.status && isStageLive(stage.status)}>
                 <StatusBadge status={stage.status!} dotMode />
               </Show>
@@ -359,7 +356,7 @@ function StagesTableView(props: { onEnroll: EnrollHandler }) {
       accessorFn: (stage) => stage.dateFrom ?? 0,
       header: i18n.t("STAGES.INDEX.DATE_FROM"),
       cell: (info) => (
-        <span class="text-caption-md">
+        <span class="stages-table__date text-caption-md">
           {formatUtcDateOnly(info.getValue<number>())}
         </span>
       ),
@@ -416,19 +413,6 @@ function StagesTableSkeleton() {
 
   const skeletonColumns = createMemo<ColumnDef<StageSummaryResponseDTO>[]>(
     () => [
-      {
-        id: "country",
-        header: i18n.t("STAGES.INDEX.COUNTRY"),
-        enableSorting: false,
-        cell: () => (
-          <AtomSkeleton
-            variant="rectangular"
-            width="var(--unit-6)"
-            height="var(--unit-4)"
-            radius="var(--radius-sm)"
-          />
-        ),
-      },
       {
         id: "name_status",
         header: i18n.t("STAGES.INDEX.NAME"),
