@@ -10,6 +10,7 @@ type DenseRowProps = {
   titleEnd?: JSX.Element;
   sub?: JSX.Element;
   leading?: JSX.Element;
+  trailing?: JSX.Element;
   actions?: JSX.Element;
   primaryLabel?: string;
   onPrimary?: () => void;
@@ -40,6 +41,9 @@ export default function DenseRow(props: DenseRowProps) {
           <span class="dense-row__sub text-caption-md">{props.sub}</span>
         </Show>
       </div>
+      <Show when={props.trailing}>
+        <div class="dense-row__trailing">{props.trailing}</div>
+      </Show>
       <div class="dense-row__actions">
         {props.actions}
         <span class="dense-row__chevron" aria-hidden="true">

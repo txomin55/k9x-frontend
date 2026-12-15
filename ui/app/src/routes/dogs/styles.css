@@ -22,62 +22,6 @@
   max-width: none;
 }
 
-/* Cards are all the same height here, tall enough for a name wrapping to three lines: the row spacing
-   is then exactly the grid gap (the card's own bottom margin would double it), and a longer name is
-   clipped rather than spilling over the card below. */
-.public-dogs .virtual-card-grid__row > .card {
-  box-sizing: border-box;
-  height: 100%;
-  max-width: none;
-  margin-bottom: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.public-dogs .virtual-card-grid__row > .card > .card__content {
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* The action, and the rule that tops it, sit on the card's bottom edge whatever the name above them
-   takes, so the whole grid lines up row by row. */
-.public-dogs .virtual-card-grid__row > .card > .card__actions {
-  margin-top: auto;
-}
-
-.public-dogs__table {
-  margin-top: var(--unit-1);
-}
-
-/* Columns are fixed, so a long name is cut with an ellipsis instead of wrapping out of its row. */
-.public-dogs__table .list-table__name > :is(span, a) {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.public-dogs__table .list-table__name > .country-flag {
-  flex-shrink: 0;
-}
-
-/* On a phone the cards are the whole column, so they are tightened up to fit more of the list on screen. */
-@media (max-width: 767px) {
-  .public-dogs .virtual-card-grid__row > .card {
-    padding: var(--unit-1);
-  }
-
-  .public-dogs .virtual-card-grid__row > .card > .card__content {
-    margin-bottom: var(--unit-1);
-    padding: var(--unit-05);
-  }
-}
-
-.page:has(.public-dogs, .public-dogs__table) {
+.page:has(.public-dogs) {
   padding-bottom: var(--unit-1);
-}
-
-.public-dogs__table .atom-table__scroller {
-  box-sizing: border-box;
-  padding-bottom: var(--unit-8);
 }

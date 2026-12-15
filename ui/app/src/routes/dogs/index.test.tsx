@@ -139,19 +139,13 @@ describe("public dogs route", () => {
     expect(container.querySelector(".atom-skeleton")).toBeNull();
   });
 
-  test("offers both the card list and the table once there are dogs", () => {
+  test("lists the dogs straight away, with no view selector", () => {
     dogs.mockReturnValue([dog()]);
 
     const { container } = renderPage();
 
-    expect(container.querySelector(".atom-segmented-control")).not.toBeNull();
-    expect(
-      [
-        ...container.querySelectorAll<HTMLInputElement>(
-          ".atom-segmented-control__item-input",
-        ),
-      ].map((input) => input.value),
-    ).toEqual(["LIST", "TABLE"]);
+    expect(container.querySelector(".atom-segmented-control")).toBeNull();
+    expect(container.querySelector(".virtual-card-grid")).not.toBeNull();
   });
 
   /** The filters outlive an empty result, or a filter that matches nothing could not be undone. */
@@ -168,8 +162,7 @@ describe("public dogs route", () => {
     const { queryByText } = renderPage();
 
     expect(queryByText("Rex")).toBeInTheDocument();
-    expect(queryByText("Border Collie")).toBeInTheDocument();
-    expect(queryByText("Ana")).toBeInTheDocument();
+    expect(queryByText("Border Collie · Ana")).toBeInTheDocument();
     expect(queryByText("742")).toBeInTheDocument();
   });
 
@@ -188,44 +181,31 @@ describe("public dogs route", () => {
     );
   });
 
-  /**
-   * The order is always the server's — K9X index descending — so no header may offer to re-sort the
-   * pages pulled so far, and the rows must reach the table in the order they arrived in.
-   */
-  test("offers no sorting and keeps the order the dogs arrived in", async () => {
+  /** The order is always the server's — K9X index descending — so the rows keep the order they arrived in. */
+  test("keeps the order the dogs arrived in", () => {
     dogs.mockReturnValue([
       dog({ identification: "1", name: "Top", rank: "980" }),
       dog({ identification: "2", name: "Amber", rank: "512" }),
       dog({ identification: "3", name: "Zoe", rank: "NO_K9X_INDEX_GENERATED" }),
     ]);
 
-    const { container, findByRole } = renderPage();
+    const { container } = renderPage();
 
-    const table = await findByRole("radio", { checked: false });
-    table.click();
-
-    const names = [...container.querySelectorAll(".list-table__name > a")].map(
+    const names = [...container.querySelectorAll(".dense-row__title-text")].map(
       (cell) => cell.textContent,
     );
     expect(names).toEqual(["Top", "Amber", "Zoe"]);
-    const headerButtons = [
-      ...container.querySelectorAll<HTMLButtonElement>("th button"),
-    ];
-    expect(headerButtons.length).toBeGreaterThan(0);
-    expect(headerButtons.every((button) => button.disabled)).toBe(true);
-    expect(container.querySelector("th .is-sortable")).toBeNull();
   });
 
-  test("opens the dog detail from the card action", () => {
+  test("opens the dog detail by tapping its row", () => {
     dogs.mockReturnValue([dog()]);
 
     const { container } = renderPage();
 
     const action = container.querySelector<HTMLButtonElement>(
-      ".public-dog-card__actions .atom-button",
+      ".dense-row__primary",
     );
     expect(action).not.toBeNull();
-    expect(action?.classList).toContain("primary");
 
     action?.click();
 
@@ -233,15 +213,5 @@ describe("public dogs route", () => {
       to: "/dogs/$identification",
       params: { identification: "981098106001010" },
     });
-  });
-
-  /** The list starts on the cards, so the table is only built once it is asked for. */
-  test("starts on the card list", () => {
-    dogs.mockReturnValue([dog()]);
-
-    const { container } = renderPage();
-
-    expect(container.querySelector(".virtual-card-grid")).not.toBeNull();
-    expect(container.querySelector(".public-dogs__table")).toBeNull();
   });
 });

@@ -1,83 +1,16 @@
-.card__top-left:has(> .public-dog-card__heading) {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.public-dog-card__heading {
-  display: flex;
-  align-items: baseline;
-  gap: var(--unit-1);
-  min-width: 0;
-}
-
-.public-dog-card__name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .public-dog-card__score {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--unit-05);
-  flex-shrink: 0;
-}
-
-/* The box sits on the number's baseline, but the logo's lettering sits on y=310 of its 404-high box:
-   shifting it down by the rest puts the lettering on that baseline too. */
-.public-dog-card__score-icon {
-  flex-shrink: 0;
-  position: relative;
-  top: calc(var(--unit-3) * 94 / 404);
-  width: var(--unit-3);
-  height: var(--unit-3);
 }
 
 .public-dog-card__score > .k9x-score {
-  font-size: var(--text-heading-lg);
   font-weight: var(--font-weight-bold);
 }
 
-.public-dog-card__facts {
-  display: grid;
-  grid-template-rows: repeat(2, calc(1lh + 2 * var(--unit-05)));
-  gap: var(--unit-05);
-  min-width: 0;
-}
-
-.public-dog-card__fact {
-  display: flex;
-  align-items: center;
-  gap: var(--unit-1);
-  min-width: 0;
-  padding: var(--unit-05);
-}
-
-.public-dog-card__fact > .country-flag {
-  margin-inline-end: var(--unit-05);
-}
-
-.public-dog-card__fact > .text-body-sm {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.public-dog-card__fact > .sex-icon {
-  flex-shrink: 0;
-}
-
-.public-dog-card__fact-label {
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
-.public-dog-card__actions {
-  display: flex;
-  width: 100%;
-  justify-content: flex-start;
-  gap: var(--unit-1);
+.public-dog-card__score-icon {
+  width: var(--unit-2);
+  height: var(--unit-2);
 }
 
 .k9x-score {
@@ -85,11 +18,6 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
-}
-
-/* In a table cell the score is one value among many, so it drops back to the row's own size. */
-.k9x-score--compact {
-  font-size: inherit;
 }
 
 .k9x-score--empty {

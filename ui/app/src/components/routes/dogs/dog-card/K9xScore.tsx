@@ -7,13 +7,13 @@ import "./styles.css";
  * A dog's K9X index. A dog that has never competed has no index at all, which is a different answer
  * from a low one, so it is shown as a dash instead of a number that would read as a bad score.
  */
-export default function K9xScore(props: { rank: string; compact?: boolean }) {
+export default function K9xScore(props: { rank: string }) {
   const i18n = useI18n();
   const hasIndex = () => props.rank !== NO_K9X_INDEX && !!props.rank;
 
   return (
     <span
-      class={`k9x-score ${props.compact ? "k9x-score--compact" : ""}`.trim()}
+      class="k9x-score"
       classList={{ "k9x-score--empty": !hasIndex() }}
       title={hasIndex() ? undefined : i18n.t("DOGS.INDEX.NO_INDEX_HINT")}
     >
