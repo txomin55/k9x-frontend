@@ -17,7 +17,7 @@ import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import EventRankingsLink from "@/components/routes/stages/event-rankings-link/EventRankingsLink";
 import Card from "@lib/components/molecules/card/Card";
 import AtomSkeleton from "@lib/components/atoms/skeleton/AtomSkeleton";
-import ObdxClassificationCard from "@/components/routes/stages/$id/events/$eventId/obdx/ObdxClassificationCard";
+import ObdxClassificationRow from "@/components/routes/stages/$id/events/$eventId/obdx/ObdxClassificationRow";
 import PositionMedal from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/atoms/position-medal/PositionMedal";
 import ObdxClassificationContent from "@/components/routes/stages/$id/events/$eventId/obdx/ObdxClassificationContent";
 import ObdxExerciseSquares from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/ObdxExerciseSquares";
@@ -44,7 +44,6 @@ import ReserveIndicator from "@/components/common/reserve-indicator/ReserveIndic
 import NotCompetingIndicator from "@/components/common/not-competing-indicator/NotCompetingIndicator";
 import AwardBadges from "@/components/common/award-badges/AwardBadges";
 import RotateDeviceHint from "@/components/common/rotate-device-hint/RotateDeviceHint";
-import ObdxPinnedRow from "@/components/routes/stages/$id/events/$eventId/obdx/ObdxPinnedRow";
 import PinButton from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/atoms/pin-button/PinButton";
 import { useI18n } from "@/stores/i18n/i18n";
 import {
@@ -542,7 +541,7 @@ function EventClassificationPage() {
     <div ref={setScrollEl} class="obdx-clf__list">
       <For each={sortedCompetitors()}>
         {(item) => (
-          <ObdxClassificationCard
+          <ObdxClassificationRow
             competitor={item}
             trend={trends().get(item.dog.id)}
             pinned={isPinned(item.dog.id)}
@@ -550,6 +549,7 @@ function EventClassificationPage() {
             onTogglePin={() => togglePin(item.dog.id)}
             open={isOpen(item.dog.id)}
             onOpenChange={(open) => setOpen(item.dog.id, open)}
+            showScores
           />
         )}
       </For>
@@ -781,9 +781,10 @@ function EventClassificationPage() {
                     <div ref={fitPinnedRows} class="obdx-clf__pinned-list">
                       <For each={pinnedCompetitors()}>
                         {(competitor) => (
-                          <ObdxPinnedRow
+                          <ObdxClassificationRow
                             competitor={competitor}
                             trend={trends().get(competitor.dog.id)}
+                            pinned
                             pinDisabled={liveIds().has(competitor.dog.id)}
                             onTogglePin={() => togglePin(competitor.dog.id)}
                             open={isPinnedOpen(competitor.dog.id)}

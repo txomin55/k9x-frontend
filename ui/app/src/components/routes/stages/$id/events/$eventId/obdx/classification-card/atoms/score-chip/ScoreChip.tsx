@@ -4,7 +4,7 @@ import YellowCardIndicator from "@/components/routes/stages/$id/events/$eventId/
 import RedCardIndicator from "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/atoms/red-card-indicator/RedCardIndicator";
 import "@/components/routes/stages/$id/events/$eventId/obdx/classification-card/styles.css";
 
-export type ScoreChipShape = "square" | "pill";
+export type ScoreChipShape = "square" | "pill" | "mini";
 
 export type ScoreChipProps = {
   value: number | null;
@@ -30,6 +30,7 @@ export default function ScoreChip(props: ScoreChipProps) {
       classList={{
         "obdx-clf__chip--square": props.shape === "square",
         "obdx-clf__chip--pill": props.shape === "pill",
+        "obdx-clf__chip--mini": props.shape === "mini",
         "is-graded": color() !== null,
         "is-grey": color() === null,
       }}

@@ -233,14 +233,10 @@
   color: var(--text-secondary);
 }
 
-.obdx-clf__list > .card {
-  max-width: none;
-}
-
 .obdx-clf__list {
   display: flex;
   flex-direction: column;
-  gap: var(--unit-1);
+  gap: var(--unit-05);
   padding-top: var(--unit-1);
   flex: 1 1 auto;
   min-height: 0;
@@ -251,18 +247,6 @@
 @media (max-width: 767px) {
   .obdx-clf__list {
     padding-bottom: var(--unit-6);
-  }
-}
-
-@container classification-page (max-width: 400px) {
-  .obdx-clf__list .obdx-clf__squares-grid,
-  .obdx-clf__pinned .obdx-clf__squares-grid {
-    --obdx-chip-square-size: var(--unit-4);
-  }
-
-  .obdx-clf__list .obdx-clf__chip--square,
-  .obdx-clf__pinned .obdx-clf__chip--square {
-    height: var(--unit-3);
   }
 }
 

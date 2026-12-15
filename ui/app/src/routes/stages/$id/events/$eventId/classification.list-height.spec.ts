@@ -160,7 +160,7 @@ loggedOutTest.describe("Classification list height", () => {
       await mockClassification(page);
       await page.goto(CLASSIFICATION_URL);
 
-      const firstCard = page.locator(".obdx-clf__list > .card").first();
+      const firstCard = page.locator(".obdx-clf__list > .obdx-clf-row").first();
       await expect(firstCard).toBeVisible();
 
       await firstCard.getByRole("button", { name: "Pin", exact: true }).click();
@@ -168,7 +168,6 @@ loggedOutTest.describe("Classification list height", () => {
       await expectListFillsViewport(page);
 
       const pinned = page.locator(".obdx-clf__pinned");
-      await pinned.getByRole("button", { name: "Show scores" }).click();
       await pinned.getByRole("button", { name: "See detail" }).click();
       await expectListFillsViewport(page);
       await expectNoPageScroll(page);
@@ -183,12 +182,12 @@ loggedOutTest.describe("Classification list height", () => {
       await page.goto(`${CLASSIFICATION_URL}?pinned=dog-1,dog-2,dog-3,dog-4`);
 
       const pinned = page.locator(".obdx-clf__pinned");
-      await expect(pinned.locator(".obdx-clf-pinned-row")).toHaveCount(4);
+      await expect(pinned.locator(".obdx-clf-row")).toHaveCount(4);
 
       await expect
         .poll(() =>
           pinned.locator(".obdx-clf__pinned-list").evaluate((list) => {
-            const rows = list.querySelectorAll(".obdx-clf-pinned-row");
+            const rows = list.querySelectorAll(".obdx-clf-row");
             const third = rows[2].getBoundingClientRect();
             return {
               fitsThreeRows:
@@ -209,7 +208,7 @@ loggedOutTest.describe("Classification list height", () => {
       await expectNoPageScroll(page);
 
       await pinned.getByRole("button", { name: /Pinned \(4\)/ }).click();
-      await expect(pinned.locator(".obdx-clf-pinned-row")).toHaveCount(0);
+      await expect(pinned.locator(".obdx-clf-row")).toHaveCount(0);
       await expectListFillsViewport(page);
     },
   );
