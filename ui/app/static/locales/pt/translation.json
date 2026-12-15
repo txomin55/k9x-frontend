@@ -807,11 +807,6 @@
   "DOGS.DETAIL.HANDLER": "Condutor",
   "DOGS.DETAIL.TEAM": "Equipa",
   "DOGS.DETAIL.ORIGIN": "Origem",
-  "DOGS.DETAIL.LICENSE": "Licença",
-  "DOGS.DETAIL.HEIGHT": "Altura ao garrote",
-  "DOGS.DETAIL.THREE_FCI_GENERATIONS": "3 gerações reconhecidas pela FCI",
   "DOGS.DETAIL.LAST_UPDATE": "Última atualização",
-  "DOGS.DETAIL.YES": "Sim",
-  "DOGS.DETAIL.NO": "Não",
   "DOGS.DETAIL.NOT_FOUND": "Este cão não está disponível."
 }

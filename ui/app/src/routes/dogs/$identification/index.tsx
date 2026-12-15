@@ -46,7 +46,7 @@ const DOG_DETAIL_TABS = {
 const TAB_VALUES: string[] = Object.values(DOG_DETAIL_TABS);
 
 /** How many fact rows the real page shows, so the skeleton reserves the same grid. */
-const FACT_COUNT = 9;
+const FACT_COUNT = 6;
 
 /**
  * The route component reads no query of its own: reading `.data` is what suspends, and a read owned by
@@ -219,19 +219,6 @@ function PublicDogDetailPage() {
     { label: i18n.t("DOGS.DETAIL.HANDLER"), value: orDash(detail.handler) },
     { label: i18n.t("DOGS.DETAIL.TEAM"), value: orDash(detail.team) },
     { label: i18n.t("DOGS.DETAIL.ORIGIN"), value: orDash(detail.origin) },
-    { label: i18n.t("DOGS.DETAIL.LICENSE"), value: orDash(detail.license) },
-    {
-      label: i18n.t("DOGS.DETAIL.HEIGHT"),
-      value: detail.withersCm == null ? "—" : `${detail.withersCm} cm`,
-    },
-    {
-      label: i18n.t("DOGS.DETAIL.THREE_FCI_GENERATIONS"),
-      value: i18n.t(
-        detail.threeFciGenerationsConfirmed
-          ? "DOGS.DETAIL.YES"
-          : "DOGS.DETAIL.NO",
-      ),
-    },
     {
       label: i18n.t("DOGS.DETAIL.LAST_UPDATE"),
       value: detail.lastUpdate ? formatDateTime(detail.lastUpdate) : "—",

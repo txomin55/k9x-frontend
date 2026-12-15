@@ -121,7 +121,7 @@ describe("public dog detail route", () => {
     prefetchIndex.mockClear();
   });
 
-  test("shows every public field of the dog but its chip", () => {
+  test("shows the public fields of the dog, without its chip, license, height or FCI generations", () => {
     const { queryByText } = renderPage();
 
     expect(queryByText("Rex")).toBeInTheDocument();
@@ -131,14 +131,14 @@ describe("public dog detail route", () => {
     expect(queryByText("Ana")).toBeInTheDocument();
     expect(queryByText("Team K9X")).toBeInTheDocument();
     expect(queryByText("LOE-1234")).toBeInTheDocument();
-    expect(queryByText("LIC-9")).toBeInTheDocument();
-    expect(queryByText("52 cm")).toBeInTheDocument();
+    expect(queryByText("LIC-9")).not.toBeInTheDocument();
+    expect(queryByText("52 cm")).not.toBeInTheDocument();
   });
 
   /** A field nobody filled in still gets its row, so every dog reads as the same shape. */
   test("shows a dash for the fields the dog has no value for", () => {
     dog.mockReturnValue(
-      detail({ handler: "", team: "   ", license: "", withersCm: null }),
+      detail({ handler: "", team: "   ", origin: "" }),
     );
 
     const { container } = renderPage();
@@ -146,7 +146,7 @@ describe("public dog detail route", () => {
     const values = [
       ...container.querySelectorAll(".dog-detail__fact > dd"),
     ].map((cell) => cell.textContent);
-    expect(values.filter((value) => value === "—")).toHaveLength(4);
+    expect(values.filter((value) => value === "—")).toHaveLength(3);
   });
 
   /**
