@@ -38,8 +38,9 @@ loggedOutTest.describe("Trials list - logged out", () => {
         page.getByText("Agility Standard", { exact: true }),
       ).toBeVisible();
 
+      await expect(page.getByText("Standard · 2 enrolled")).toBeVisible();
       await page
-        .getByRole("button", { name: "Competitors enrolled (2)" })
+        .getByRole("button", { name: "Competitors enrolled: Agility Standard" })
         .click();
 
       await expect(page.getByText("Rex (Border Collie)")).toBeVisible();

@@ -15,16 +15,28 @@ type DenseRowProps = {
   primaryLabel?: string;
   onPrimary?: () => void;
   muted?: boolean;
+  expanded?: boolean;
+  detail?: JSX.Element;
 };
 
 export default function DenseRow(props: DenseRowProps) {
+  const expandable = () => props.expanded !== undefined;
+
   return (
-    <article class="dense-row" classList={{ "dense-row--muted": props.muted }}>
+    <article
+      class="dense-row"
+      classList={{
+        "dense-row--muted": props.muted,
+        "dense-row--expandable": expandable(),
+        "dense-row--expanded": props.expanded,
+      }}
+    >
       <Show when={props.onPrimary}>
         <button
           type="button"
           class="dense-row__primary"
           aria-label={`${props.primaryLabel}: ${props.title}`}
+          aria-expanded={expandable() ? props.expanded : undefined}
           onClick={() => props.onPrimary?.()}
         />
       </Show>
@@ -47,9 +59,14 @@ export default function DenseRow(props: DenseRowProps) {
       <div class="dense-row__actions">
         {props.actions}
         <span class="dense-row__chevron" aria-hidden="true">
-          <Show when={props.onPrimary}>›</Show>
+          <Show when={props.onPrimary}>
+            {expandable() ? (props.expanded ? "▾" : "▸") : "›"}
+          </Show>
         </span>
       </div>
+      <Show when={props.expanded && props.detail}>
+        <div class="dense-row__detail">{props.detail}</div>
+      </Show>
     </article>
   );
 }

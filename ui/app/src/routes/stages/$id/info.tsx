@@ -21,7 +21,6 @@ import AtomTabs from "@lib/components/atoms/tabs/AtomTabs";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomCheckbox from "@lib/components/atoms/checkbox/AtomCheckbox";
 import AtomInput from "@lib/components/atoms/input/AtomInput";
-import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import EventRankingsLink from "@/components/routes/stages/event-rankings-link/EventRankingsLink";
 import type { AtomSelectOption } from "@lib/components/atoms/select/AtomSelect";
 import { useAuthUser } from "@/stores/auth/auth";
@@ -45,7 +44,9 @@ import {
 import { canSeeClassification } from "@/utils/event";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import DisciplineIcon from "@/components/common/discipline-icon/DisciplineIcon";
-import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
+import DenseRow, {
+  DenseRowIconAction,
+} from "@/components/common/dense-row/DenseRow";
 import scoresIcon from "@/assets/miscelaneous/scores.svg";
 import userPlusIcon from "@/assets/miscelaneous/user-plus.svg";
 
@@ -88,36 +89,15 @@ function StageInfoSkeleton() {
         />
       </div>
 
-      <div class="stage-info__events">
+      <div class="stage-info__events dense-row-list">
         <For each={Array.from({ length: 3 })}>
           {() => (
-            <Card
-              topLeft={
-                <AtomSkeleton width="7rem" height="var(--text-heading-xs)" />
-              }
-              content={
-                <div class="stage-info__event--item">
-                  <div class="stage-info__event--header">
-                    <div class="stage-info__event--header-info">
-                      <AtomSkeleton
-                        variant="rectangular"
-                        width="var(--unit-5)"
-                        height="var(--unit-5)"
-                        radius="var(--radius-md)"
-                      />
-                      <AtomSkeleton width="10rem" />
-                    </div>
-                    <AtomSkeleton
-                      variant="rectangular"
-                      width="5rem"
-                      height="var(--unit-5)"
-                      radius="var(--radius-full)"
-                    />
-                  </div>
-                  <AtomSkeleton width="12rem" />
-                </div>
-              }
-            />
+            <div class="dense-row">
+              <div class="dense-row__main">
+                <AtomSkeleton width="10rem" height="var(--text-body-md)" />
+                <AtomSkeleton width="7rem" height="var(--text-caption-md)" />
+              </div>
+            </div>
           )}
         </For>
       </div>
@@ -237,6 +217,18 @@ function StageInfoPage() {
     closeEnrollDialog();
   };
 
+  const [openEventIds, setOpenEventIds] = createSignal<ReadonlySet<string>>(
+    new Set(),
+  );
+  const isEventOpen = (eventId: string) => openEventIds().has(eventId);
+  const toggleEventOpen = (eventId: string) =>
+    setOpenEventIds((current) => {
+      const next = new Set(current);
+      if (next.has(eventId)) next.delete(eventId);
+      else next.add(eventId);
+      return next;
+    });
+
   const stageTabsTitles = [
     {
       value: TABS.EVENTS,
@@ -252,127 +244,113 @@ function StageInfoPage() {
     {
       value: TABS.EVENTS,
       content: (
-        <div class="stage-info__events">
+        <div class="stage-info__events dense-row-list">
           <Index each={stageInfo.data?.events ?? []}>
             {(event) => (
-              <Card
-                content={
-                  <div class="stage-info__event--item">
+              <DenseRow
+                title={event().name}
+                primaryLabel={i18n.t("STAGES.INFO.COMPETITORS_ENROLLED")}
+                onPrimary={() => toggleEventOpen(event().id)}
+                expanded={isEventOpen(event().id)}
+                titleStart={
+                  <span class="stage-info__event-discipline">
                     <DisciplineIcon disciplineId={event().discipline.id} />
-                    <div class="stage-info__event--header">
-                      <div class="stage-info__event--header-info">
-                        <span class="text-heading-xs">
-                          {event().configuration.name}
+                  </span>
+                }
+                titleEnd={
+                  <>
+                    <RankBadge rank={event().rank} />
+                    <AwardBadges awards={event().awards} />
+                  </>
+                }
+                sub={`${event().configuration.name} · ${i18n.t(
+                  "STAGES.INFO.ENROLLED_COUNT",
+                  { count: event().competitors.length },
+                )}`}
+                actions={
+                  <>
+                    <Show when={event().enrollmentOpened && user()}>
+                      <DenseRowIconAction
+                        label={i18n.t("STAGES.INFO.ENROLL")}
+                        icon={userPlusIcon}
+                        positive
+                        onClick={() => openEnrollDialog(event().id)}
+                      />
+                    </Show>
+                    <Show when={canSeeClassification(event().status)}>
+                      <DenseRowIconAction
+                        label={i18n.t("STAGES.INFO.SEE_CLASSIFICATION")}
+                        icon={scoresIcon}
+                        onClick={() => navigateToClassification(event().id)}
+                      />
+                    </Show>
+                  </>
+                }
+                detail={
+                  <>
+                    <Show when={event().enrollmentOpened}>
+                      <div class="stage-info__event-enrollment">
+                        <span class="text-caption-md">
+                          {i18n.t("STAGES.INFO.ENROLL_UNTIL", {
+                            date: formatOptionalDate(
+                              event().enrollmentDeadline,
+                            ),
+                          })}
                         </span>
-                        <RankBadge rank={event().rank} />
-                        <AwardBadges awards={event().awards} />
-                      </div>
-                      <div class="stage-info__event--actions">
-                        <Show when={event().enrollmentOpened}>
-                          <Show
-                            when={user()}
-                            fallback={
-                              <AtomButton
-                                type={BUTTON_TYPES.GHOST}
-                                onClick={startGoogleInteractiveLogin}
-                              >
-                                {i18n.t("STAGES.INFO.LOGIN_TO_ENROLL")}
-                              </AtomButton>
-                            }
+                        <Show when={!user()}>
+                          <AtomButton
+                            type={BUTTON_TYPES.GHOST}
+                            onClick={startGoogleInteractiveLogin}
                           >
-                            <div class="stage-info__event--enrollment">
-                              <AtomButton
-                                onClick={() => openEnrollDialog(event().id)}
-                              >
-                                <span class="stage-info__enroll-btn-icon">
-                                  <AtomSvgIcon
-                                    src={userPlusIcon}
-                                    alt=""
-                                    tinted
-                                  />
-                                </span>
-                                <span class="stage-info__enroll-btn-label">
-                                  {i18n.t("STAGES.INFO.ENROLL")}
-                                </span>
-                              </AtomButton>
-                              <span class="text-caption-sm">
-                                {formatOptionalDate(event().enrollmentDeadline)}
-                              </span>
-                            </div>
-                          </Show>
-                        </Show>
-                        <Show when={canSeeClassification(event().status)}>
-                          <div class="stage-info__event--classification">
-                            <AtomButton
-                              type={BUTTON_TYPES.PRIMARY}
-                              onClick={() =>
-                                navigateToClassification(event().id)
-                              }
-                            >
-                              <span class="stage-info__classification-btn-icon">
-                                <AtomSvgIcon src={scoresIcon} alt="" tinted />
-                              </span>
-                              <span class="stage-info__classification-btn-label">
-                                {i18n.t("STAGES.INFO.SEE_CLASSIFICATION")}
-                              </span>
-                            </AtomButton>
-                          </div>
+                            {i18n.t("STAGES.INFO.LOGIN_TO_ENROLL")}
+                          </AtomButton>
                         </Show>
                       </div>
-                    </div>
-                    <AtomCollapsible
-                      trigger={
-                        <span>
-                          {i18n.t("STAGES.INFO.COMPETITORS_ENROLLED")} (
-                          {event().competitors.length})
+                    </Show>
+                    <Show
+                      when={event().competitors.length > 0}
+                      fallback={
+                        <span class="text-caption-md">
+                          {i18n.t("STAGES.INFO.NO_COMPETITORS")}
                         </span>
                       }
-                      content={
-                        <Show
-                          when={event().competitors.length > 0}
-                          fallback={
-                            <span>{i18n.t("STAGES.INFO.NO_COMPETITORS")}</span>
-                          }
-                        >
-                          <ul class="stage-info__competitors">
-                            <For each={event().competitors}>
-                              {(competitor) => (
-                                <li
-                                  class="stage-info__competitor"
-                                  classList={{
-                                    "stage-info__competitor--unverified":
-                                      !competitor.verified,
-                                  }}
-                                >
-                                  <CountryFlag country={competitor.country} />
-                                  <div class="stage-info__competitor--info">
-                                    <span class="text-caption-lg">
-                                      <b>{competitor.dog.name} (</b>
-                                      {competitor.breed.name})
-                                    </span>
-                                    <span class="text-caption-md">
-                                      {competitor.handler} ({competitor.team})
-                                    </span>
-                                    <Show when={!competitor.verified}>
-                                      <span class="text-caption-sm stage-info__competitor--tag">
-                                        {i18n.t("STAGES.INFO.UNVERIFIED")}
-                                      </span>
-                                    </Show>
-                                  </div>
-                                </li>
-                              )}
-                            </For>
-                          </ul>
-                        </Show>
-                      }
-                    />
+                    >
+                      <ul class="stage-info__competitors">
+                        <For each={event().competitors}>
+                          {(competitor) => (
+                            <li
+                              class="stage-info__competitor"
+                              classList={{
+                                "stage-info__competitor--unverified":
+                                  !competitor.verified,
+                              }}
+                            >
+                              <CountryFlag country={competitor.country} />
+                              <div class="stage-info__competitor--info">
+                                <span class="text-caption-lg">
+                                  <b>{competitor.dog.name} (</b>
+                                  {competitor.breed.name})
+                                </span>
+                                <span class="text-caption-md">
+                                  {competitor.handler} ({competitor.team})
+                                </span>
+                                <Show when={!competitor.verified}>
+                                  <span class="text-caption-sm stage-info__competitor--tag">
+                                    {i18n.t("STAGES.INFO.UNVERIFIED")}
+                                  </span>
+                                </Show>
+                              </div>
+                            </li>
+                          )}
+                        </For>
+                      </ul>
+                    </Show>
                     <EventRankingsLink
                       stageId={params().id}
                       eventId={event().id}
                     />
-                  </div>
+                  </>
                 }
-                topLeft={<span class="text-heading-xs">{event().name}</span>}
               />
             )}
           </Index>

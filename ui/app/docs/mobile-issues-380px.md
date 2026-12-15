@@ -48,7 +48,7 @@ Gravedad:
 > | My judges | ✅ Fila densa de una línea (`45da8e1`) |
 > | My rankings | ✅ Fila densa; tocar abre el ranking, editar y borrar como iconos (`a14645b`) |
 > | Collections | ✅ Fila densa; tocar abre la puntuación (`f14a9db`) |
-> | Eventos en la info pública de una prueba | Pendiente de decidir: cada tarjeta lleva Enroll, Clasificación y la lista plegable de inscritos |
+> | Eventos en la info pública de una prueba | ✅ Fila densa desplegable como la de la clasificación: inscribirse y clasificación como iconos; al tocarla se despliegan la fecha límite, los inscritos y el enlace a rankings |
 
 - **Dónde:** casi todas las listas.
 
@@ -224,7 +224,7 @@ El organizador no tenía forma de ir a la clasificación desde el evento. Botón
 ## Orden de ataque propuesto
 
 1. ~~**P1**: bug bloqueante, arreglo acotado.~~ Hecho.
-2. ~~**P2 + P5**: fila densa en todas las listas y sin tablas.~~ Hecho (falta decidir los eventos de la info pública).
+2. ~~**P2 + P5**: fila densa en todas las listas y sin tablas.~~ Hecho.
 3. **P4**: cabeceras y filtros plegables. Combinado con P2, es lo que más espacio libera.
 4. **P3**: que las columnas que no caben pasen a segunda línea en vez de ocultarse.
 5. **P6–P10**: bugs medios.
