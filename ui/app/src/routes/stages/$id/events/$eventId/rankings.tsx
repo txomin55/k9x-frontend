@@ -14,6 +14,7 @@ import {
   useEventRankings,
 } from "@/services/fetch-rankings/fetchRankings";
 import { useI18n } from "@/stores/i18n/i18n";
+import { useStageById } from "@/services/fetch-stages/fetchStages";
 import { useSearchParam } from "@/utils/search-params/useSearchParam";
 import BreadcrumbInfoSlides from "@/components/common/breadcrumb-info/BreadcrumbInfoSlides";
 import eventRankingsSelector from "@/assets/breadcrumb-info/event-rankings-selector.webp";
@@ -28,19 +29,15 @@ const LOCKED_VALUE_PREFIX = "login-required:";
 export const Route = createFileRoute("/stages/$id/events/$eventId/rankings")({
   component: EventRankingsPage,
   staticData: {
-    // The stage > event trail is dropped: this page stands on its own, so the crumb is just "Rankings" plus
-    // the ranking picked in the selector.
-    breadcrumbRoot: true,
     breadcrumb: (match) => {
-      const crumbs = [
-        { label: i18nGlobal.t("STAGES.EVENT_RANKINGS.BREADCRUMB") },
-      ];
       const params = match.params as { id: string; eventId: string };
       const rankingId = (match.search as { ranking?: string }).ranking;
       const name = rankingId
         ? getCachedEventRankingName(params.id, params.eventId, rankingId)
         : undefined;
-      return name ? [...crumbs, { label: name }] : crumbs;
+      return [
+        { label: name ?? i18nGlobal.t("STAGES.EVENT_RANKINGS.BREADCRUMB") },
+      ];
     },
     breadcrumbInfo: EventRankingsBreadcrumbInfo,
   },
@@ -82,6 +79,8 @@ function EventRankingsBreadcrumbInfo() {
 
 function EventRankingsPage() {
   const i18n = useI18n();
+  const params = useParams({ from: "/stages/$id/events/$eventId/rankings" });
+  useStageById(params().id, { refetchOnMount: false });
 
   return (
     <Page>
@@ -89,7 +88,6 @@ function EventRankingsPage() {
         title={i18n.t("STAGES.EVENT_RANKINGS.TITLE")}
         description={i18n.t("STAGES.EVENT_RANKINGS.DESCRIPTION")}
       />
-      <h1>{i18n.t("STAGES.EVENT_RANKINGS.TITLE")}</h1>
       {/* The query is created and read inside the child, so the wait is caught here and the heading stays. */}
       <Suspense fallback={<EventRankingsSkeleton />}>
         <EventRankingsContent />

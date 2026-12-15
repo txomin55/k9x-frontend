@@ -247,4 +247,33 @@ describe("RankingResults", () => {
       container.querySelector(".ranking-results__group-skeleton"),
     ).toBeInTheDocument();
   });
+  test("draws a flag per group and filters by country when the ranking groups by country", () => {
+    mocks.results = {
+      ...results,
+      groups: [
+        { ...results.groups[0], id: "FI", name: "Finland" },
+        { ...results.groups[1], id: "SE", name: "Sweden" },
+      ],
+    };
+
+    const { container, getByLabelText } = renderResults();
+
+    expect(
+      container.querySelectorAll(".ranking-results__criterion .country-flag"),
+    ).toHaveLength(2);
+    expect(
+      getByLabelText("MY.COMPETITIONS.RANKINGS_SECTION.FILTER_BY_COUNTRY"),
+    ).toBeInTheDocument();
+  });
+
+  test("draws no flags and filters by name when the groups are teams", () => {
+    const { container, getByLabelText } = renderResults();
+
+    expect(
+      container.querySelectorAll(".ranking-results__criterion .country-flag"),
+    ).toHaveLength(0);
+    expect(
+      getByLabelText("MY.COMPETITIONS.RANKINGS_SECTION.FILTER_BY_NAME"),
+    ).toBeInTheDocument();
+  });
 });

@@ -200,7 +200,7 @@ Gravedad:
 
 > **Hecho.** En móvil el menú ya no es un diálogo centrado: es un panel lateral que entra desde la izquierda bajo la barra superior. El único cierre es la hamburguesa convertida en X; también se cierra tocando fuera, con Esc o al navegar. Cerrado es `inert`. Se añade el grupo **Metodología** (Índice K9X y Puntuación OBDX) para todos, también en escritorio. Collections ya estaba: solo aparece cuando hay puntuaciones pendientes de recoger.
 
-## ⚪ P14. Rankings del evento: contexto y cabecera
+## ✅ P14. Rankings del evento: contexto y cabecera
 
 - **Qué pasa:**
   - El título "Event rankings" ocupa ~80px.
@@ -212,6 +212,8 @@ Gravedad:
   - Breadcrumb con la prueba.
   - Banderas en cada fila.
   - Texto de ayuda en "Criterion".
+
+> **Hecho.** Sin título grande: el breadcrumb ya es "Pruebas > prueba > evento > ranking" (la página pide la prueba para tener su nombre). Si el ranking agrupa por países, cada fila lleva su bandera, la columna se llama "País" y el filtro "Filtrar por país"; si no, "Filtrar por equipo o perro".
 
 ## ⚪ P15. Textos y detalles visuales
 

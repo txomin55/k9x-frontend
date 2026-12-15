@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import NameFilter from "@/components/common/name-filter/NameFilter";
+import CountryFlag from "@/components/common/country-flag/CountryFlag";
 import { useI18n } from "@/stores/i18n/i18n";
 import { buildNameMatcher } from "@/utils/filter/nameFilter";
 import { useRankingClassification } from "@/services/fetch-rankings/fetchRankings";
@@ -51,6 +52,12 @@ export default function RankingResults(props: RankingResultsProps) {
     return allGroups().filter((group) => matches(group.name));
   });
 
+  const groupedByCountry = createMemo(
+    () =>
+      allGroups().length > 0 &&
+      allGroups().every((group) => /^[A-Z]{2}$/.test(group.id)),
+  );
+
   const isOpen = (groupId: string) => openGroupIds().includes(groupId);
 
   const toggleGroup = (groupId: string, open: boolean) => {
@@ -96,7 +103,12 @@ export default function RankingResults(props: RankingResultsProps) {
           </span>
         </Show>
       </span>
-      <span class="ranking-results__criterion">{group.name}</span>
+      <span class="ranking-results__criterion">
+        <Show when={groupedByCountry()}>
+          <CountryFlag country={group.id} alt="" />
+        </Show>
+        {group.name}
+      </span>
       <span class="ranking-results__total">{formatScore(group.total)}</span>
     </span>
   );
@@ -179,7 +191,11 @@ export default function RankingResults(props: RankingResultsProps) {
           </h3>
           <div class="ranking-results__filter">
             <NameFilter
-              label={i18n.t("MY.COMPETITIONS.RANKINGS_SECTION.CRITERION")}
+              label={i18n.t(
+                groupedByCountry()
+                  ? "MY.COMPETITIONS.RANKINGS_SECTION.FILTER_BY_COUNTRY"
+                  : "MY.COMPETITIONS.RANKINGS_SECTION.FILTER_BY_NAME",
+              )}
               value={nameFilter()}
               onChange={setNameFilter}
             />
@@ -195,7 +211,11 @@ export default function RankingResults(props: RankingResultsProps) {
             <div class="ranking-results__header">
               <span>{i18n.t("MY.COMPETITIONS.RANKINGS_SECTION.POSITION")}</span>
               <span>
-                {i18n.t("MY.COMPETITIONS.RANKINGS_SECTION.CRITERION")}
+                {i18n.t(
+                  groupedByCountry()
+                    ? "MY.COMPETITIONS.RANKINGS_SECTION.COUNTRY"
+                    : "MY.COMPETITIONS.RANKINGS_SECTION.CRITERION",
+                )}
               </span>
               <span>{i18n.t("MY.COMPETITIONS.RANKINGS_SECTION.TOTAL")}</span>
             </div>
