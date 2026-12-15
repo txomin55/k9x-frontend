@@ -78,18 +78,18 @@ competitorTest.describe("My dogs - paged scrolling", () => {
   );
 
   competitorTest(
-    "keeps only the visible cards in the DOM",
+    "keeps only the visible rows in the DOM",
     async ({ page }) => {
       await mockPagedDogs(page);
       await page.goto("/my/dogs/list");
       await expect(page.getByText("Dog 000", { exact: true })).toBeVisible();
 
       // A page of 50 dogs came back, but only the rows around the viewport are rendered.
-      const renderedCards = await page
-        .locator(".virtual-card-grid .card")
+      const renderedRows = await page
+        .locator(".virtual-card-grid .dense-row")
         .count();
-      expect(renderedCards).toBeGreaterThan(0);
-      expect(renderedCards).toBeLessThan(PAGE_SIZE);
+      expect(renderedRows).toBeGreaterThan(0);
+      expect(renderedRows).toBeLessThan(PAGE_SIZE);
     },
   );
 

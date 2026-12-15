@@ -3,7 +3,7 @@ import { competitorTest } from "@test/utils/authFixtures";
 import { toDogsPage } from "@test/api-mocks/dogs";
 import { setRouteResponses } from "@test/utils/playwrightMockingUtils";
 
-// One, two and more than two lines of name at the card width, so the cards that must line up differ in content.
+// Short, long and very long names, so the rows that must keep the same height differ in content.
 const NAMES = [
   "Rex",
   "Vallhunden Mr Hyde Junior",
@@ -48,54 +48,32 @@ const pageOverflow = (page: Page) =>
 
 competitorTest.describe("My dogs - list layout", () => {
   competitorTest(
-    "shows the handler of every card, whatever the name takes",
+    "fits every row in its slot, whatever the name takes",
     async ({ page }) => {
       await openList(page);
 
-      const clipped = await page
-        .locator(".virtual-card-grid .card__content")
+      const overflowing = await page
+        .locator(".virtual-card-grid .dense-row")
         .evaluateAll(
-          (contents) =>
-            contents.filter(
-              (content) => content.scrollHeight > content.clientHeight + 1,
-            ).length,
+          (rows) =>
+            rows.filter((row) => {
+              const slot = row.parentElement as HTMLElement;
+              return (
+                row.getBoundingClientRect().height >
+                slot.getBoundingClientRect().height + 1
+              );
+            }).length,
         );
 
-      expect(clipped).toBe(0);
+      expect(overflowing).toBe(0);
     },
   );
 
-  competitorTest(
-    "lines up the facts and actions of every card, whatever each one lacks",
-    async ({ page }) => {
-      await openList(page);
-
-      const offsets = await page
-        .locator(".virtual-card-grid .card")
-        .evaluateAll((cards) =>
-          [".card__content", ".card__actions"].map((selector) => [
-            ...new Set(
-              cards.map((card) =>
-                Math.round(
-                  (
-                    card.querySelector(selector) as HTMLElement
-                  ).getBoundingClientRect().top -
-                    card.getBoundingClientRect().top,
-                ),
-              ),
-            ),
-          ]),
-        );
-
-      for (const offset of offsets) expect(offset).toHaveLength(1);
-    },
-  );
-
-  competitorTest("caps the dog name at two lines", async ({ page }) => {
+  competitorTest("keeps the dog name on one line", async ({ page }) => {
     await openList(page);
 
     const lineCounts = await page
-      .locator(".virtual-card-grid .dog-card__name")
+      .locator(".virtual-card-grid .dense-row__title-text")
       .evaluateAll((names) => [
         ...new Set(
           names.map((name) =>
@@ -107,17 +85,17 @@ competitorTest.describe("My dogs - list layout", () => {
         ),
       ]);
 
-    expect(Math.max(...lineCounts)).toBeLessThanOrEqual(2);
+    expect(lineCounts).toEqual([1]);
   });
 
-  competitorTest("gives every card the same height", async ({ page }) => {
+  competitorTest("gives every row the same height", async ({ page }) => {
     await openList(page);
 
     const heights = await page
-      .locator(".virtual-card-grid .card")
-      .evaluateAll((cards) => [
+      .locator(".virtual-card-grid .dense-row")
+      .evaluateAll((rows) => [
         ...new Set(
-          cards.map((card) => Math.round(card.getBoundingClientRect().height)),
+          rows.map((row) => Math.round(row.getBoundingClientRect().height)),
         ),
       ]);
 
@@ -125,63 +103,9 @@ competitorTest.describe("My dogs - list layout", () => {
   });
 
   competitorTest(
-    "keeps the actions on the bottom edge of every card",
-    async ({ page }) => {
-      await openList(page);
-
-      const gaps = await page
-        .locator(".virtual-card-grid .card")
-        .evaluateAll((cards) => [
-          ...new Set(
-            cards.map((card) => {
-              const actions = card.querySelector(
-                ".card__actions",
-              ) as HTMLElement;
-              return Math.round(
-                card.getBoundingClientRect().bottom -
-                  actions.getBoundingClientRect().bottom,
-              );
-            }),
-          ),
-        ]);
-
-      expect(gaps).toHaveLength(1);
-    },
-  );
-
-  competitorTest(
-    "keeps the table columns at the same width while rows scroll in and out",
-    async ({ page }) => {
-      await openList(page);
-      await page.getByText("Table", { exact: true }).click();
-      await expect(page.locator(".atom-table")).toBeVisible();
-
-      const columnWidths = () =>
-        page
-          .locator(".atom-table__table thead th")
-          .evaluateAll((headers) =>
-            headers.map((header) =>
-              Math.round(header.getBoundingClientRect().width),
-            ),
-          );
-
-      const before = await columnWidths();
-      await page.locator(".atom-table__scroller").evaluate((scroller) => {
-        scroller.scrollTop = scroller.scrollHeight;
-      });
-      await expect.poll(columnWidths).toEqual(before);
-    },
-  );
-
-  competitorTest(
     "scrolls the list without scrolling the page around it",
     async ({ page }) => {
       await openList(page);
-
-      expect(await pageOverflow(page)).toBe(0);
-
-      await page.getByText("Table", { exact: true }).click();
-      await expect(page.locator(".atom-table")).toBeVisible();
 
       expect(await pageOverflow(page)).toBe(0);
     },

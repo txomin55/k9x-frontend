@@ -2,11 +2,6 @@ import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomButton, {
   BUTTON_TYPES,
 } from "@lib/components/atoms/button/AtomButton";
-import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
-import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
-import AtomTable, {
-  type ColumnDef,
-} from "@lib/components/atoms/table/AtomTable";
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   createEffect,
@@ -15,11 +10,6 @@ import {
   Show,
   Suspense,
 } from "solid-js";
-import pencilIcon from "@/assets/miscelaneous/pencil.svg";
-import trashIcon from "@/assets/miscelaneous/trash.svg";
-import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
-import CountryFlag from "@/components/common/country-flag/CountryFlag";
-import SexIcon from "@/components/common/sex-icon/SexIcon";
 import FloatingToggleCircle from "@/components/common/floating-toggle-circle/FloatingToggleCircle";
 import NameFilter from "@/components/common/name-filter/NameFilter";
 import CountryFilter, {
@@ -53,36 +43,16 @@ import VirtualCardGrid from "@/components/common/virtual-card-grid/VirtualCardGr
 import { useSearchParam } from "@/utils/search-params/useSearchParam";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import { useFillRemainingHeight } from "@/utils/layout/useFillRemainingHeight";
-import { useDeviceType } from "@/utils/media-query/useDeviceType";
 import "./styles.css";
 
-const VIEW = { LIST: "LIST", TABLE: "TABLE" } as const;
-
-// Mirrors the card grid's CSS minimum column width, so virtualization wraps rows where the grid did.
-const CARD_MIN_WIDTH_PX = 240;
+const ROW_MIN_WIDTH_PX = 480;
+const ROW_HEIGHT_PX = 64;
+const ROW_GAP_PX = 4;
 // Short fragments match half the kennel, so the search waits until the text says something.
 const MIN_NAME_SEARCH_LENGTH = 3;
 
-// Exactly what a card takes: its blocks have fixed heights (two lines of name, two rows of facts), so no
-// card leaves a gap above its actions nor cuts off the handler.
-const CARD_HEIGHT_PX = 229;
-// On a phone the grid is a single column, so the cards are compact enough to show more than two at once.
-const MOBILE_CARD_HEIGHT_PX = 197;
-const TABLE_ROW_HEIGHT_PX = 56;
 // Room to scroll the last row clear of the floating "new dog" button.
 const FLOATING_BUTTON_CLEARANCE_PX = 72;
-
-/**
- * Column widths for the table view. Only the name column grows: the rest are fixed so the layout does
- * not jump as virtualized rows scroll in and out, whatever fits on the current screen.
- */
-const COLUMN_WIDTH = {
-  sex: 64,
-  breed: 168,
-  handler: 176,
-  withers: 96,
-  actions: 112,
-} as const;
 
 export const Route = createFileRoute("/my/dogs/list/")({
   component: MyDogsRoute,
@@ -131,10 +101,7 @@ function MyDogsListPage() {
 
   const [nameFilter, setNameFilter] = createSignal("");
   const [countryFilter, setCountryFilter] = createSignal(ANY_COUNTRY);
-  const [view, setView] = createSignal<string>(VIEW.LIST);
-  const tableFill = useFillRemainingHeight();
   const listFill = useFillRemainingHeight();
-  const device = useDeviceType();
 
   // The name travels in the request, so it only reaches the query once the typing settles, and only
   // once it is long enough to narrow anything down.
@@ -168,13 +135,8 @@ function MyDogsListPage() {
   const hasMore = () => pages().hasMore();
   const isLoadingMore = () => pages().state().isLoadingMore;
 
-  // Both views stay mounted while the other one is shown, and the hidden one reaches "the end of the
-  // list" on its own, so only the view on screen is allowed to pull the next page.
-  const loadMoreFrom = (fromView: string) => () => {
-    if (view() !== fromView) return;
-
+  const loadMore = () =>
     void (isSearching() ? loadMoreDogsSearch(dogSearch()) : loadMoreDogs());
-  };
 
   const [dogParam, setDogParam] = useSearchParam("dog", "", "push");
   const [draftDog, setDraftDog] = createSignal<Dog>(
@@ -262,111 +224,19 @@ function MyDogsListPage() {
     handleCloseDialog();
   };
 
-  const columns = createMemo<ColumnDef<Dog, any>[]>(() => {
-    const cols: ColumnDef<Dog, any>[] = [
-      {
-        accessorKey: "name",
-        header: i18n.t("MY.DOGS.LIST.NAME"),
-        cell: (info) => (
-          <div class="list-table__name">
-            <CountryFlag country={info.row.original.country.id} />
-            <span>{info.row.original.name}</span>
-          </div>
-        ),
-      },
-    ];
-
-    if (device() !== "mobile") {
-      cols.push(
-        {
-          id: "sex",
-          header: i18n.t("MY.DOGS.LIST.SEX"),
-          size: COLUMN_WIDTH.sex,
-          enableSorting: false,
-          cell: (info) => <SexIcon sex={info.row.original.sex} />,
-        },
-        {
-          id: "breed",
-          size: COLUMN_WIDTH.breed,
-          accessorFn: (dog) => dog.breed.name,
-          header: i18n.t("MY.DOGS.LIST.BREED"),
-          cell: (info) => info.row.original.breed.name,
-        },
-      );
-    }
-
-    if (device() === "laptop") {
-      cols.push(
-        {
-          id: "handler",
-          size: COLUMN_WIDTH.handler,
-          accessorKey: "handler",
-          header: i18n.t("MY.DOGS.LIST.HANDLER"),
-          cell: (info) => info.getValue<string>(),
-        },
-        {
-          id: "withers",
-          size: COLUMN_WIDTH.withers,
-          accessorKey: "withersCm",
-          header: i18n.t("MY.DOGS.LIST.HEIGHT"),
-          cell: (info) => {
-            const value = info.getValue<number | null>();
-            return value == null ? "-" : `${value} cm`;
-          },
-        },
-      );
-    }
-
-    cols.push({
-      id: "actions",
-      header: () => null,
-      size: COLUMN_WIDTH.actions,
-      enableSorting: false,
-      cell: (info) => (
-        <div class="list-table__actions">
-          <ConfirmActionButton
-            text={info.row.original.name}
-            onConfirm={() => deleteDog(info.row.original.identification)}
-          >
-            <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-              <AtomSvgIcon
-                src={trashIcon}
-                alt={i18n.t("MY.DOGS.DOG_CARD.DELETE")}
-                tinted
-              />
-            </AtomButton>
-          </ConfirmActionButton>
-          <AtomButton
-            type={BUTTON_TYPES.ACCENT}
-            onClick={() => openEditDialog(info.row.original)}
-          >
-            <AtomSvgIcon
-              src={pencilIcon}
-              alt={i18n.t("MY.DOGS.DOG_CARD.EDIT")}
-              tinted
-            />
-          </AtomButton>
-        </div>
-      ),
-    });
-
-    return cols;
-  });
-
   const listContent = () => (
     <div ref={listFill.ref}>
       <VirtualCardGrid
         class="dogs-list"
         items={myDogs()}
         height={listFill.height()}
-        minColumnWidth={CARD_MIN_WIDTH_PX}
-        rowHeight={
-          device() === "mobile" ? MOBILE_CARD_HEIGHT_PX : CARD_HEIGHT_PX
-        }
+        minColumnWidth={ROW_MIN_WIDTH_PX}
+        rowHeight={ROW_HEIGHT_PX}
+        gap={ROW_GAP_PX}
         endSpacing={FLOATING_BUTTON_CLEARANCE_PX}
         hasMore={hasMore()}
         isLoadingMore={isLoadingMore()}
-        onLoadMore={loadMoreFrom(VIEW.LIST)}
+        onLoadMore={loadMore}
         loadingMoreMessage={i18n.t("MY.DOGS.LIST.LOADING_MORE")}
       >
         {(dog) => (
@@ -379,40 +249,6 @@ function MyDogsListPage() {
       </VirtualCardGrid>
     </div>
   );
-
-  const tableContent = () => (
-    <div
-      class="dogs-list__table"
-      ref={tableFill.ref}
-      style={{ height: `${tableFill.height()}px` }}
-    >
-      <AtomTable<Dog>
-        data={myDogs()}
-        columns={columns()}
-        getRowId={(row) => row.identification}
-        virtualized
-        estimateRowHeight={TABLE_ROW_HEIGHT_PX}
-        fixedLayout
-        hasMore={hasMore()}
-        isLoadingMore={isLoadingMore()}
-        loadingMoreMessage={i18n.t("MY.DOGS.LIST.LOADING_MORE")}
-        onLoadMore={loadMoreFrom(VIEW.TABLE)}
-      />
-    </div>
-  );
-
-  const controls = createMemo(() => [
-    {
-      value: VIEW.LIST,
-      text: i18n.t("MY.DOGS.LIST.LIST"),
-      content: listContent,
-    },
-    {
-      value: VIEW.TABLE,
-      text: i18n.t("MY.DOGS.LIST.TABLE"),
-      content: tableContent,
-    },
-  ]);
 
   return (
     <Page>
@@ -432,12 +268,7 @@ function MyDogsListPage() {
           when={myDogs().length}
           fallback={<p>{i18n.t("COMMON.NAME_FILTER.NO_MATCHES")}</p>}
         >
-          <AtomSegmentedControl
-            title={i18n.t("MY.DOGS.LIST.VIEW_BY")}
-            control={view()}
-            onControlChange={setView}
-            controls={controls()}
-          />
+          {listContent()}
         </Show>
       </Show>
 
