@@ -215,12 +215,14 @@ Gravedad:
 
 > **Hecho.** Sin título grande: el breadcrumb ya es "Pruebas > prueba > evento > ranking" (la página pide la prueba para tener su nombre). Si el ranking agrupa por países, cada fila lleva su bandera, la columna se llama "País" y el filtro "Filtrar por país"; si no, "Filtrar por equipo o perro".
 
-## ⚪ P15. Textos y detalles visuales
+## ✅ P15. Textos y detalles visuales
 
 - Aparecen "+Info" y "+ Info" mezclados.
 - Cuando no hay descripción, la etiqueta "Description" se muestra sin valor.
 - En los competidores inscritos, el "(" de la raza sale en negrita pegado al nombre del perro.
 - Hay una línea vacía bajo el nombre en las tarjetas de My dogs.
+
+> **Hecho.** Todo es "+Info". La info de la competición no muestra "Description" ni "Address" si no tienen valor. En los inscritos solo el nombre del perro va en negrita: "**Rex** (Border Collie)". La línea vacía de My dogs ya no existía: la fila densa (P2) no pinta el subtítulo si no hay raza ni guía.
 
 ## ⚪ P16. Filtro de fechas de Trials
 

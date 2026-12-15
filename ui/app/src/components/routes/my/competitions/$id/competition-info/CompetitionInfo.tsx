@@ -115,15 +115,19 @@ export default function CompetitionInfo(props: CompetitionInfoProps) {
             <CountryFlag country={props.country} alt={`${props.title} flag`} />
           </div>
 
-          <span>
-            {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.DESCRIPTION")}{" "}
-            {props.description}
-          </span>
+          <Show when={props.description?.trim()}>
+            <span>
+              {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.DESCRIPTION")}{" "}
+              {props.description}
+            </span>
+          </Show>
 
-          <span class="text-caption-lg">
-            {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.ADDRESS")}{" "}
-            {props.displayAddress}
-          </span>
+          <Show when={props.displayAddress?.trim()}>
+            <span class="text-caption-lg">
+              {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.ADDRESS")}{" "}
+              {props.displayAddress}
+            </span>
+          </Show>
         </div>
       </Show>
     </div>

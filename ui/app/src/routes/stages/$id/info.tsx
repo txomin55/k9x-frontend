@@ -328,7 +328,7 @@ function StageInfoPage() {
                               <CountryFlag country={competitor.country} />
                               <div class="stage-info__competitor--info">
                                 <span class="text-caption-lg">
-                                  <b>{competitor.dog.name} (</b>
+                                  <b>{competitor.dog.name}</b> (
                                   {competitor.breed.name})
                                 </span>
                                 <span class="text-caption-md">
