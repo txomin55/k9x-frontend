@@ -5,6 +5,7 @@
   gap: var(--unit-1);
   height: min(60vh, 36rem);
   overflow-y: auto;
+  padding-right: var(--unit-1);
   overscroll-behavior: contain;
 }
 
@@ -28,6 +29,7 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
+  padding-right: var(--unit-1);
   overscroll-behavior: contain;
 }
 

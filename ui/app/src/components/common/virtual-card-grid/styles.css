@@ -2,6 +2,7 @@
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
+  padding-right: var(--unit-1);
 }
 
 .virtual-card-grid__canvas {

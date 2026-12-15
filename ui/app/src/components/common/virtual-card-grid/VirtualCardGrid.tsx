@@ -48,7 +48,14 @@ export default function VirtualCardGrid<T>(props: VirtualCardGridProps<T>) {
     const element = scroller();
     if (!element || typeof ResizeObserver === "undefined") return;
 
-    const measure = () => setWidth(element.clientWidth);
+    const measure = () => {
+      const style = getComputedStyle(element);
+      setWidth(
+        element.clientWidth -
+          (parseFloat(style.paddingLeft) || 0) -
+          (parseFloat(style.paddingRight) || 0),
+      );
+    };
     const observer = new ResizeObserver(measure);
 
     measure();
