@@ -157,11 +157,13 @@ Gravedad:
 
 > **Hecho.** La causa era esa: el backend manda `lastUpdated: 0` mientras no hay puntuaciones y se formateaba como 1970. La clasificación ya no muestra la línea "Last updated" sin fecha; la ficha pública del perro, que tenía el mismo patrón con "Last update", muestra "—".
 
-## 🟡 P9. La ficha del perro abre ya scrolleada
+## ⚪ P9. La ficha del perro abre ya scrolleada
 
 - **Dónde:** `/dogs/:identification` al entrar desde la clasificación.
 - **Qué pasa:** el título se ve cortado.
 - **Solución:** volver arriba del todo al entrar en la página.
+
+> **No reproducible.** Probado contra producción a 380px: desde una clasificación de 21 perros scrolleada hasta el final, desde All dogs con la lista muy abajo, desde otra ficha scrolleada pasando por participaciones y clasificación, y con atrás/adelante. Siempre abre arriba. La app ya vuelve arriba al cambiar de página desde agosto (`5955eaa`). De paso se quitó el chip (Identification) de la ficha pública (`b8948e5`).
 
 ## 🟡 P10. El detalle de puntuaciones de la clasificación no cabe
 
