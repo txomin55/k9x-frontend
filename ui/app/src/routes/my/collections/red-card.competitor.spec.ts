@@ -12,7 +12,7 @@ competitorTest.describe("Collection red card (write) - collector", () => {
 
       await page.goto("/my/collections/list");
       await dismissPendingCollections(page);
-      await page.getByRole("button", { name: "Collect", exact: true }).click();
+      await page.getByRole("button", { name: /^Collect: / }).first().click();
 
       const redCardButton = page
         .getByRole("button", { name: "Red card" })

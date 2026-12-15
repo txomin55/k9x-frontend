@@ -45,7 +45,7 @@ competitorTest.describe("Collection scoring focus - competitor", () => {
 
       await page.goto("/my/collections/list");
       await dismissPendingCollections(page);
-      await page.getByRole("button", { name: "Collect", exact: true }).click();
+      await page.getByRole("button", { name: /^Collect: / }).first().click();
       await page.getByRole("button", { name: "Competitors" }).click();
       await page.keyboard.type("Ana Perez");
       await page.keyboard.press("Enter");
@@ -84,7 +84,7 @@ competitorTest.describe("Collection scoring focus - competitor", () => {
 
       await page.goto("/my/collections/list");
       await dismissPendingCollections(page);
-      await page.getByRole("button", { name: "Collect", exact: true }).click();
+      await page.getByRole("button", { name: /^Collect: / }).first().click();
       const selectCompetitor = async (name: string) => {
         await page.getByRole("button", { name: "Competitors" }).click();
         await page.getByRole("option", { name }).click();
@@ -130,7 +130,7 @@ competitorTest.describe("Collection scoring focus - competitor", () => {
 
       await page.goto("/my/collections/list");
       await dismissPendingCollections(page);
-      await page.getByRole("button", { name: "Collect", exact: true }).click();
+      await page.getByRole("button", { name: /^Collect: / }).first().click();
       await page.getByRole("button", { name: "Competitors" }).click();
       await page.getByRole("option", { name: "#1 Rex" }).click();
 

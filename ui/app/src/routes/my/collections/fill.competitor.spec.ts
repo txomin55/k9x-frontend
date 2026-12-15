@@ -12,7 +12,7 @@ competitorTest.describe("Collection scoring (write) - competitor", () => {
 
       await page.goto("/my/collections/list");
       await dismissPendingCollections(page);
-      await page.getByRole("button", { name: "Collect", exact: true }).click();
+      await page.getByRole("button", { name: /^Collect: / }).first().click();
       // The collector page has no heading of its own; its competitor picker is what marks it ready.
       await expect(
         page.getByRole("button", { name: "Competitors" }),

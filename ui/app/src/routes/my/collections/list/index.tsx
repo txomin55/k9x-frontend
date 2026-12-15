@@ -60,7 +60,7 @@ function MyCollectionsListPage() {
           <p>{i18n.t("MY.COLLECTIONS.LIST.NO_COLLECTIONS_AVAILABLE_YET")}</p>
         }
       >
-        <div class="collections-list card-list">
+        <div class="dense-row-list">
           <For each={collectionsQuery.data}>
             {(collection) => (
               <CollectionCard
