@@ -149,11 +149,13 @@ Gravedad:
 
 > **Hecho.** Todas las fechas pasan por `utils/date.ts`, que formatea con `Intl` en el idioma de la app (no el del navegador), con el mes en letras para que día y mes no se confundan: "Oct 24, 2026", "24 oct 2026", "24 de out. de 2026". Los rangos se compactan ("24–27 oct 2026") y si es el mismo día se muestra una sola fecha. Fuera los ISO de la info de la prueba, el detalle del organizador, la fecha límite de inscripción y el mapa. Fecha y hora en 24h.
 
-## 🟡 P8. "Last updated 01/01/1970"
+## ✅ P8. "Last updated 01/01/1970"
 
 - **Dónde:** Clasificación de un evento sin puntuaciones (Obediencia 12/12/2026, Grado 1).
 - **Causa probable:** la fecha está vacía o vale 0 y se formatea igualmente.
 - **Solución:** ocultar la línea, o mostrar "—", si no hay fecha.
+
+> **Hecho.** La causa era esa: el backend manda `lastUpdated: 0` mientras no hay puntuaciones y se formateaba como 1970. La clasificación ya no muestra la línea "Last updated" sin fecha; la ficha pública del perro, que tenía el mismo patrón con "Last update", muestra "—".
 
 ## 🟡 P9. La ficha del perro abre ya scrolleada
 

@@ -238,7 +238,7 @@ function PublicDogDetailPage() {
     },
     {
       label: i18n.t("DOGS.DETAIL.LAST_UPDATE"),
-      value: formatDateTime(detail.lastUpdate),
+      value: detail.lastUpdate ? formatDateTime(detail.lastUpdate) : "—",
     },
   ];
 

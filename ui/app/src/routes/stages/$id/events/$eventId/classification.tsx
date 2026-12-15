@@ -643,14 +643,18 @@ function EventClassificationPage() {
           );
 
           const lastUpdatedBlock = () => (
-            <div class="classification__last-updated">
-              <span class="text-caption-sm">
-                {t("STAGES.CLASSIFICATION.LAST_UPDATED")}
-              </span>
-              <span class="text-caption-md">
-                {formatDateTime(classification().lastUpdated)}
-              </span>
-            </div>
+            <Show when={classification().lastUpdated}>
+              {(lastUpdated) => (
+                <div class="classification__last-updated">
+                  <span class="text-caption-sm">
+                    {t("STAGES.CLASSIFICATION.LAST_UPDATED")}
+                  </span>
+                  <span class="text-caption-md">
+                    {formatDateTime(lastUpdated())}
+                  </span>
+                </div>
+              )}
+            </Show>
           );
 
           const scoreCalculationBlock = () => (
