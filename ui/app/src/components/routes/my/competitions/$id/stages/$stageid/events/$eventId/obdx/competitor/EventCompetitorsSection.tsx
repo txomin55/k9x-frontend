@@ -245,7 +245,7 @@ export default function EventCompetitorsSection(
   };
 
   const listContent = () => (
-    <div class="event-competitors-section__competitors">
+    <div class="dense-row-list">
       <Index each={sortedCompetitors()}>
         {(competitor) => competitorRow(competitor)}
       </Index>

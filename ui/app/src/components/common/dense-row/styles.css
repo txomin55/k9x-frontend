@@ -1,0 +1,134 @@
+.dense-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--unit-05);
+  padding-bottom: var(--unit-10);
+}
+
+.dense-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--unit-1);
+  padding: var(--unit-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.dense-row--muted {
+  opacity: 0.6;
+}
+
+.dense-row__primary {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.dense-row:has(.dense-row__primary:hover) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.dense-row__primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.dense-row__leading {
+  flex: 0 0 auto;
+  min-width: var(--unit-4);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.dense-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--unit-025);
+  pointer-events: none;
+}
+
+.dense-row__title {
+  display: flex;
+  align-items: center;
+  gap: var(--unit-05);
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.dense-row__title > * {
+  flex-shrink: 0;
+}
+
+.dense-row__title-text {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dense-row__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.dense-row__actions {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--unit-025);
+}
+
+.dense-row__icon-action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--unit-5);
+  height: var(--unit-5);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.dense-row__icon-action .atom-svg-icon {
+  width: var(--unit-2);
+  height: var(--unit-2);
+}
+
+.dense-row__icon-action:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.dense-row__icon-action--positive {
+  border-color: var(--success-400);
+  background: var(--success-100);
+  color: var(--success-800);
+}
+
+.dense-row__chevron {
+  width: var(--unit-2);
+  text-align: center;
+  color: var(--text-secondary);
+  pointer-events: none;
+}

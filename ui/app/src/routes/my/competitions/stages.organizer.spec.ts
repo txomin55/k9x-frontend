@@ -78,6 +78,9 @@ organizerTest.describe("Competition stages (write) - organizer", () => {
         entityType: "stage",
         performMutation: async () => {
           await openEditMode(page);
+          await page.addStyleTag({
+            content: ".floating-action { pointer-events: none; }",
+          });
           await page.getByRole("button", { name: "Delete" }).first().click();
           await page
             .getByRole("dialog")

@@ -1,31 +1,18 @@
-import { type Accessor, createMemo, createSignal, Index, Show } from "solid-js";
-import { Link } from "@tanstack/solid-router";
+import { type Accessor, Index, Show } from "solid-js";
 import type { CompetitionResponseDTO } from "@/services/secured/competition-crud/competitionCrud.types";
 import StageEditorForm from "@/components/routes/my/competitions/$id/stages-section/StageEditorForm";
 import { formatStageDateRange } from "@/utils/date";
-import AtomButton, {
-  BUTTON_TYPES,
-} from "@lib/components/atoms/button/AtomButton";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
-import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
-import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
-import AtomTable, {
-  type ColumnDef,
-} from "@lib/components/atoms/table/AtomTable";
-import Card from "@lib/components/molecules/card/Card";
-import pencilIcon from "@/assets/miscelaneous/pencil.svg";
-import trashIcon from "@/assets/miscelaneous/trash.svg";
-import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
+import DenseRow, {
+  DenseRowRemoveAction,
+} from "@/components/common/dense-row/DenseRow";
 import type { StageEditorModel } from "@/services/secured/stage-crud/stageCrud.types";
 import { canDeleteStage } from "@/utils/stage";
 import { useI18n } from "@/stores/i18n/i18n";
-import { useDeviceType } from "@/utils/media-query/useDeviceType";
 import StatusBadge from "@/components/common/status-badge/StatusBadge";
 import "./styles.css";
 
 type StageItem = NonNullable<CompetitionResponseDTO["stages"]>[number];
-
-const VIEW = { LIST: "LIST", TABLE: "TABLE" } as const;
 
 type StagesSectionProps = {
   competitionId: string;
@@ -45,84 +32,56 @@ type StagesSectionProps = {
 
 export default function StagesSection(props: StagesSectionProps) {
   const i18n = useI18n();
-  const [view, setView] = createSignal<string>(VIEW.LIST);
-  const device = useDeviceType();
 
-  const cardActions = (stage: StageItem) =>
-    props.isEditing ? (
-      <div class="stages-section__stages--actions">
-        <Show when={canDeleteStage(stage.status)}>
-          <ConfirmActionButton
-            text={stage.name}
-            onConfirm={() => props.onDeleteStage(stage.id)}
-          >
-            <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-              {i18n.t("MY.COMPETITIONS.STAGES_SECTION.DELETE")}
-            </AtomButton>
-          </ConfirmActionButton>
-        </Show>
-        <AtomDialog
-          closeButtonText={i18n.t(
-            "MY.COMPETITIONS.STAGES_SECTION.CLOSE_DIALOG",
-          )}
-          content={
-            <StageEditorForm
-              draft={props.draft}
-              onCancel={props.onCloseStageEditor}
-              onDraftChange={props.onUpdateStageDialogDraft}
-              onSave={props.onSaveStageEditor}
-            />
-          }
-          onOpenChange={(isOpen) => {
-            if (isOpen) {
-              props.onOpenStageEditor(stage);
-              return;
-            }
+  const editingStage = () =>
+    (props.stages ?? []).find((stage) => stage.id === props.editingStageId);
 
-            if (props.editingStageId === stage.id) {
-              props.onCloseStageEditor();
-            }
-          }}
-          open={props.editingStageId === stage.id}
-          title={`${i18n.t("MY.COMPETITIONS.STAGES_SECTION.EDIT")} ${stage.name}`}
-          trigger={<span>{i18n.t("MY.COMPETITIONS.STAGES_SECTION.EDIT")}</span>}
-        />
-      </div>
-    ) : (
-      <AtomButton
-        type={BUTTON_TYPES.ACCENT}
-        onClick={() => props.onNavigateToStage(stage.id)}
+  return (
+    <div class="stages-section">
+      <Show
+        when={(props.stages ?? []).length > 0}
+        fallback={<p>{i18n.t("MY.COMPETITIONS.STAGES_SECTION.NO_STAGES")}</p>}
       >
-        {i18n.t("MY.COMPETITIONS.STAGES_SECTION.INFO")}
-      </AtomButton>
-    );
-
-  const tableActions = (stage: StageItem) => (
-    <div class="list-table__actions">
-      <Show when={canDeleteStage(stage.status)}>
-        <ConfirmActionButton
-          text={stage.name}
-          onConfirm={() => props.onDeleteStage(stage.id)}
-        >
-          <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-            <AtomSvgIcon
-              src={trashIcon}
-              alt={i18n.t("MY.COMPETITIONS.STAGES_SECTION.DELETE")}
-              tinted
-            />
-          </AtomButton>
-        </ConfirmActionButton>
+        <div class="dense-row-list">
+          <Index each={props.stages ?? []}>
+            {(stage) => (
+              <DenseRow
+                title={stage().name}
+                primaryLabel={
+                  props.isEditing
+                    ? i18n.t("MY.COMPETITIONS.STAGES_SECTION.EDIT")
+                    : i18n.t("MY.COMPETITIONS.STAGES_SECTION.INFO")
+                }
+                onPrimary={() =>
+                  props.isEditing
+                    ? props.onOpenStageEditor(stage())
+                    : props.onNavigateToStage(stage().id)
+                }
+                titleEnd={
+                  <Show when={stage().status}>
+                    {(status) => <StatusBadge status={status()} />}
+                  </Show>
+                }
+                sub={`${formatStageDateRange(stage().dateFrom, stage().dateTo)} · ${i18n.t(
+                  "MY.COMPETITIONS.STAGES_SECTION.EVENTS_COUNT",
+                  { count: stage().events?.length ?? 0 },
+                )}`}
+                actions={
+                  <Show
+                    when={props.isEditing && canDeleteStage(stage().status)}
+                  >
+                    <DenseRowRemoveAction
+                      label={i18n.t("MY.COMPETITIONS.STAGES_SECTION.DELETE")}
+                      itemName={stage().name}
+                      onConfirm={() => props.onDeleteStage(stage().id)}
+                    />
+                  </Show>
+                }
+              />
+            )}
+          </Index>
+        </div>
       </Show>
-      <AtomButton
-        type={BUTTON_TYPES.ACCENT}
-        onClick={() => props.onOpenStageEditor(stage)}
-      >
-        <AtomSvgIcon
-          src={pencilIcon}
-          alt={i18n.t("MY.COMPETITIONS.STAGES_SECTION.EDIT")}
-          tinted
-        />
-      </AtomButton>
       <AtomDialog
         closeButtonText={i18n.t("MY.COMPETITIONS.STAGES_SECTION.CLOSE_DIALOG")}
         content={
@@ -134,146 +93,11 @@ export default function StagesSection(props: StagesSectionProps) {
           />
         }
         onOpenChange={(isOpen) => {
-          if (!isOpen && props.editingStageId === stage.id) {
-            props.onCloseStageEditor();
-          }
+          if (!isOpen) props.onCloseStageEditor();
         }}
-        open={props.editingStageId === stage.id}
-        title={`${i18n.t("MY.COMPETITIONS.STAGES_SECTION.EDIT")} ${stage.name}`}
+        open={props.isEditing && Boolean(editingStage())}
+        title={`${i18n.t("MY.COMPETITIONS.STAGES_SECTION.EDIT")} ${editingStage()?.name ?? ""}`}
       />
-    </div>
-  );
-
-  const columns = createMemo<ColumnDef<StageItem, any>[]>(() => {
-    const isEditing = props.isEditing;
-    const cols: ColumnDef<StageItem, any>[] = [
-      {
-        accessorKey: "name",
-        header: i18n.t("MY.COMPETITIONS.STAGES_SECTION.NAME"),
-        cell: (info) => (
-          <Link
-            class="list-table__link"
-            to="/my/competitions/$id/stages/$stageId"
-            params={{
-              id: props.competitionId,
-              stageId: info.row.original.id,
-            }}
-          >
-            {info.row.original.name}
-          </Link>
-        ),
-      },
-      {
-        id: "status",
-        accessorFn: (stage) => stage.status,
-        header: i18n.t("MY.COMPETITIONS.STAGES_SECTION.STATUS"),
-        enableSorting: false,
-        cell: (info) => (
-          <Show when={info.row.original.status}>
-            {(status) => <StatusBadge status={status()} />}
-          </Show>
-        ),
-      },
-    ];
-
-    if (device() !== "mobile") {
-      cols.push({
-        id: "dates",
-        header: i18n.t("MY.COMPETITIONS.STAGES_SECTION.DATES"),
-        enableSorting: false,
-        cell: (info) =>
-          formatStageDateRange(
-            info.row.original.dateFrom,
-            info.row.original.dateTo,
-          ),
-      });
-    }
-
-    if (device() === "laptop") {
-      cols.push({
-        id: "events",
-        header: i18n.t("MY.COMPETITIONS.STAGES_SECTION.EVENTS"),
-        cell: (info) => info.row.original.events.length,
-      });
-    }
-
-    if (isEditing) {
-      cols.push({
-        id: "actions",
-        header: () => null,
-        enableSorting: false,
-        cell: (info) => tableActions(info.row.original),
-      });
-    }
-
-    return cols;
-  });
-
-  const listContent = () => (
-    <div class="stages-section__stages">
-      <Index each={props.stages ?? []}>
-        {(stage) => (
-          <Card
-            topLeft={stage().name}
-            topRight={
-              <Show when={stage().status}>
-                {(status) => <StatusBadge status={status()} />}
-              </Show>
-            }
-            subHeader={
-              <span class="text-caption-md">
-                {formatStageDateRange(stage().dateFrom, stage().dateTo)}
-              </span>
-            }
-            content={
-              <span class="stages-section__events-count text-caption-md">
-                {i18n.t("MY.COMPETITIONS.STAGES_SECTION.EVENTS")}:{" "}
-                {stage().events?.length ?? 0}
-              </span>
-            }
-            actions={cardActions(stage())}
-          />
-        )}
-      </Index>
-    </div>
-  );
-
-  const tableContent = () => (
-    <div class="stages-section__table">
-      <AtomTable<StageItem>
-        data={props.stages ?? []}
-        columns={columns()}
-        getRowId={(row) => row.id}
-      />
-    </div>
-  );
-
-  const controls = createMemo(() => [
-    {
-      value: VIEW.LIST,
-      text: i18n.t("MY.COMPETITIONS.STAGES_SECTION.LIST"),
-      content: listContent,
-    },
-    {
-      value: VIEW.TABLE,
-      text: i18n.t("MY.COMPETITIONS.STAGES_SECTION.TABLE"),
-      content: tableContent,
-    },
-  ]);
-
-  return (
-    <div class="stages-section">
-      <Show
-        when={(props.stages ?? []).length > 0}
-        fallback={<p>{i18n.t("MY.COMPETITIONS.STAGES_SECTION.NO_STAGES")}</p>}
-      >
-        <AtomSegmentedControl
-          title={i18n.t("MY.COMPETITIONS.STAGES_SECTION.STAGES_BY")}
-          control={view()}
-          onControlChange={setView}
-          controls={controls()}
-        />
-      </Show>
     </div>
   );
 }

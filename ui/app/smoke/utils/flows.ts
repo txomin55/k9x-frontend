@@ -446,7 +446,7 @@ export const setStageDatesToToday = async (
   // stage, then move its dates to today to make it live.
   await page.goto(smokePath(`/my/competitions/${competitionId}`));
   await enterEditMode(page);
-  const editStage = page.getByRole("button", { name: "Edit", exact: true });
+  const editStage = page.getByRole("button", { name: /^Edit: / }).first();
   await expect(editStage).toBeVisible();
   await editStage.click();
   const dialog = page.locator(".atom-dialog__content", {

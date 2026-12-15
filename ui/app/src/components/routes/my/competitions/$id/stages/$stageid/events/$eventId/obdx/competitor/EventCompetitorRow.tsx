@@ -1,8 +1,9 @@
 import { Show } from "solid-js";
-import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
 import checkIcon from "@/assets/miscelaneous/check.svg";
-import trashIcon from "@/assets/miscelaneous/trash.svg";
-import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
+import DenseRow, {
+  DenseRowIconAction,
+  DenseRowRemoveAction,
+} from "@/components/common/dense-row/DenseRow";
 import BihIndicator from "@/components/common/bih-indicator/BihIndicator";
 import ReserveIndicator from "@/components/common/reserve-indicator/ReserveIndicator";
 import CountryFlag from "@/components/common/country-flag/CountryFlag";
@@ -42,29 +43,20 @@ export default function EventCompetitorRow(props: EventCompetitorRowProps) {
       .join(" · ");
 
   return (
-    <article
-      class="event-competitor-row"
-      classList={{
-        "event-competitor-row--not-competing": props.competitor.notCompeting,
-      }}
-    >
-      <Show when={props.onPrimary}>
-        <button
-          type="button"
-          class="event-competitor-row__primary"
-          aria-label={`${props.primaryLabel}: ${props.details.name}`}
-          onClick={() => props.onPrimary?.()}
-        />
-      </Show>
-      <span class="event-competitor-row__order text-heading-xs">
-        #{props.competitor.position}
-      </span>
-      <div class="event-competitor-row__main">
-        <span class="event-competitor-row__name text-body-md">
-          <Show when={props.details.country}>
-            <CountryFlag country={props.details.country} />
-          </Show>
-          <span class="event-competitor-row__dog">{props.details.name}</span>
+    <DenseRow
+      title={props.details.name}
+      leading={`#${props.competitor.position}`}
+      muted={props.competitor.notCompeting}
+      primaryLabel={props.primaryLabel}
+      onPrimary={props.onPrimary}
+      sub={sub()}
+      titleStart={
+        <Show when={props.details.country}>
+          <CountryFlag country={props.details.country} />
+        </Show>
+      }
+      titleEnd={
+        <>
           <Show when={props.details.sex}>
             <SexIcon sex={props.details.sex} />
           </Show>
@@ -82,37 +74,27 @@ export default function EventCompetitorRow(props: EventCompetitorRowProps) {
               {i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.PENDING")}
             </span>
           </Show>
-        </span>
-        <span class="event-competitor-row__sub text-caption-md">{sub()}</span>
-      </div>
-      <div class="event-competitor-row__actions">
-        <Show when={props.onAccept}>
-          <button
-            type="button"
-            class="event-competitor-row__icon-action event-competitor-row__icon-action--accept"
-            title={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
-            onClick={() => props.onAccept?.()}
-          >
-            <AtomSvgIcon
-              src={checkIcon}
-              alt={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
-              tinted
+        </>
+      }
+      actions={
+        <>
+          <Show when={props.onAccept}>
+            <DenseRowIconAction
+              label={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
+              icon={checkIcon}
+              positive
+              onClick={() => props.onAccept?.()}
             />
-          </button>
-        </Show>
-        <Show when={props.onRemove}>
-          <ConfirmActionButton
-            text={props.details.handler}
-            onConfirm={() => props.onRemove?.()}
-            triggerClass="event-competitor-row__icon-action"
-          >
-            <AtomSvgIcon src={trashIcon} alt={props.removeLabel ?? ""} tinted />
-          </ConfirmActionButton>
-        </Show>
-        <span class="event-competitor-row__chevron" aria-hidden="true">
-          <Show when={props.onPrimary}>›</Show>
-        </span>
-      </div>
-    </article>
+          </Show>
+          <Show when={props.onRemove}>
+            <DenseRowRemoveAction
+              label={props.removeLabel ?? ""}
+              itemName={props.details.handler}
+              onConfirm={() => props.onRemove?.()}
+            />
+          </Show>
+        </>
+      }
+    />
   );
 }
