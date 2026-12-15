@@ -178,10 +178,12 @@ Gravedad:
 
 > **Hecho.** Con datos reales (final del World Cup, 4 jueces) la tabla medía 404px en una caja de 330px: lo que quedaba cortado era la columna Score. En pantallas de menos de 500px cada ejercicio ocupa ahora dos líneas: su nombre completo a todo el ancho y, debajo, las notas de cada juez alineadas con sus iniciales y el total a la derecha. Sin scroll horizontal de 320 a 480px, y sin abreviar los ejercicios. La tabla conserva su semántica con roles ARIA. La cabecera "Close" ya no existía desde que la clasificación pasó a fila densa.
 
-## 🟡 P11. Fichas con formato etiqueta-encima-del-valor
+## ✅ P11. Fichas con formato etiqueta-encima-del-valor
 
 - **Dónde:** Bio del perro (10 campos, ~600px). También las tarjetas de competidor ("Dog:", "Origin:", "Team:").
 - **Solución:** 2 columnas, o pares etiqueta-valor en una línea.
+
+> **Hecho.** La Bio del perro va en pares etiqueta-valor en una línea (etiqueta en gris a la izquierda, valor a la derecha, separador fino): de ~550px a ~340px a 380px. En pantallas anchas se reparte en varias columnas. Las tarjetas de competidor ("Dog:", "Origin:"…) ya no existen: son filas densas desde P2.
 
 ## 🟡 P12. Datos importados corruptos
 
