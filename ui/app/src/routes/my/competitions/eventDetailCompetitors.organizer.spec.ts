@@ -10,6 +10,11 @@ import { verifyLocalFirstWrite } from "@test/utils/localFirst";
 import { openEditMode } from "@test/utils/detailEditMenu";
 import type { Page } from "@playwright/test";
 
+const competitorRow = (page: Page, dogName: string) =>
+  page
+    .getByRole("article")
+    .filter({ has: page.getByText(dogName, { exact: true }) });
+
 const EVENT_DETAIL_URL = `/my/competitions/${EVENT_DETAIL_COMPETITION_ID}/stages/${EVENT_DETAIL_STAGE_ID}/events/${EVENT_DETAIL_ID}`;
 
 // Open the competitor editor once online so the dogs query (used by the dog
@@ -42,7 +47,7 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       await page.addStyleTag({
         content: ".floating-toggle-circle { pointer-events: none; }",
       });
-      await expect(page.getByText("Dog: Luna", { exact: true })).toBeVisible();
+      await expect(competitorRow(page, "Luna")).toBeVisible();
       await warmDogOptions(page);
 
       await verifyLocalFirstWrite(page, context, {
@@ -63,13 +68,13 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
         },
         assertOptimistic: async () => {
           await expect(
-            page.getByText("Dog: Koda", { exact: true }),
+            competitorRow(page, "Koda"),
           ).toBeVisible();
         },
         assertRehydrated: async () => {
           await page.getByRole("tab", { name: "Competitors" }).click();
           await expect(
-            page.getByText("Dog: Koda", { exact: true }),
+            competitorRow(page, "Koda"),
           ).toBeVisible();
         },
       });
@@ -91,14 +96,14 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       await page.addStyleTag({
         content: ".floating-toggle-circle { pointer-events: none; }",
       });
-      await expect(page.getByText("Dog: Luna", { exact: true })).toBeVisible();
+      await expect(competitorRow(page, "Luna")).toBeVisible();
       await warmDogOptions(page);
 
       await verifyLocalFirstWrite(page, context, {
         mutation: { method: "PUT", urlIncludes: "/secured/obdx/events/" },
         entityType: "event",
         performMutation: async () => {
-          await page.getByRole("button", { name: "Edit", exact: true }).click();
+          await page.getByRole("button", { name: "Edit: Luna" }).click();
           const dialog = page.getByRole("dialog");
           const dog = dialog.getByRole("combobox", { name: "Dog" });
           await dog.click();
@@ -112,13 +117,13 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
         },
         assertOptimistic: async () => {
           await expect(
-            page.getByText("Dog: Koda", { exact: true }),
+            competitorRow(page, "Koda"),
           ).toBeVisible();
         },
         assertRehydrated: async () => {
           await page.getByRole("tab", { name: "Competitors" }).click();
           await expect(
-            page.getByText("Dog: Koda", { exact: true }),
+            competitorRow(page, "Koda"),
           ).toBeVisible();
         },
       });
@@ -166,7 +171,7 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
           await openEditMode(page);
           await page.getByRole("tab", { name: "Competitors" }).click();
           await expect(
-            page.getByText("Dog: Luna", { exact: true }),
+            competitorRow(page, "Luna"),
           ).toBeVisible();
           await expect(
             page.getByRole("button", { name: "Disqualify" }),
@@ -187,9 +192,9 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
         content: ".floating-toggle-circle { pointer-events: none; }",
       });
       await page.getByRole("tab", { name: "Competitors" }).click();
-      await expect(page.getByText("Dog: Luna", { exact: true })).toBeVisible();
+      await expect(competitorRow(page, "Luna")).toBeVisible();
 
-      await page.getByRole("button", { name: "Scores" }).click();
+      await page.getByRole("button", { name: "Scores: Luna" }).click();
 
       await expect(page).toHaveURL(/\/my\/collections\/event-detail-1/);
     },
@@ -210,7 +215,7 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       await page.addStyleTag({
         content: ".floating-toggle-circle { pointer-events: none; }",
       });
-      await expect(page.getByText("Dog: Luna", { exact: true })).toBeVisible();
+      await expect(competitorRow(page, "Luna")).toBeVisible();
 
       await verifyLocalFirstWrite(page, context, {
         mutation: { method: "PUT", urlIncludes: "/secured/obdx/events/" },
@@ -227,13 +232,13 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
         },
         assertOptimistic: async () => {
           await expect(
-            page.getByText("Dog: Luna", { exact: true }),
+            competitorRow(page, "Luna"),
           ).toHaveCount(0);
         },
         assertRehydrated: async () => {
           await page.getByRole("tab", { name: "Competitors" }).click();
           await expect(
-            page.getByText("Dog: Luna", { exact: true }),
+            competitorRow(page, "Luna"),
           ).toHaveCount(0);
         },
       });

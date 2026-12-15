@@ -1,7 +1,7 @@
 import { createMemo, createSignal, Index, Match, Show, Switch } from "solid-js";
 import AtomDialog from "library/src/components/atoms/dialog/AtomDialog";
-import Card from "library/src/components/molecules/card/Card";
 import CompetitorEditorForm from "./CompetitorEditorForm";
+import EventCompetitorRow from "./EventCompetitorRow";
 import AtomButton, {
   BUTTON_TYPES,
 } from "library/src/components/atoms/button/AtomButton";
@@ -216,73 +216,55 @@ export default function EventCompetitorsSection(
       },
     });
 
-  const competitorActions = (competitor: EventCompetitorDetail) => {
-    if (competitor.notCompeting) return null;
+  const competitorRow = (competitor: () => EventCompetitorDetail) => {
+    const active = () => !competitor().notCompeting;
+    const pending = () => canAcceptCompetitorEnroll(competitor().status);
+    const isStarted = () => props.eventStatus === EVENT_STATUS.STARTED;
+    const canRemove = () =>
+      isStarted() || props.eventStatus === EVENT_STATUS.CREATED;
+    const remove = () =>
+      isStarted()
+        ? props.onMarkCompetitorNotCompeting(competitor().dogIdentification)
+        : props.onDeleteCompetitor(competitor().dogIdentification);
+    const openScores = () =>
+      openCompetitorCollection(
+        params().eventId,
+        competitor().dogIdentification,
+      );
+    const accept = () =>
+      props.onAcceptCompetitor(competitor().dogIdentification);
 
-    const details = getCompetitorDetails(competitor);
-
-    return props.isEditing ? (
-      <div class="event-competitors-section__competitors--actions">
-        <Switch>
-          <Match when={props.eventStatus === EVENT_STATUS.STARTED}>
-            <ConfirmActionButton
-              text={details.handler}
-              onConfirm={() =>
-                props.onMarkCompetitorNotCompeting(competitor.dogIdentification)
-              }
-            >
-              <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-                {i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.NOT_PRESENTED")}
-              </AtomButton>
-            </ConfirmActionButton>
-          </Match>
-          <Match when={props.eventStatus === EVENT_STATUS.CREATED}>
-            <ConfirmActionButton
-              text={details.handler}
-              onConfirm={() =>
-                props.onDeleteCompetitor(competitor.dogIdentification)
-              }
-            >
-              <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-                {i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DELETE")}
-              </AtomButton>
-            </ConfirmActionButton>
-          </Match>
-        </Switch>
-        <AtomButton
-          type={BUTTON_TYPES.ACCENT}
-          onClick={() => openCompetitorEditor(competitor)}
-        >
-          {i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.EDIT")}
-        </AtomButton>
-      </div>
-    ) : (
-      <>
-        <Show
-          when={canSeeCompetitorScores(props.eventStatus, props.stageStatus)}
-        >
-          <AtomButton
-            type={BUTTON_TYPES.PRIMARY}
-            onClick={() =>
-              openCompetitorCollection(
-                params().eventId,
-                competitor.dogIdentification,
-              )
-            }
-          >
-            {i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.SCORES")}
-          </AtomButton>
-        </Show>
-        <Show when={canAcceptCompetitorEnroll(competitor.status)}>
-          <AtomButton
-            onClick={() =>
-              props.onAcceptCompetitor(competitor.dogIdentification)
-            }
-          >
-            {i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
-          </AtomButton>
-        </Show>
-      </>
+    return (
+      <EventCompetitorRow
+        competitor={competitor()}
+        details={getCompetitorDetails(competitor())}
+        pending={pending()}
+        primaryLabel={
+          props.isEditing
+            ? i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.EDIT")
+            : i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.SCORES")
+        }
+        onPrimary={
+          !active()
+            ? undefined
+            : props.isEditing
+              ? () => openCompetitorEditor(competitor())
+              : canSeeCompetitorScores(props.eventStatus, props.stageStatus)
+                ? openScores
+                : undefined
+        }
+        onAccept={
+          !props.isEditing && active() && pending() ? accept : undefined
+        }
+        removeLabel={
+          isStarted()
+            ? i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.NOT_PRESENTED")
+            : i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DELETE")
+        }
+        onRemove={
+          props.isEditing && active() && canRemove() ? remove : undefined
+        }
+      />
     );
   };
 
@@ -444,40 +426,7 @@ export default function EventCompetitorsSection(
   const listContent = () => (
     <div class="event-competitors-section__competitors">
       <Index each={sortedCompetitors()}>
-        {(competitor) => {
-          const details = () => getCompetitorDetails(competitor());
-
-          return (
-            <Card
-              topLeft={details().handler}
-              content={
-                <div class="event-competitors-section__competitors--competitor">
-                  <div class="event-competitors-section__competitors--badges">
-                    <SexIcon sex={details().sex} />
-                    <Show when={competitor().notCompeting}>
-                      <NotCompetingIndicator />
-                    </Show>
-                    <Show when={competitor().bih}>
-                      <BihIndicator />
-                    </Show>
-                    <Show when={competitor().reserve}>
-                      <ReserveIndicator />
-                    </Show>
-                  </div>
-                  <span class="text-body-sm">
-                    {`${i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DOG")}: ${details().name}`}
-                  </span>
-                  <span class="text-body-sm">{`${i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ORIGIN")}: ${details().origin}`}</span>
-                  <span class="text-body-sm">
-                    {`${i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.TEAM")}: ${details().team}`}{" "}
-                    <CountryFlag country={details().country} />
-                  </span>
-                </div>
-              }
-              actions={competitorActions(competitor())}
-            />
-          );
-        }}
+        {(competitor) => competitorRow(competitor)}
       </Index>
     </div>
   );

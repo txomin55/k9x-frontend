@@ -13,6 +13,7 @@ type ConfirmActionButtonProps = {
   text?: JSX.Element | string;
   confirmText?: JSX.Element | string;
   cancelText?: JSX.Element | string;
+  triggerClass?: string;
 };
 
 export default function ConfirmActionButton(props: ConfirmActionButtonProps) {
@@ -53,6 +54,7 @@ export default function ConfirmActionButton(props: ConfirmActionButtonProps) {
       open={isOpen()}
       onOpenChange={setIsOpen}
       trigger={props.children}
+      triggerClass={props.triggerClass}
     />
   );
 }
