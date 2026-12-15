@@ -150,28 +150,30 @@ function EventRankingsContent() {
         when={options().length}
         fallback={<p>{i18n.t("STAGES.EVENT_RANKINGS.NO_RANKINGS")}</p>}
       >
-        <AtomSelect
-          label={i18n.t("STAGES.EVENT_RANKINGS.RANKING")}
-          placeholder={i18n.t("STAGES.EVENT_RANKINGS.SELECT_RANKING")}
-          options={options()}
-          value={selectedOption()}
-          onChange={(option) => setSelected(option?.value ?? "")}
-        />
-        {/* Keyed on the selection so switching ranking remounts and reads the new results. */}
-        <Show when={selected()} keyed>
-          {(rankingId) => (
-            <Show
-              when={!isLocked(rankingId)}
-              fallback={
-                <div class="event-rankings__banner">
-                  {i18n.t("STAGES.EVENT_RANKINGS.LOGIN_REQUIRED")}
-                </div>
-              }
-            >
-              <RankingResults rankingId={rankingId} />
-            </Show>
-          )}
-        </Show>
+        <div class="event-rankings">
+          <AtomSelect
+            label={i18n.t("STAGES.EVENT_RANKINGS.RANKING")}
+            placeholder={i18n.t("STAGES.EVENT_RANKINGS.SELECT_RANKING")}
+            options={options()}
+            value={selectedOption()}
+            onChange={(option) => setSelected(option?.value ?? "")}
+          />
+          {/* Keyed on the selection so switching ranking remounts and reads the new results. */}
+          <Show when={selected()} keyed>
+            {(rankingId) => (
+              <Show
+                when={!isLocked(rankingId)}
+                fallback={
+                  <div class="event-rankings__banner">
+                    {i18n.t("STAGES.EVENT_RANKINGS.LOGIN_REQUIRED")}
+                  </div>
+                }
+              >
+                <RankingResults rankingId={rankingId} />
+              </Show>
+            )}
+          </Show>
+        </div>
       </Show>
     </Show>
   );
