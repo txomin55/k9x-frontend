@@ -3,20 +3,15 @@ import AtomButton, {
 } from "@lib/components/atoms/button/AtomButton";
 import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomInput from "@lib/components/atoms/input/AtomInput";
-import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
 import AtomSkeleton from "@lib/components/atoms/skeleton/AtomSkeleton";
-import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
-import AtomTable, {
-  type ColumnDef,
-} from "@lib/components/atoms/table/AtomTable";
-import Card from "@lib/components/molecules/card/Card";
+import DenseRow, {
+  DenseRowIconAction,
+  DenseRowRemoveAction,
+} from "@/components/common/dense-row/DenseRow";
 import { createFileRoute } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, Show, Suspense } from "solid-js";
-import eyeIcon from "@/assets/miscelaneous/eye.svg";
 import pencilIcon from "@/assets/miscelaneous/pencil.svg";
-import trashIcon from "@/assets/miscelaneous/trash.svg";
 import CardListSkeleton from "@/components/common/card-list-skeleton/CardListSkeleton";
-import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
 import FloatingToggleCircle from "@/components/common/floating-toggle-circle/FloatingToggleCircle";
 import NameFilter from "@/components/common/name-filter/NameFilter";
 import Page from "@/components/common/page/Page";
@@ -41,10 +36,8 @@ import type {
 } from "@/services/secured/ranking-crud/rankingCrud.types";
 import { useAuthUser } from "@/stores/auth/auth";
 import { useI18n } from "@/stores/i18n/i18n";
-import { useDeviceType } from "@/utils/media-query/useDeviceType";
 import { buildNameMatcher } from "@/utils/filter/nameFilter";
 import { generateEntityId } from "@/utils/id/generateEntityId";
-import { useViewportFillHeight } from "@/utils/layout/useViewportFillHeight";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
 import { createDefaultRanking } from "@/utils/ranking";
 import { useSearchParam } from "@/utils/search-params/useSearchParam";
@@ -53,8 +46,6 @@ import {
   validateRequiredText,
 } from "@/utils/validation/textField";
 import "./styles.css";
-
-const VIEW = { LIST: "LIST", TABLE: "TABLE" } as const;
 
 export const Route = createFileRoute("/my/rankings/list/")({
   component: MyRankingsRoute,
@@ -119,10 +110,7 @@ function MyRankingsListPage() {
   const [editorParam, setEditorParam] = useSearchParam("ranking", "", "push");
   const [viewerParam, setViewerParam] = useSearchParam("view", "", "push");
   const [nameFilter, setNameFilter] = createSignal("");
-  const [view, setView] = createSignal<string>(VIEW.LIST);
   const [draft, setDraft] = createSignal<CreateRankingRequestDTO | null>(null);
-  const tableFill = useViewportFillHeight();
-  const device = useDeviceType();
 
   const competitions = createMemo<RankingCompetitionOption[]>(() =>
     (selectableQuery.data ?? []).map((competition) => ({
@@ -255,138 +243,36 @@ function MyRankingsListPage() {
         },
     );
 
-  /** Cards get text buttons, with the affirmative action apart on the right. */
-  const cardActions = (ranking: RankingListItemResponseDTO) => (
-    <div class="rankings-list__actions">
-      <ConfirmActionButton
-        text={ranking.name}
-        onConfirm={() => deleteRanking(ranking.rankingId)}
-      >
-        <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-          {i18n.t("MY.RANKINGS.RANKING_CARD.DELETE")}
-        </AtomButton>
-      </ConfirmActionButton>
-      <AtomButton type={BUTTON_TYPES.ACCENT} onClick={() => openEdit(ranking)}>
-        {i18n.t("MY.RANKINGS.RANKING_CARD.EDIT")}
-      </AtomButton>
-      <AtomButton
-        class="rankings-list__view"
-        onClick={() => setViewerParam(ranking.rankingId)}
-      >
-        {i18n.t("MY.RANKINGS.RANKING_CARD.VIEW")}
-      </AtomButton>
-    </div>
-  );
-
-  /** The table uses icon buttons, like the judge and dog tables: the shared class shapes them. */
-  const tableActions = (ranking: RankingListItemResponseDTO) => (
-    <div class="list-table__actions">
-      <ConfirmActionButton
-        text={ranking.name}
-        onConfirm={() => deleteRanking(ranking.rankingId)}
-      >
-        <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-          <AtomSvgIcon
-            src={trashIcon}
-            alt={i18n.t("MY.RANKINGS.RANKING_CARD.DELETE")}
-            tinted
-          />
-        </AtomButton>
-      </ConfirmActionButton>
-      <AtomButton type={BUTTON_TYPES.ACCENT} onClick={() => openEdit(ranking)}>
-        <AtomSvgIcon
-          src={pencilIcon}
-          alt={i18n.t("MY.RANKINGS.RANKING_CARD.EDIT")}
-          tinted
-        />
-      </AtomButton>
-      <AtomButton onClick={() => setViewerParam(ranking.rankingId)}>
-        <AtomSvgIcon
-          src={eyeIcon}
-          alt={i18n.t("MY.RANKINGS.RANKING_CARD.VIEW")}
-          tinted
-        />
-      </AtomButton>
-    </div>
-  );
-
-  const columns = createMemo<ColumnDef<RankingListItemResponseDTO, any>[]>(
-    () => {
-      const cols: ColumnDef<RankingListItemResponseDTO, any>[] = [
-        {
-          accessorKey: "name",
-          header: i18n.t("MY.RANKINGS.LIST.NAME"),
-          cell: (info) => (
-            <div class="list-table__name">
-              <span>{info.row.original.name}</span>
-            </div>
-          ),
-        },
-      ];
-
-      // On mobile the row has no space for it, and the count is secondary to the actions.
-      if (device() !== "mobile") {
-        cols.push({
-          accessorKey: "eventCount",
-          header: i18n.t("MY.RANKINGS.LIST.EVENTS"),
-        });
-      }
-
-      cols.push({
-        id: "actions",
-        header: () => null,
-        enableSorting: false,
-        cell: (info) => tableActions(info.row.original),
-      });
-
-      return cols;
-    },
-  );
-
   const listContent = () => (
-    <div class="rankings-list card-list">
+    <div class="dense-row-list">
       <For each={filteredRankings()}>
         {(ranking) => (
-          <Card
-            topLeft={<span class="rankings-list__name">{ranking.name}</span>}
-            topRight={
-              <span class="rankings-list__events">
-                {i18n.t("MY.RANKINGS.LIST.EVENTS")}: {ranking.eventCount}
-              </span>
+          <DenseRow
+            title={ranking.name}
+            primaryLabel={i18n.t("MY.RANKINGS.RANKING_CARD.VIEW")}
+            onPrimary={() => setViewerParam(ranking.rankingId)}
+            sub={i18n.t("MY.RANKINGS.LIST.EVENTS_COUNT", {
+              count: ranking.eventCount,
+            })}
+            actions={
+              <>
+                <DenseRowIconAction
+                  label={i18n.t("MY.RANKINGS.RANKING_CARD.EDIT")}
+                  icon={pencilIcon}
+                  onClick={() => openEdit(ranking)}
+                />
+                <DenseRowRemoveAction
+                  label={i18n.t("MY.RANKINGS.RANKING_CARD.DELETE")}
+                  itemName={ranking.name}
+                  onConfirm={() => deleteRanking(ranking.rankingId)}
+                />
+              </>
             }
-            actions={cardActions(ranking)}
           />
         )}
       </For>
     </div>
   );
-
-  const tableContent = () => (
-    <div
-      class="rankings-list__table"
-      ref={tableFill.ref}
-      style={{ height: `${tableFill.height()}px` }}
-    >
-      <AtomTable<RankingListItemResponseDTO>
-        data={filteredRankings()}
-        columns={columns()}
-        getRowId={(row) => row.rankingId}
-      />
-    </div>
-  );
-
-  const controls = createMemo(() => [
-    {
-      value: VIEW.LIST,
-      text: i18n.t("MY.RANKINGS.LIST.LIST"),
-      content: listContent,
-    },
-    {
-      value: VIEW.TABLE,
-      text: i18n.t("MY.RANKINGS.LIST.TABLE"),
-      content: tableContent,
-    },
-  ]);
 
   return (
     <Page>
@@ -484,12 +370,7 @@ function MyRankingsListPage() {
             when={filteredRankings().length}
             fallback={<p>{i18n.t("COMMON.NAME_FILTER.NO_MATCHES")}</p>}
           >
-            <AtomSegmentedControl
-              title={i18n.t("MY.RANKINGS.LIST.VIEW_BY")}
-              control={view()}
-              onControlChange={setView}
-              controls={controls()}
-            />
+            {listContent()}
           </Show>
         </Show>
       </Show>
