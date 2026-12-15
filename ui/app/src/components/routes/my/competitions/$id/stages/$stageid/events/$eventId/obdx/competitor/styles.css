@@ -148,52 +148,9 @@
   padding: var(--unit-1) 0;
 }
 
-.event-competitors-section__table {
-  margin-top: var(--unit-1);
-}
 
-.event-competitors-section__table .atom-table {
-  height: auto;
-}
 
-.event-competitors-section__table .atom-table__scroller {
-  height: auto;
-  max-height: var(--table-max-height);
-}
 
-.event-competitors-section__table .atom-table__cell {
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 767px) {
-  .event-competitors-section__table .atom-table__header:nth-child(3),
-  .event-competitors-section__table .atom-table__cell:nth-child(3) {
-    display: none;
-  }
-}
-
-.event-competitors-section__header {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.event-competitors-section__competitors--competitor > :last-child {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--unit-1);
-}
-
-.event-competitors-section__competitors--competitor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--unit-1);
-}
-
-.event-competitors-section__competitors--badges {
-  display: flex;
-  align-items: center;
-  gap: var(--unit-1);
-}
 
 .competitor-editor-form {
   display: flex;

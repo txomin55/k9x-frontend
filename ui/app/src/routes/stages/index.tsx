@@ -1,7 +1,4 @@
 import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
-import AtomTable, {
-  type ColumnDef,
-} from "@lib/components/atoms/table/AtomTable";
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import type { ParentProps } from "solid-js";
 import {
@@ -19,11 +16,8 @@ import {
   useContext,
 } from "solid-js";
 import PageSeo from "@/components/common/page-seo/PageSeo";
-import CountryFlag from "@/components/common/country-flag/CountryFlag";
-import StatusBadge from "@/components/common/status-badge/StatusBadge";
 import StageRow from "@/components/routes/stages/stage-row/StageRow";
 import StageRowSkeleton from "@/components/routes/stages/stage-row/StageRowSkeleton";
-import StageCardEventsContent from "@/components/routes/stages/stage-card/StageCardEventsContent";
 import StagesFilters from "@/components/routes/stages/stages-filters/StagesFilters";
 import StagesMap from "@/components/routes/stages/stages-map/StagesMap";
 import StagesCalendar from "@/components/routes/stages/stages-calendar/StagesCalendar";
@@ -47,10 +41,8 @@ import {
   storeFilter,
 } from "@/utils/search-params/filtersSessionStorage";
 import { startGoogleInteractiveLogin } from "@/utils/google-auth/googleAuth";
-import { isStageLive } from "@/utils/stage";
 import {
   defaultStagesDateRange,
-  formatUtcDateOnly,
   parseDateInputValue,
   parseTimestampParam,
   toDateInputValue,
@@ -77,15 +69,9 @@ export const Route = createFileRoute("/stages/")({
 
 const CONTROLS_KEYS = {
   LIST: "LIST",
-  TABLE: "TABLE",
   CALENDAR: "CALENDAR",
   MAP: "MAP",
 };
-
-const SKELETON_ROWS = Array.from(
-  { length: 3 },
-  () => ({}) as StageSummaryResponseDTO,
-);
 
 type EnrollDraft = {
   dogIdentification: string;
@@ -300,148 +286,6 @@ function StagesListView(props: { onEnroll: EnrollHandler }) {
         </div>
       </Show>
     </Show>
-  );
-}
-
-function StagesTableView(props: { onEnroll: EnrollHandler }) {
-  const i18n = useI18n();
-  const { filteredStages, isLoading } = useFilteredStages();
-
-  const columns = createMemo<ColumnDef<StageSummaryResponseDTO>[]>(() => [
-    {
-      id: "name_status",
-      accessorFn: (stage) => stage,
-      header: i18n.t("STAGES.INDEX.NAME"),
-      cell: (info) => {
-        const stage = info.getValue<StageSummaryResponseDTO>();
-        return (
-          <div class="stages-table__name-cell">
-            <div class="stages-table__name-row">
-              <Show when={stage.country}>
-                <CountryFlag country={stage.country!} />
-              </Show>
-              {/* Marks read as one token before the name: `*` rankings, `*` extracted, `**` both. */}
-              <Show when={stage.includesRankings || Boolean(stage.extraction)}>
-                <span class="stages-table__marks">
-                  <Show when={stage.includesRankings}>
-                    <span title={i18n.t("STAGES.STAGE_CARD.INCLUDES_RANKINGS")}>
-                      *
-                    </span>
-                  </Show>
-                  <Show when={stage.extraction}>
-                    <span
-                      title={i18n.t("COMMON.EXTRACTION_BANNER.MESSAGE_SHORT")}
-                    >
-                      *
-                    </span>
-                  </Show>
-                </span>
-              </Show>
-              <span class="stages-table__name text-body-md">{stage.name}</span>
-              <Show when={stage.status && isStageLive(stage.status)}>
-                <StatusBadge status={stage.status!} dotMode />
-              </Show>
-            </div>
-            <Show when={stage.competitionName}>
-              <span class="stages-table__name-caption text-caption-md">
-                {stage.competitionName}
-              </span>
-            </Show>
-          </div>
-        );
-      },
-    },
-    {
-      id: "dateFrom",
-      accessorFn: (stage) => stage.dateFrom ?? 0,
-      header: i18n.t("STAGES.INDEX.DATE_FROM"),
-      cell: (info) => (
-        <span class="stages-table__date text-caption-md">
-          {formatUtcDateOnly(info.getValue<number>())}
-        </span>
-      ),
-    },
-    {
-      id: "expander",
-      header: () => null,
-      enableSorting: false,
-      cell: (info) => (
-        <button
-          type="button"
-          class="stages-table__expander"
-          aria-label={
-            info.row.getIsExpanded()
-              ? i18n.t("STAGES.INDEX.CLOSE")
-              : i18n.t("STAGES.INDEX.SEE_DETAIL")
-          }
-          aria-expanded={info.row.getIsExpanded()}
-          onClick={info.row.getToggleExpandedHandler()}
-        >
-          {info.row.getIsExpanded() ? "▾" : "▸"}
-        </button>
-      ),
-    },
-  ]);
-
-  return (
-    <Show when={!isLoading()} fallback={<StagesTableSkeleton />}>
-      <div class="stages-table">
-        <AtomTable<StageSummaryResponseDTO>
-          data={filteredStages()}
-          columns={columns()}
-          emptyMessage={i18n.t("STAGES.INDEX.NO_STAGES")}
-          getRowCanExpand={() => true}
-          expandOnRowClick
-          renderSubComponent={(row) => (
-            <StageCardEventsContent
-              id={row.original.id}
-              events={row.original.events ?? []}
-              onEnroll={(eventId) => props.onEnroll(row.original.id, eventId)}
-            />
-          )}
-        />
-        <Show when={filteredStages().length === 0}>
-          <StagesLoginHint />
-        </Show>
-      </div>
-    </Show>
-  );
-}
-
-function StagesTableSkeleton() {
-  const i18n = useI18n();
-
-  const skeletonColumns = createMemo<ColumnDef<StageSummaryResponseDTO>[]>(
-    () => [
-      {
-        id: "name_status",
-        header: i18n.t("STAGES.INDEX.NAME"),
-        enableSorting: false,
-        cell: () => <AtomSkeleton width="70%" />,
-      },
-      {
-        id: "dateFrom",
-        header: i18n.t("STAGES.INDEX.DATE_FROM"),
-        enableSorting: false,
-        cell: () => <AtomSkeleton width="4rem" />,
-      },
-      {
-        id: "expander",
-        header: () => null,
-        enableSorting: false,
-        cell: () => null,
-      },
-    ],
-  );
-
-  return (
-    <div class="stages-table">
-      <AtomTable<StageSummaryResponseDTO>
-        data={SKELETON_ROWS}
-        columns={skeletonColumns()}
-        getRowCanExpand={() => false}
-      />
-    </div>
   );
 }
 
@@ -693,11 +537,6 @@ function StagesIndexPage() {
       content: null,
     },
     {
-      value: CONTROLS_KEYS.TABLE,
-      text: i18n.t("STAGES.INDEX.TABLE"),
-      content: null,
-    },
-    {
       value: CONTROLS_KEYS.CALENDAR,
       text: i18n.t("STAGES.INDEX.CALENDAR"),
       content: null,
@@ -754,11 +593,6 @@ function StagesIndexPage() {
           controls={controls()}
         />
         <Switch>
-          <Match when={controlValue() === CONTROLS_KEYS.TABLE}>
-            <Suspense fallback={<StagesTableSkeleton />}>
-              <StagesTableView onEnroll={openEnrollDialog} />
-            </Suspense>
-          </Match>
           <Match when={controlValue() === CONTROLS_KEYS.CALENDAR}>
             <Suspense fallback={<StagesCalendarSkeleton />}>
               <StagesCalendarView onEnroll={openEnrollDialog} />

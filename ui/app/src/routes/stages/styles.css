@@ -17,11 +17,6 @@
     padding-bottom: var(--unit-8);
   }
 
-  .stages-table {
-    max-height: calc(100dvh - 8rem);
-    padding-bottom: var(--unit-8);
-  }
-
   .stages .stages-calendar {
     padding-bottom: var(--unit-8);
   }
@@ -62,79 +57,6 @@
   position: relative;
   flex: 1;
   min-height: calc(var(--unit-10) * 4);
-}
-
-.stages-table {
-  max-height: calc(100dvh - 12rem);
-  overflow: auto;
-}
-
-/* The table sizes to its content; the wrapper above handles scrolling so a
-   short list does not leave a tall empty box. */
-.stages-table .atom-table,
-.stages-table .atom-table__scroller {
-  height: auto;
-  overflow: visible;
-}
-
-.stages-table__name-cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--unit-025);
-}
-
-.stages-table__name-row {
-  display: flex;
-  align-items: center;
-  gap: var(--unit-075);
-}
-
-.stages-table__name-row > * {
-  flex-shrink: 0;
-}
-
-.stages-table__name {
-  flex-shrink: 1;
-  min-width: 0;
-  font-weight: var(--font-weight-bold);
-}
-
-.stages-table__date {
-  white-space: nowrap;
-}
-
-.stages-table__name-caption {
-  color: var(--text-secondary);
-}
-
-.stages-table__marks {
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.stages-table__expander {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0;
-  margin: 0;
-
-  border: none;
-  background: transparent;
-
-  color: var(--text-secondary);
-
-  font: inherit;
-  font-size: var(--unit-2);
-  line-height: 1;
-  cursor: pointer;
-
-  transition: color 120ms ease;
-}
-
-.stages-table__expander:hover {
-  color: var(--text-primary);
 }
 
 .stage-info__enroll-form {

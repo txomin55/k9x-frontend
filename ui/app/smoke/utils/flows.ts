@@ -623,13 +623,14 @@ export const visitStagesListing = async (page: Page, stageName: string) => {
   await page.getByLabel("Trial name").fill(query);
 
   await selectSegment(page, "Map");
-  await selectSegment(page, "Table");
+  await selectSegment(page, "List");
 
-  const row = page.getByRole("row").filter({ hasText: stageName });
+  const row = page.getByRole("article").filter({ hasText: stageName });
   await expect(row).toBeVisible();
-  await row.click();
-
-  await page.getByRole("button", { name: "Classification" }).first().click();
+  await row
+    .getByRole("link", { name: /^Classification:/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/classification/);
 };
 

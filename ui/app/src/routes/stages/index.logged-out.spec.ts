@@ -13,23 +13,17 @@ loggedOutTest.describe("Trials list - logged out", () => {
   });
 
   loggedOutTest(
-    "switches between list, table and map views",
+    "switches between the list and map views, with no table view",
     async ({ page }) => {
       const [stage] = defaultStages;
 
       await page.goto(AppRoutePath.STAGES);
       await expect(page.getByText(stage.name)).toBeVisible();
-
-      await page.getByText("Table", { exact: true }).click();
-      await expect(page.getByRole("radio", { name: "Table" })).toBeChecked();
-      await expect(page.getByRole("table")).toBeVisible();
-      await expect(
-        page.getByRole("columnheader", { name: "Name" }),
-      ).toBeVisible();
+      await expect(page.getByRole("radio", { name: "List" })).toBeChecked();
+      await expect(page.getByRole("radio", { name: "Table" })).toHaveCount(0);
 
       await page.getByText("Map", { exact: true }).click();
       await expect(page.getByRole("radio", { name: "Map" })).toBeChecked();
-      await expect(page.getByRole("table")).toBeHidden();
     },
   );
 

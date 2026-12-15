@@ -1,27 +1,10 @@
-import { createMemo, createSignal, Index, Match, Show, Switch } from "solid-js";
+import { createMemo, createSignal, Index, Show } from "solid-js";
 import AtomDialog from "library/src/components/atoms/dialog/AtomDialog";
 import CompetitorEditorForm from "./CompetitorEditorForm";
 import EventCompetitorRow from "./EventCompetitorRow";
-import AtomButton, {
-  BUTTON_TYPES,
-} from "library/src/components/atoms/button/AtomButton";
-import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
 import AtomCheckbox from "@lib/components/atoms/checkbox/AtomCheckbox";
 import AtomSvgIcon from "@lib/components/atoms/svg-icon/AtomSvgIcon";
-import AtomTable, {
-  type ColumnDef,
-} from "@lib/components/atoms/table/AtomTable";
-import checkIcon from "@/assets/miscelaneous/check.svg";
-import pencilIcon from "@/assets/miscelaneous/pencil.svg";
-import scoresIcon from "@/assets/miscelaneous/scores.svg";
-import trashIcon from "@/assets/miscelaneous/trash.svg";
 import plusIcon from "@/assets/miscelaneous/plus.svg";
-import ConfirmActionButton from "@/components/common/confirm-action-button/ConfirmActionButton";
-import BihIndicator from "@/components/common/bih-indicator/BihIndicator";
-import ReserveIndicator from "@/components/common/reserve-indicator/ReserveIndicator";
-import CountryFlag from "@/components/common/country-flag/CountryFlag";
-import SexIcon from "@/components/common/sex-icon/SexIcon";
-import NotCompetingIndicator from "@/components/common/not-competing-indicator/NotCompetingIndicator";
 import {
   allDogsPages,
   allDogsSearchPages,
@@ -43,11 +26,7 @@ import {
   EVENT_STATUS,
 } from "@/utils/event";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
-import { useViewportFillHeight } from "@/utils/layout/useViewportFillHeight";
-import { useDeviceType } from "@/utils/media-query/useDeviceType";
 import "./styles.css";
-
-const VIEW = { LIST: "LIST", TABLE: "TABLE" } as const;
 
 type EventCompetitorsSectionProps = {
   competitorDialogDraft: EventCompetitorDetail | null;
@@ -181,9 +160,6 @@ export default function EventCompetitorsSection(
   });
 
   const [dialogOpen, setDialogOpen] = createSignal(false);
-  const [view, setView] = createSignal<string>(VIEW.LIST);
-  const tableFill = useViewportFillHeight();
-  const device = useDeviceType();
 
   const openCompetitorEditor = (competitor: EventCompetitorDetail) => {
     props.onOpenCompetitorEditor(competitor);
@@ -268,161 +244,6 @@ export default function EventCompetitorsSection(
     );
   };
 
-  const competitorTableActions = (competitor: EventCompetitorDetail) => {
-    if (competitor.notCompeting) return null;
-
-    const details = getCompetitorDetails(competitor);
-
-    return props.isEditing ? (
-      <div class="list-table__actions">
-        <Switch>
-          <Match when={props.eventStatus === EVENT_STATUS.STARTED}>
-            <ConfirmActionButton
-              text={details.handler}
-              onConfirm={() =>
-                props.onMarkCompetitorNotCompeting(competitor.dogIdentification)
-              }
-            >
-              <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-                <AtomSvgIcon
-                  src={trashIcon}
-                  alt={i18n.t(
-                    "MY.COMPETITIONS.EVENT_COMPETITORS.NOT_PRESENTED",
-                  )}
-                  tinted
-                />
-              </AtomButton>
-            </ConfirmActionButton>
-          </Match>
-          <Match when={props.eventStatus === EVENT_STATUS.CREATED}>
-            <ConfirmActionButton
-              text={details.handler}
-              onConfirm={() =>
-                props.onDeleteCompetitor(competitor.dogIdentification)
-              }
-            >
-              <AtomButton type={BUTTON_TYPES.DESTRUCTIVE}>
-                <AtomSvgIcon
-                  src={trashIcon}
-                  alt={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DELETE")}
-                  tinted
-                />
-              </AtomButton>
-            </ConfirmActionButton>
-          </Match>
-        </Switch>
-        <AtomButton
-          type={BUTTON_TYPES.ACCENT}
-          onClick={() => openCompetitorEditor(competitor)}
-        >
-          <AtomSvgIcon
-            src={pencilIcon}
-            alt={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.EDIT")}
-            tinted
-          />
-        </AtomButton>
-      </div>
-    ) : (
-      <div class="list-table__actions">
-        <Show
-          when={canSeeCompetitorScores(props.eventStatus, props.stageStatus)}
-        >
-          <AtomButton
-            type={BUTTON_TYPES.PRIMARY}
-            onClick={() =>
-              openCompetitorCollection(
-                params().eventId,
-                competitor.dogIdentification,
-              )
-            }
-          >
-            <AtomSvgIcon
-              src={scoresIcon}
-              alt={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.SCORES")}
-              tinted
-            />
-          </AtomButton>
-        </Show>
-        <Show when={canAcceptCompetitorEnroll(competitor.status)}>
-          <AtomButton
-            onClick={() =>
-              props.onAcceptCompetitor(competitor.dogIdentification)
-            }
-          >
-            <AtomSvgIcon
-              src={checkIcon}
-              alt={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.ACCEPT_ENROLL")}
-              tinted
-            />
-          </AtomButton>
-        </Show>
-      </div>
-    );
-  };
-
-  const columns = createMemo<ColumnDef<EventCompetitorDetail, any>[]>(() => {
-    const cols: ColumnDef<EventCompetitorDetail, any>[] = [
-      {
-        id: "position",
-        accessorFn: (competitor) => competitor.position,
-        header: i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.POSITION"),
-        cell: (info) => `#${info.row.original.position}`,
-      },
-      {
-        id: "dog",
-        accessorFn: (competitor) => getCompetitorDetails(competitor).name,
-        header: i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.DOG"),
-        enableSorting: false,
-        cell: (info) => {
-          const competitor = info.row.original;
-          const details = getCompetitorDetails(competitor);
-          return (
-            <div class="list-table__name">
-              <CountryFlag country={details.country} />
-              <span>{details.name}</span>
-              <Show when={competitor.notCompeting}>
-                <NotCompetingIndicator />
-              </Show>
-              <Show when={device() !== "mobile"}>
-                <SexIcon sex={details.sex} />
-                <Show when={competitor.bih}>
-                  <BihIndicator />
-                </Show>
-                <Show when={competitor.reserve}>
-                  <ReserveIndicator />
-                </Show>
-              </Show>
-            </div>
-          );
-        },
-      },
-      {
-        id: "handler",
-        accessorFn: (competitor) => getCompetitorDetails(competitor).handler,
-        header: i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.HANDLER"),
-        cell: (info) => getCompetitorDetails(info.row.original).handler,
-      },
-    ];
-
-    if (device() === "laptop") {
-      cols.push({
-        id: "team",
-        accessorFn: (competitor) => getCompetitorDetails(competitor).team,
-        header: i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.TEAM"),
-        cell: (info) => getCompetitorDetails(info.row.original).team,
-      });
-    }
-
-    cols.push({
-      id: "actions",
-      header: () => null,
-      enableSorting: false,
-      cell: (info) => competitorTableActions(info.row.original),
-    });
-
-    return cols;
-  });
-
   const listContent = () => (
     <div class="event-competitors-section__competitors">
       <Index each={sortedCompetitors()}>
@@ -430,33 +251,6 @@ export default function EventCompetitorsSection(
       </Index>
     </div>
   );
-
-  const tableContent = () => (
-    <div
-      class="event-competitors-section__table"
-      ref={tableFill.ref}
-      style={{ "--table-max-height": `${tableFill.height()}px` }}
-    >
-      <AtomTable<EventCompetitorDetail>
-        data={sortedCompetitors()}
-        columns={columns()}
-        getRowId={(row) => row.dogIdentification}
-      />
-    </div>
-  );
-
-  const controls = createMemo(() => [
-    {
-      value: VIEW.LIST,
-      text: i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.LIST"),
-      content: listContent,
-    },
-    {
-      value: VIEW.TABLE,
-      text: i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.TABLE"),
-      content: tableContent,
-    },
-  ]);
 
   return (
     <section class="event-competitors-section">
@@ -495,12 +289,7 @@ export default function EventCompetitorsSection(
             setChecked={toggleUnverifiedOnly}
           />
         </div>
-        <AtomSegmentedControl
-          title={i18n.t("MY.COMPETITIONS.EVENT_COMPETITORS.COMPETITORS_BY")}
-          control={view()}
-          onControlChange={setView}
-          controls={controls()}
-        />
+        {listContent()}
       </Show>
       <AtomDialog
         closeButtonText={i18n.t(

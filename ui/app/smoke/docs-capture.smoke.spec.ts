@@ -395,16 +395,18 @@ test("capture the guide screenshots", async ({ page }) => {
   await shot(page, "23-map.png");
 
   await page
-    .locator(".atom-segmented-control__item-label", { hasText: "Tabela" })
+    .locator(".atom-segmented-control__item-label", { hasText: "Lista" })
     .first()
     .click();
-  const row = page.getByRole("row").filter({ hasText: scored.stageTitle });
+  const row = page.getByRole("article").filter({ hasText: scored.stageTitle });
   await expect(row).toBeVisible();
   await settle(page);
-  await shot(page, "24-table-row.png");
-  await row.click();
+  await shot(page, "24-list-row.png");
 
-  await page.getByRole("button", { name: "Classificação" }).first().click();
+  await row
+    .getByRole("link", { name: /^Classificação:/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/classification/);
   await expect(page.getByText(scored.dogName).first()).toBeVisible({
     timeout: 30_000,
