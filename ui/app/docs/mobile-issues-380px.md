@@ -119,7 +119,7 @@ Gravedad:
 
 > **Hecho.** En el móvil, los filtros de Dogs, My dogs, My judges, My competitions y Trials empiezan plegados en una fila "Filtros" con un chip por cada filtro activo (texto, bandera + país, estado, rango de fechas); en tablet y escritorio siguen abiertos (`CollapsibleFilters`). En el detalle del evento (modo lectura) los campos se pliegan en una línea "Open · Config One · 1 jun 2024" y el estado comparte fila con el icono de disciplina: de ~280px a ~110px antes de las pestañas. En el detalle de la competición, estado junto al título y descripción + dirección plegadas tras una línea con la dirección (`SummaryToggle`). En edición todo sigue desplegado. La cabecera que se encoge al hacer scroll no se ha hecho: con lo plegado ya no hace falta.
 
-## 🟠 P5. Botones al pie de cada tarjeta y "Delete" como acción principal
+## ✅ P5. Botones al pie de cada tarjeta y "Delete" como acción principal
 
 - **Dónde:** "+ Info", "See details", "See detail", "Scores" y "Delete/Edit" en casi todas las listas.
 - **Qué pasa:**
@@ -130,6 +130,8 @@ Gravedad:
   - Tarjeta tocable entera.
   - Acciones secundarias en un menú "⋯".
   - Borrar nunca como acción principal.
+
+> **Hecho** con la fila densa (P2): la fila entera es tocable y abre el detalle, sin botones al pie; las acciones van como iconos pequeños a la derecha y borrar es un icono de papelera con confirmación, nunca la acción principal.
 
 ## ✅ P6. Los botones flotantes tapan contenido
 
@@ -228,10 +230,12 @@ Gravedad:
 
 > **Hecho.** Todo es "+Info". La info de la competición no muestra "Description" ni "Address" si no tienen valor. En los inscritos solo el nombre del perro va en negrita: "**Rex** (Border Collie)". La línea vacía de My dogs ya no existía: la fila densa (P2) no pinta el subtítulo si no hay raza ni guía.
 
-## ⚪ P16. Filtro de fechas de Trials
+## ✅ P16. Filtro de fechas de Trials
 
 - **Qué pasa:** al recargar, el rango vuelve al de por defecto, en el que solo había 1 prueba visible.
 - **Pendiente:** confirmar si también se pierde navegando dentro de la app.
+
+> **Hecho.** El rango de fechas se guarda (sessionStorage) y sobrevive a la recarga y a la navegación dentro de la app; nombre, país y estado no se guardan a propósito. Desde P4 el rango se ve como chip en la fila "Filtros".
 
 ---
 
@@ -245,5 +249,5 @@ El organizador no tenía forma de ir a la clasificación desde el evento. Botón
 2. ~~**P2 + P5**: fila densa en todas las listas y sin tablas.~~ Hecho.
 3. ~~**P4**: cabeceras y filtros plegables.~~ Hecho.
 4. ~~**P3**: que las columnas que no caben pasen a segunda línea en vez de ocultarse.~~ Hecho.
-5. **P6–P10**: bugs medios.
-6. **P11–P16**: detalles.
+5. ~~**P6–P10**: bugs medios.~~ Hecho (P9 no reproducible).
+6. ~~**P11–P16**: detalles.~~ Hecho, salvo P12 (datos del ETL).
