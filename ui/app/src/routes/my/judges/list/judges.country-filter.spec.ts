@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { organizerTest } from "@test/utils/authFixtures";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 organizerTest.describe("My judges - country filter", () => {
   organizerTest(
@@ -21,6 +22,7 @@ organizerTest.describe("My judges - country filter", () => {
         timeout: 15000,
       });
 
+      await openFilters(page);
       await page.getByRole("button", { name: /Country/ }).click();
       await page.getByRole("option", { name: "Portugal" }).click();
 

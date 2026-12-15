@@ -100,6 +100,10 @@
   margin-bottom: var(--unit-15);
 }
 
+.competition-event-detail__fields--folded .competition-event-detail__field {
+  display: none;
+}
+
 .competition-event-detail__content--header-title {
   display: flex;
   gap: var(--unit-05);

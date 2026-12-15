@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { setupJudgesCrud } from "@test/api-mocks/judges";
 import { organizerTest } from "@test/utils/authFixtures";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 organizerTest.describe("My judges - name filter", () => {
   organizerTest("filters judges by a regex on their name", async ({ page }) => {
@@ -10,6 +11,7 @@ organizerTest.describe("My judges - name filter", () => {
     await expect(page.getByText("Judge Alpha", { exact: true })).toBeVisible();
     await expect(page.getByText("Judge Beta", { exact: true })).toBeVisible();
 
+    await openFilters(page);
     const filter = page.getByLabel("Judge name");
 
     await filter.fill("^Judge A");

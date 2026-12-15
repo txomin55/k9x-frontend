@@ -1,0 +1,23 @@
+.summary-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--unit-1);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--unit-5);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.summary-toggle__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

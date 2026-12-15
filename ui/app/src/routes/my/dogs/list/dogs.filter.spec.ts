@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { competitorTest } from "@test/utils/authFixtures";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 competitorTest.describe("My dogs - name filter", () => {
   competitorTest(
@@ -10,6 +11,7 @@ competitorTest.describe("My dogs - name filter", () => {
       await expect(page.getByText("Luna", { exact: true })).toBeVisible();
       await expect(page.getByText("Koda", { exact: true })).toBeVisible();
 
+      await openFilters(page);
       const filter = page.getByLabel("Dog name");
 
       await filter.fill("kod");
@@ -38,10 +40,12 @@ competitorTest.describe("My dogs - name filter", () => {
       await expect(page.getByText("Luna", { exact: true })).toBeVisible();
 
       // Two characters narrow down nothing, so the list stays as it was.
+      await openFilters(page);
       await page.getByLabel("Dog name").fill("ko");
       await expect(page.getByText("Luna", { exact: true })).toBeVisible();
       await expect(page.getByText("Koda", { exact: true })).toBeVisible();
 
+      await openFilters(page);
       await page.getByLabel("Dog name").fill("kod");
       await expect(page.getByText("Luna", { exact: true })).toHaveCount(0);
       await expect(page.getByText("Koda", { exact: true })).toBeVisible();
@@ -54,6 +58,7 @@ competitorTest.describe("My dogs - name filter", () => {
       await page.goto("/my/dogs/list");
       await expect(page.getByText("Luna", { exact: true })).toBeVisible();
 
+      await openFilters(page);
       const filter = page.getByLabel("Dog name");
       await filter.click();
       await filter.pressSequentially("koda", { delay: 100 });

@@ -11,14 +11,9 @@
   gap: var(--unit-1);
 }
 
-.competition-info__view--status {
-  display: flex;
-  gap: var(--unit-1);
-  align-items: center;
-}
-
 .competition-info__view--title {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--unit-1);
   align-items: center;
 }

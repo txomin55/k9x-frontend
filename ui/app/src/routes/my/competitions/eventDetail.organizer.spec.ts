@@ -46,6 +46,12 @@ organizerTest.describe("Event detail (write) - organizer", () => {
       await setupEventDetailCrud(page, { eventStatus: "CREATED" });
       await page.goto(EVENT_DETAIL_URL);
 
+      // On a phone the details start folded into a one-line summary that already names the category.
+      const details = page.getByRole("button", { name: "Event details" });
+      await expect(details).toHaveAttribute("aria-expanded", "false");
+      await expect(details).toContainText("Open");
+      await details.click();
+
       // The seeded event is OPEN, so a visible "Open" proves the category survives the round-trip
       // rather than the editor falling back to its CLUB default.
       await expect(page.getByText("Open", { exact: true })).toBeVisible();
@@ -75,11 +81,11 @@ organizerTest.describe("Event detail (write) - organizer", () => {
         assertOptimistic: async () => {
           await expect(categorySelect).toContainText("WC final");
         },
-        // The reload lands back in view mode, where the category is plain text, not a select.
+        // The reload lands back in view mode, where the category is plain text in the folded summary.
         assertRehydrated: async () => {
           await expect(
-            page.getByText("WC final", { exact: true }),
-          ).toBeVisible();
+            page.getByRole("button", { name: "Event details" }),
+          ).toContainText("WC final");
         },
       });
 

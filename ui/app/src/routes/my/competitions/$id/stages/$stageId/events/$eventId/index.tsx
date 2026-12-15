@@ -92,6 +92,8 @@ import {
   type AtomComboboxOption,
 } from "@lib/components/atoms/combobox/AtomCombobox";
 import { useI18n } from "@/stores/i18n/i18n";
+import { useDeviceType } from "@/utils/media-query/useDeviceType";
+import SummaryToggle from "@/components/common/summary-toggle/SummaryToggle";
 import { generateEntityId } from "@/utils/id/generateEntityId";
 import "./styles.css";
 
@@ -1112,6 +1114,19 @@ function CompetitionObdxEventDetailBody(props: {
     closeExerciseEditor();
   });
 
+  const device = useDeviceType();
+  const [detailsOpen, setDetailsOpen] = createSignal(false);
+  const foldsDetails = () =>
+    device() === "mobile" && !canEditDetails() && !canEditConfiguration();
+  const detailsSummary = () =>
+    [
+      selectedCategoryOption()?.label,
+      props.event().configuration?.name,
+      formatUtcDateOnly(draftEvent().enrollmentDeadline),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
   return (
     <div class="page competition-event-detail__content">
       <ExtractionSourceBanner
@@ -1125,6 +1140,8 @@ function CompetitionObdxEventDetailBody(props: {
             canEditDetails() || canEditConfiguration(),
           "competition-event-detail__fields--reading":
             !canEditDetails() && !canEditConfiguration(),
+          "competition-event-detail__fields--folded":
+            foldsDetails() && !detailsOpen(),
         }}
       >
         <header>
@@ -1134,8 +1151,17 @@ function CompetitionObdxEventDetailBody(props: {
               <div class="competition-event-detail__content--header">
                 <div class="competition-event-detail__content--header-title">
                   <StatusBadge status={props.event().status} />
+                  <DisciplineIcon disciplineId={props.event().discipline.id} />
                 </div>
-                <DisciplineIcon disciplineId={props.event().discipline.id} />
+                <Show when={foldsDetails()}>
+                  <SummaryToggle
+                    label={i18n.t("MY.COMPETITIONS.EVENT_DETAIL.DETAILS")}
+                    open={detailsOpen()}
+                    onToggle={() => setDetailsOpen((open) => !open)}
+                  >
+                    {detailsSummary()}
+                  </SummaryToggle>
+                </Show>
               </div>
             }
           >

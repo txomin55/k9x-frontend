@@ -102,7 +102,7 @@ Gravedad:
   - No poner la tabla por defecto. Dejarla como alternativa, con la fila densa (P2) como vista principal.
   - En móvil, si una columna no cabe, que su dato pase como segunda línea de la celda principal en lugar de desaparecer.
 
-## 🟠 P4. La cabecera ocupa casi media pantalla antes de la lista
+## ✅ P4. La cabecera ocupa casi media pantalla antes de la lista
 
 - **Dónde:**
   - Detalle del evento del organizador: ~340–380px.
@@ -114,6 +114,8 @@ Gravedad:
   - Metadatos del evento y de la competición plegados, con un resumen de una línea.
   - Filtros plegados, con un chip que resuma lo que está activo.
   - Cabecera que se encoja al hacer scroll.
+
+> **Hecho.** En el móvil, los filtros de Dogs, My dogs, My judges, My competitions y Trials empiezan plegados en una fila "Filtros" con un chip por cada filtro activo (texto, bandera + país, estado, rango de fechas); en tablet y escritorio siguen abiertos (`CollapsibleFilters`). En el detalle del evento (modo lectura) los campos se pliegan en una línea "Open · Config One · 1 jun 2024" y el estado comparte fila con el icono de disciplina: de ~280px a ~110px antes de las pestañas. En el detalle de la competición, estado junto al título y descripción + dirección plegadas tras una línea con la dirección (`SummaryToggle`). En edición todo sigue desplegado. La cabecera que se encoge al hacer scroll no se ha hecho: con lo plegado ya no hace falta.
 
 ## 🟠 P5. Botones al pie de cada tarjeta y "Delete" como acción principal
 
@@ -239,7 +241,7 @@ El organizador no tenía forma de ir a la clasificación desde el evento. Botón
 
 1. ~~**P1**: bug bloqueante, arreglo acotado.~~ Hecho.
 2. ~~**P2 + P5**: fila densa en todas las listas y sin tablas.~~ Hecho.
-3. **P4**: cabeceras y filtros plegables. Combinado con P2, es lo que más espacio libera.
+3. ~~**P4**: cabeceras y filtros plegables.~~ Hecho.
 4. **P3**: que las columnas que no caben pasen a segunda línea en vez de ocultarse.
 5. **P6–P10**: bugs medios.
 6. **P11–P16**: detalles.

@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { competitorTest } from "@test/utils/authFixtures";
 import { toDogsPage } from "@test/api-mocks/dogs";
 import { setRouteResponses } from "@test/utils/playwrightMockingUtils";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 const DOGS_IN_THE_API = 120;
 const PAGE_SIZE = 50;
@@ -101,6 +102,7 @@ competitorTest.describe("My dogs - paged scrolling", () => {
       await expect(page.getByText("Dog 000", { exact: true })).toBeVisible();
 
       // Dog 119 is not in the loaded page, so only a filter that travels to the API can find it.
+      await openFilters(page);
       await page.getByLabel("Dog name").fill("Dog 119");
 
       await expect(page.getByText("Dog 119", { exact: true })).toBeVisible();

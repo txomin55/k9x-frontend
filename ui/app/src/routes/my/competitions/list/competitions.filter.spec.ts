@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { organizerTest } from "@test/utils/authFixtures";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 organizerTest.describe("My competitions - name filter", () => {
   organizerTest(
@@ -14,6 +15,7 @@ organizerTest.describe("My competitions - name filter", () => {
         page.getByText("Madrid Summer Cup", { exact: true }),
       ).toBeVisible();
 
+      await openFilters(page);
       const filter = page.getByLabel("Competition name");
 
       await filter.fill("^Madrid");

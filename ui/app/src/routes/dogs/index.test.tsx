@@ -17,6 +17,10 @@ const dog = (overrides: Partial<PublicDog> = {}): PublicDog => ({
 const dogs = vi.fn<() => PublicDog[] | undefined>(() => []);
 const isFetching = vi.fn<() => boolean>(() => false);
 
+vi.mock("@/utils/media-query/useDeviceType", () => ({
+  useDeviceType: () => () => "laptop",
+}));
+
 vi.mock("@/services/fetch-dogs/fetchDogs", () => ({
   usePublicDogs: () => ({
     get data() {

@@ -5,6 +5,8 @@ import StatusBadge from "@/components/common/status-badge/StatusBadge";
 import AtomInput from "@lib/components/atoms/input/AtomInput";
 import AtomTextArea from "@lib/components/atoms/text-area/AtomTextArea";
 import { useI18n } from "@/stores/i18n/i18n";
+import { useDeviceType } from "@/utils/media-query/useDeviceType";
+import SummaryToggle from "@/components/common/summary-toggle/SummaryToggle";
 import {
   MIN_TEXT_LENGTH,
   type TextFieldError,
@@ -34,6 +36,27 @@ export default function CompetitionInfo(props: CompetitionInfoProps) {
 
   const [titleTouched, setTitleTouched] = createSignal(false);
   const [countryTouched, setCountryTouched] = createSignal(false);
+
+  const device = useDeviceType();
+  const [detailsOpen, setDetailsOpen] = createSignal(false);
+  const hasDetails = () =>
+    Boolean(props.description?.trim() || props.displayAddress?.trim());
+  const details = () => (
+    <>
+      <Show when={props.description?.trim()}>
+        <span>
+          {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.DESCRIPTION")}{" "}
+          {props.description}
+        </span>
+      </Show>
+      <Show when={props.displayAddress?.trim()}>
+        <span class="text-caption-lg">
+          {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.ADDRESS")}{" "}
+          {props.displayAddress}
+        </span>
+      </Show>
+    </>
+  );
 
   const titleError = () => validateRequiredText(props.title);
   const countryError = () => validateRequiredSelection(props.country);
@@ -104,29 +127,28 @@ export default function CompetitionInfo(props: CompetitionInfoProps) {
       </Show>
       <Show when={!props.isEditing}>
         <div class="competition-info__view">
-          <div class="competition-info__view--status">
+          <div class="competition-info__view--title">
+            <span class="text-heading-sm">{props.title}</span>
+            <CountryFlag country={props.country} alt={`${props.title} flag`} />
             <Show when={props.status}>
               {(status) => <StatusBadge status={status()} />}
             </Show>
           </div>
 
-          <div class="competition-info__view--title">
-            <span class="text-heading-sm">{props.title}</span>
-            <CountryFlag country={props.country} alt={`${props.title} flag`} />
-          </div>
-
-          <Show when={props.description?.trim()}>
-            <span>
-              {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.DESCRIPTION")}{" "}
-              {props.description}
-            </span>
-          </Show>
-
-          <Show when={props.displayAddress?.trim()}>
-            <span class="text-caption-lg">
-              {i18n.t("MY.COMPETITIONS.COMPETITION_INFO.ADDRESS")}{" "}
-              {props.displayAddress}
-            </span>
+          <Show when={hasDetails()}>
+            <Show
+              when={device() === "mobile"}
+              fallback={details()}
+            >
+              <SummaryToggle
+                label={i18n.t("MY.COMPETITIONS.COMPETITION_INFO.DETAILS")}
+                open={detailsOpen()}
+                onToggle={() => setDetailsOpen((open) => !open)}
+              >
+                {props.displayAddress?.trim() || props.description}
+              </SummaryToggle>
+              <Show when={detailsOpen()}>{details()}</Show>
+            </Show>
           </Show>
         </div>
       </Show>

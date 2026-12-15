@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { competitorTest } from "@test/utils/authFixtures";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 competitorTest.describe("My dogs - country filter", () => {
   competitorTest(
@@ -21,6 +22,7 @@ competitorTest.describe("My dogs - country filter", () => {
         timeout: 15000,
       });
 
+      await openFilters(page);
       await page.getByRole("button", { name: /Country/ }).click();
       await page.getByRole("option", { name: "Portugal" }).click();
 
@@ -28,6 +30,7 @@ competitorTest.describe("My dogs - country filter", () => {
       await expect.poll(() => countries).toContain("pt");
       await expect(page.getByText("Luna", { exact: true })).toHaveCount(0);
 
+      await openFilters(page);
       await page.getByRole("button", { name: /Country/ }).click();
       await page.getByRole("option", { name: "All countries" }).click();
       await expect(page.getByText("Luna", { exact: true })).toBeVisible();

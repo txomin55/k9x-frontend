@@ -12,6 +12,10 @@ import {
 } from "solid-js";
 import FloatingToggleCircle from "@/components/common/floating-toggle-circle/FloatingToggleCircle";
 import NameFilter from "@/components/common/name-filter/NameFilter";
+import CollapsibleFilters, {
+  countryFilterChip,
+  textFilterChip,
+} from "@/components/common/collapsible-filters/CollapsibleFilters";
 import CountryFilter, {
   ANY_COUNTRY,
 } from "@/components/common/country-filter/CountryFilter";
@@ -256,14 +260,20 @@ function MyDogsListPage() {
         when={dogsQuery.data?.length}
         fallback={<p>{i18n.t("MY.DOGS.LIST.NO_DOGS_AVAILABLE_YET")}</p>}
       >
-        <div class="dogs-list__filters">
+        <CollapsibleFilters
+          class="dogs-list__filters"
+          active={[
+            textFilterChip(nameFilter()),
+            countryFilterChip(countryFilter()),
+          ]}
+        >
           <NameFilter
             label={i18n.t("MY.DOGS.LIST.NAME_FILTER")}
             value={nameFilter()}
             onChange={setNameFilter}
           />
           <CountryFilter value={countryFilter()} onChange={setCountryFilter} />
-        </div>
+        </CollapsibleFilters>
         <Show
           when={myDogs().length}
           fallback={<p>{i18n.t("COMMON.NAME_FILTER.NO_MATCHES")}</p>}

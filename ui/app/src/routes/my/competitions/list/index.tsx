@@ -3,6 +3,10 @@ import { createMemo, createSignal, For, Show, Suspense } from "solid-js";
 import CardListSkeleton from "@/components/common/card-list-skeleton/CardListSkeleton";
 import FloatingToggleCircle from "@/components/common/floating-toggle-circle/FloatingToggleCircle";
 import NameFilter from "@/components/common/name-filter/NameFilter";
+import CollapsibleFilters, {
+  countryFilterChip,
+  textFilterChip,
+} from "@/components/common/collapsible-filters/CollapsibleFilters";
 import CountryFilter, {
   ANY_COUNTRY,
 } from "@/components/common/country-filter/CountryFilter";
@@ -104,7 +108,13 @@ function MyCompetitionsIndexPage() {
             <span>{i18n.t("MY.COMPETITIONS.LIST.NO_COMPETITIONS")}</span>
           }
         >
-          <div class="competitions-list__filters">
+          <CollapsibleFilters
+            class="competitions-list__filters"
+            active={[
+              textFilterChip(nameFilter()),
+              countryFilterChip(countryFilter()),
+            ]}
+          >
             <NameFilter
               label={i18n.t("MY.COMPETITIONS.LIST.NAME_FILTER")}
               value={nameFilter()}
@@ -114,7 +124,7 @@ function MyCompetitionsIndexPage() {
               value={countryFilter()}
               onChange={setCountryFilter}
             />
-          </div>
+          </CollapsibleFilters>
           <Show
             when={filteredCompetitions().length}
             fallback={<p>{i18n.t("COMMON.NAME_FILTER.NO_MATCHES")}</p>}

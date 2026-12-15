@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { organizerTest } from "@test/utils/authFixtures";
+import { openFilters } from "@test/utils/collapsibleFilters";
 
 organizerTest.describe("My competitions - country filter", () => {
   organizerTest(
@@ -21,6 +22,7 @@ organizerTest.describe("My competitions - country filter", () => {
         page.getByText("Barcelona Spring Trial", { exact: true }),
       ).toBeVisible({ timeout: 15000 });
 
+      await openFilters(page);
       await page.getByRole("button", { name: /Country/ }).click();
       await page.getByRole("option", { name: "France" }).click();
 
@@ -30,6 +32,13 @@ organizerTest.describe("My competitions - country filter", () => {
         page.getByText("No results match the filter."),
       ).toBeVisible();
 
+      // Folded again, the filters row still says which country is applied.
+      const filters = page.getByRole("button", { name: /^Filters/ });
+      await filters.click();
+      await expect(filters).toHaveAttribute("aria-expanded", "false");
+      await expect(filters).toContainText("FR");
+
+      await openFilters(page);
       await page.getByRole("button", { name: /Country/ }).click();
       await page.getByRole("option", { name: "Spain" }).click();
       await expect(

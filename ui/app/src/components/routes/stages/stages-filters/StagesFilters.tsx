@@ -1,4 +1,3 @@
-import AtomCollapsible from "@lib/components/atoms/collapsible/AtomCollapsible";
 import AtomInput from "@lib/components/atoms/input/AtomInput";
 import AtomSelect, {
   type AtomSelectOption,
@@ -9,7 +8,11 @@ import { useCountries } from "@/services/secured/country-crud/countryCrud";
 import { useI18n } from "@/stores/i18n/i18n";
 import { useAuthUser } from "@/stores/auth/auth";
 import { STAGE_STATUS } from "@/utils/stage";
-import { useDeviceType } from "@/utils/media-query/useDeviceType";
+import CollapsibleFilters, {
+  countryFilterChip,
+  textFilterChip,
+} from "@/components/common/collapsible-filters/CollapsibleFilters";
+import { formatStageDateRange, parseDateInputValue } from "@/utils/date";
 import "./styles.css";
 
 const STATUS_VALUES = [
@@ -51,8 +54,6 @@ const ALL_OPTION_VALUE = "__ALL__";
 /** Split out so the filters' queries only run once the login gate above lets them through. */
 function StagesFiltersFields(props: StagesFiltersProps) {
   const i18n = useI18n();
-  const device = useDeviceType();
-  const isMobile = () => device() === "mobile";
 
   const countriesQuery = useCountries({ refetchOnMount: false });
 
@@ -136,18 +137,25 @@ function StagesFiltersFields(props: StagesFiltersProps) {
     </>
   );
 
+  const dateRangeChip = () =>
+    props.dateFrom && props.dateTo
+      ? formatStageDateRange(
+          parseDateInputValue(props.dateFrom, 0),
+          parseDateInputValue(props.dateTo, 0),
+        )
+      : "";
+
   return (
-    <div class="stages-filters">
-      <Show when={isMobile()} fallback={fields}>
-        <AtomCollapsible
-          trigger={
-            <span class="text-caption-lg">
-              {i18n.t("STAGES.FILTERS.TITLE")}
-            </span>
-          }
-          content={<div class="stages-filters__mobile-content">{fields}</div>}
-        />
-      </Show>
-    </div>
+    <CollapsibleFilters
+      class="stages-filters"
+      active={[
+        textFilterChip(props.name),
+        countryFilterChip(props.country),
+        props.status && selectedStatus().label,
+        dateRangeChip(),
+      ]}
+    >
+      {fields}
+    </CollapsibleFilters>
   );
 }

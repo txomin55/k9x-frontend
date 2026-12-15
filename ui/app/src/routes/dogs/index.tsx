@@ -3,6 +3,10 @@ import { createSignal, Show, Suspense } from "solid-js";
 import CardListSkeleton from "@/components/common/card-list-skeleton/CardListSkeleton";
 import CountryFilter from "@/components/common/country-filter/CountryFilter";
 import NameFilter from "@/components/common/name-filter/NameFilter";
+import CollapsibleFilters, {
+  countryFilterChip,
+  textFilterChip,
+} from "@/components/common/collapsible-filters/CollapsibleFilters";
 import Page from "@/components/common/page/Page";
 import PageSeo from "@/components/common/page-seo/PageSeo";
 import VirtualCardGrid from "@/components/common/virtual-card-grid/VirtualCardGrid";
@@ -115,7 +119,14 @@ function PublicDogsPage() {
         title={i18n.t("DOGS.INDEX.META_TITLE")}
         description={i18n.t("DOGS.INDEX.META_DESCRIPTION")}
       />
-      <div class="public-dogs__filters">
+      <CollapsibleFilters
+        class="public-dogs__filters"
+        active={[
+          textFilterChip(nameFilter()),
+          textFilterChip(handlerFilter()),
+          countryFilterChip(countryFilter()),
+        ]}
+      >
         <NameFilter
           label={i18n.t("DOGS.INDEX.NAME_FILTER")}
           value={nameFilter()}
@@ -127,7 +138,7 @@ function PublicDogsPage() {
           onChange={setHandlerFilter}
         />
         <CountryFilter value={countryFilter()} onChange={setCountryFilter} />
-      </div>
+      </CollapsibleFilters>
 
       {/* Dogs first: a background refetch must not pull the skeleton over a list that is already on
           screen. A later search keeps the previous results, so only the very first load has nothing to
