@@ -43,10 +43,6 @@ const openDogPicker = async (page: Page) => {
   await expect(page.getByText("Judge Alpha", { exact: true })).toBeVisible();
   await openEditMode(page);
   await page.getByRole("tab", { name: "Competitors" }).click();
-  // The floating toggle overlaps the lower card actions and swallows the click.
-  await page.addStyleTag({
-    content: ".floating-toggle-circle { pointer-events: none; }",
-  });
   await page.getByRole("button", { name: "Add competitor" }).click();
 
   const dogBox = page

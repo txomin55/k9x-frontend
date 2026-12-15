@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--unit-05);
-  padding-bottom: var(--unit-10);
 }
 
 .dense-row {

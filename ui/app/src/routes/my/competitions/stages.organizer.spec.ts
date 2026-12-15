@@ -78,10 +78,17 @@ organizerTest.describe("Competition stages (write) - organizer", () => {
         entityType: "stage",
         performMutation: async () => {
           await openEditMode(page);
-          await page.addStyleTag({
-            content: ".floating-action { pointer-events: none; }",
-          });
-          await page.getByRole("button", { name: "Delete" }).first().click();
+          await expect(
+            page.getByRole("button", { name: "Add trial" }),
+          ).toBeVisible();
+          await page
+            .locator(".app-layout__content")
+            .evaluate((content) => content.scrollTo(0, content.scrollHeight));
+          await page
+            .getByRole("article")
+            .filter({ hasText: "Existing Trial" })
+            .getByRole("button", { name: "Delete" })
+            .click();
           await page
             .getByRole("dialog")
             .getByRole("button", { name: "Delete" })

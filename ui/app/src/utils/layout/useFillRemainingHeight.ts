@@ -73,6 +73,7 @@ export function useFillRemainingHeight() {
   });
 
   const ref = (node: HTMLElement) => {
+    node.dataset.fillsRemainingHeight = "";
     setEl(node);
     update();
   };

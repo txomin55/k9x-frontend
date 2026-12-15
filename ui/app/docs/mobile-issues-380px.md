@@ -127,13 +127,15 @@ Gravedad:
   - Acciones secundarias en un menú "⋯".
   - Borrar nunca como acción principal.
 
-## 🟡 P6. Los botones flotantes tapan contenido
+## ✅ P6. Los botones flotantes tapan contenido
 
 - **Dónde:**
   - El "+" en las listas de My.
   - El de descarga en el detalle del evento, que tapa "Scores".
 - **Solución:** dejar al final de la lista un espacio igual a la altura del botón flotante más el selector Lista/Tabla.
 - **Nuevo (con la fila densa):** en modo edición, con el menú abierto, la pila de botones flotantes de la derecha tapa los iconos de acción de las filas (papelera, ✓) que quedan a esa altura. Los tests lo esquivan desactivando los flotantes.
+
+> **Hecho.** Toda página con botones flotantes deja debajo un hueco igual a la pila abierta: el círculo base más cada nivel que haya encima (`--floating-stack-clearance`). Así la última fila siempre puede subir por encima de la pila, también en modo edición con 3 o 4 botones. Las listas que llenan la pantalla y hacen scroll en su propia caja (My dogs, My judges) guardan ese hueco dentro de sí mismas, sin franja muerta. Los tests ya no desactivan los flotantes.
 
 ## 🟡 P7. Formatos de fecha mezclados
 

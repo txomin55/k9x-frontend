@@ -32,6 +32,32 @@
   bottom: calc(var(--unit-1) + (var(--circle-size-md) + var(--unit-05)) * 3);
 }
 
+:root {
+  --floating-stack-levels: 1;
+  --floating-stack-clearance: calc(
+    var(--unit-1) + (var(--circle-size-md) + var(--unit-05)) *
+      var(--floating-stack-levels) + var(--unit-2)
+  );
+}
+
+:root:has(.floating-action--level-1) {
+  --floating-stack-levels: 2;
+}
+
+:root:has(.floating-action--level-2) {
+  --floating-stack-levels: 3;
+}
+
+:root:has(.floating-action--level-3) {
+  --floating-stack-levels: 4;
+}
+
+.app-shell:has(.floating-action, .floating-toggle-circle):not(
+    :has([data-fills-remaining-height])
+  ) {
+  padding-bottom: var(--floating-stack-clearance);
+}
+
 @keyframes floating-action-in {
   from {
     opacity: 0;

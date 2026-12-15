@@ -42,11 +42,6 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       ).toBeVisible();
       await openEditMode(page);
       await page.getByRole("tab", { name: "Competitors" }).click();
-      // The fixed floating toggle button overlaps the lower card actions and
-      // intercepts pointer events; neutralize it (the toggle is not needed again).
-      await page.addStyleTag({
-        content: ".floating-toggle-circle { pointer-events: none; }",
-      });
       await expect(competitorRow(page, "Luna")).toBeVisible();
       await warmDogOptions(page);
 
@@ -91,11 +86,6 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       ).toBeVisible();
       await openEditMode(page);
       await page.getByRole("tab", { name: "Competitors" }).click();
-      // The fixed floating toggle button overlaps the lower card actions and
-      // intercepts pointer events; neutralize it (the toggle is not needed again).
-      await page.addStyleTag({
-        content: ".floating-toggle-circle { pointer-events: none; }",
-      });
       await expect(competitorRow(page, "Luna")).toBeVisible();
       await warmDogOptions(page);
 
@@ -140,11 +130,6 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       ).toBeVisible();
       await openEditMode(page);
       await page.getByRole("tab", { name: "Competitors" }).click();
-      // The fixed floating toggle button overlaps the lower card actions and
-      // intercepts pointer events; neutralize it (the toggle is not needed again).
-      await page.addStyleTag({
-        content: ".floating-toggle-circle { pointer-events: none; }",
-      });
       await expect(
         page.getByRole("button", { name: "Disqualify" }).first(),
       ).toBeVisible();
@@ -186,11 +171,6 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
     async ({ page }) => {
       await setupEventDetailCrud(page);
       await page.goto(EVENT_DETAIL_URL);
-      // The fixed floating toggle button overlaps the lower card actions and
-      // intercepts pointer events; neutralize it.
-      await page.addStyleTag({
-        content: ".floating-toggle-circle { pointer-events: none; }",
-      });
       await page.getByRole("tab", { name: "Competitors" }).click();
       await expect(competitorRow(page, "Luna")).toBeVisible();
 
@@ -210,11 +190,6 @@ organizerTest.describe("Event detail competitors (write) - organizer", () => {
       ).toBeVisible();
       await openEditMode(page);
       await page.getByRole("tab", { name: "Competitors" }).click();
-      // The fixed floating toggle button overlaps the lower card actions and
-      // intercepts pointer events; neutralize it (the toggle is not needed again).
-      await page.addStyleTag({
-        content: ".floating-toggle-circle { pointer-events: none; }",
-      });
       await expect(competitorRow(page, "Luna")).toBeVisible();
 
       await verifyLocalFirstWrite(page, context, {

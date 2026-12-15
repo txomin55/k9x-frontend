@@ -27,7 +27,7 @@
 .judges-list.dense-row-list {
   box-sizing: border-box;
   overflow-y: auto;
-  padding-bottom: var(--unit-8);
+  padding-bottom: var(--floating-stack-clearance);
 }
 
 /*
