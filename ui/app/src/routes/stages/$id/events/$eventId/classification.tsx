@@ -465,6 +465,11 @@ function EventClassificationPage() {
               </Show>
               <AwardBadges awards={row.awards} />
             </span>
+            <Show when={row.handler}>
+              <span class="obdx-clf-table__handler text-caption-md">
+                {row.handler}
+              </span>
+            </Show>
           </div>
         );
       },
@@ -491,7 +496,7 @@ function EventClassificationPage() {
       accessorKey: "totalScore",
       header: t("STAGES.CLASSIFICATION.TOTAL"),
       cell: (info) => (
-        <span class="text-heading-xs">
+        <span class="obdx-clf-table__total text-heading-xs">
           {info.getValue<number>() ?? "-"}
           <Show when={info.row.original.qualification}>
             <span class="obdx-clf__qualification text-caption-sm">

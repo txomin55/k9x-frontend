@@ -78,12 +78,14 @@ Gravedad:
   - **Trials:**
     - Bandera, nombre, fecha y nº de eventos, con los eventos desplegables.
 
-## 🟠 P3. La tabla no sirve como solución: oculta columnas y pierde datos
+## ✅ P3. La tabla no sirve como solución: oculta columnas y pierde datos
 
 > **Decisión:** con la fila densa la tabla sobra; se quita en cada lista al hacer su fila densa. Solo la clasificación conserva su tabla (sirve para comparar notas).
 > - ✅ Trials: sin columna Country ni scroll horizontal (`01f03c4`), y después sin vista Tabla (`e0ee4d1`).
 > - ✅ Competidores del evento: sin vista Tabla (`e0ee4d1`).
 > - ✅ Sin vista Tabla en todas las listas anteriores. Solo queda la tabla de la clasificación.
+> - ✅ Tabla de la clasificación en el móvil: el guía va como segunda línea bajo el perro, la medalla bajo la posición y la calificación bajo el total, así el nombre gana ancho (2 líneas como mucho en lugar de 3) y la tabla ya no hace scroll lateral. Las notas por ejercicio no se meten en la celda (la tabla crecía tanto como la Lista y se salía de ancho): siguen en el detalle ▸ de cada fila.
+> - ✅ Los datos que la tabla ocultaba (jueces por ejercicio, email del juez, guía del competidor) ya salen en la segunda línea de las filas densas.
 
 - **Dónde:** todas las tablas.
 - **Qué pasa:**
@@ -242,6 +244,6 @@ El organizador no tenía forma de ir a la clasificación desde el evento. Botón
 1. ~~**P1**: bug bloqueante, arreglo acotado.~~ Hecho.
 2. ~~**P2 + P5**: fila densa en todas las listas y sin tablas.~~ Hecho.
 3. ~~**P4**: cabeceras y filtros plegables.~~ Hecho.
-4. **P3**: que las columnas que no caben pasen a segunda línea en vez de ocultarse.
+4. ~~**P3**: que las columnas que no caben pasen a segunda línea en vez de ocultarse.~~ Hecho.
 5. **P6–P10**: bugs medios.
 6. **P11–P16**: detalles.

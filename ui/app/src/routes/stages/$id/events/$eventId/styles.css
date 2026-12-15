@@ -217,10 +217,29 @@
   text-align: center;
 }
 
+.obdx-clf-table__handler {
+  color: var(--text-secondary);
+}
+
 @media (max-width: 900px) {
   .obdx-clf-table .atom-table__header:nth-child(3),
   .obdx-clf-table .atom-table__cell:nth-child(3) {
     display: none;
+  }
+
+  .obdx-clf-table__position {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .obdx-clf-table__total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .obdx-clf-table__total .obdx-clf__qualification {
+    margin-left: 0;
   }
 }
 
