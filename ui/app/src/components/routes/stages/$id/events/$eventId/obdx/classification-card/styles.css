@@ -642,6 +642,15 @@
   background: var(--surface);
 }
 
+.obdx-clf-row--pinned {
+  border-color: var(--primary-border);
+  background: color-mix(in srgb, var(--primary-soft) 50%, var(--surface));
+}
+
+.obdx-clf__pinned .obdx-clf-row--pinned {
+  box-shadow: inset var(--unit-05) 0 0 var(--primary-hover);
+}
+
 .obdx-clf-row__summary {
   position: relative;
   display: flex;
@@ -814,4 +823,42 @@
 
 .obdx-clf-row__detail {
   padding: 0 var(--unit-1) var(--unit-1);
+}
+
+@container classification-page (min-width: 768px) {
+  .obdx-clf-row__summary {
+    display: grid;
+    grid-template-columns:
+      auto minmax(0, 1fr) auto calc(var(--unit-10) + var(--unit-2))
+      auto;
+    grid-template-areas: "position main strip score pin";
+    column-gap: var(--unit-1);
+    align-items: center;
+  }
+
+  .obdx-clf-row__head {
+    display: contents;
+  }
+
+  .obdx-clf-row__scores {
+    grid-area: strip;
+  }
+
+  .obdx-clf-row__scores .obdx-clf__chip--mini {
+    flex: 0 0 var(--unit-5);
+  }
+
+  .obdx-clf-row__score {
+    align-self: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .obdx-clf-table__position .obdx-clf__position-medal {
+    height: var(--unit-2);
+  }
+
+  .obdx-clf-row__position .obdx-clf__position-medal {
+    height: calc(var(--unit-2) - var(--unit-025));
+  }
 }

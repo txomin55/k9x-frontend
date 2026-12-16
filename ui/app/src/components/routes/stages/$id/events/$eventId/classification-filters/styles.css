@@ -25,3 +25,7 @@
 .atom-segmented-control__bar > .obdx-clf__filter {
   padding-top: 0;
 }
+
+.classification .atom-segmented-control__bar {
+  padding-top: 0;
+}
