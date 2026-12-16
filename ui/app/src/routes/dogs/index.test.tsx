@@ -11,6 +11,8 @@ const dog = (overrides: Partial<PublicDog> = {}): PublicDog => ({
   sex: "MALE",
   breed: { id: "BORDER_COLLIE", name: "Border Collie" },
   rank: "742",
+  position: 1,
+  tied: false,
   ...overrides,
 });
 
@@ -199,6 +201,21 @@ describe("public dogs route", () => {
       (cell) => cell.textContent,
     );
     expect(names).toEqual(["Top", "Amber", "Zoe"]);
+  });
+
+  test("shows the ranking position the server gives before the flag, marking ties", () => {
+    dogs.mockReturnValue([
+      dog({ identification: "1", name: "Top", rank: "980", position: 1 }),
+      dog({ identification: "2", name: "Amber", rank: "512", position: 2, tied: true }),
+      dog({ identification: "3", name: "Zoe", rank: "NO_K9X_INDEX_GENERATED", position: null }),
+    ]);
+
+    const { container } = renderPage();
+
+    const positions = [...container.querySelectorAll(".dense-row__title")].map(
+      (row) => row.querySelector(".public-dog-card__position")?.textContent,
+    );
+    expect(positions).toEqual(["#1", "#2=", undefined]);
   });
 
   test("opens the dog detail by tapping its row", () => {

@@ -21,6 +21,10 @@ export interface PublicDog {
   breed: IdNameDTO;
   /** The K9X index on the 0-1000 scale, or {@link NO_K9X_INDEX}. */
   rank: string;
+  /** Place in the K9X ranking (world-wide, or the filtered country's); null when the dog has no index. */
+  position: number | null;
+  /** Another dog shares the same position. */
+  tied: boolean;
 }
 
 /** One page of the public dog directory. `size` equals `total` when the whole list came in one page. */

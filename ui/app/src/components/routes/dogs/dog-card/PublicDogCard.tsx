@@ -20,10 +20,22 @@ export default function PublicDogCard(props: {
       primaryLabel={i18n.t("DOGS.INDEX.SEE_DETAILS")}
       onPrimary={props.onSeeDetails}
       titleStart={
-        <CountryFlag
-          country={props.dog.country?.id ?? ""}
-          alt={props.dog.country?.name}
-        />
+        <>
+          <Show when={props.dog.position}>
+            {(position) => (
+              <span class="public-dog-card__position">
+                #{position()}
+                <Show when={props.dog.tied}>
+                  <span class="public-dog-card__tied">=</span>
+                </Show>
+              </span>
+            )}
+          </Show>
+          <CountryFlag
+            country={props.dog.country?.id ?? ""}
+            alt={props.dog.country?.name}
+          />
+        </>
       }
       titleEnd={
         <Show when={props.dog.sex}>

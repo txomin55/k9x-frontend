@@ -1,3 +1,19 @@
+.public-dog-card__position {
+  flex: none;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.public-dog-card__tied {
+  margin-left: var(--unit-025);
+  color: var(--text-muted);
+  font-size: var(--text-caption-md);
+  font-weight: var(--font-weight-semibold);
+  vertical-align: super;
+}
+
 .public-dog-card__score {
   display: inline-flex;
   align-items: center;
