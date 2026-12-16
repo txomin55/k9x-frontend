@@ -5,6 +5,8 @@ import {
   For,
   type JSX,
   Match,
+  Show,
+  children,
   Switch,
 } from "solid-js";
 import "./styles.css";
@@ -25,6 +27,7 @@ interface AtomSegmentedControlProps {
   control?: string;
   onControlChange?: (value: string) => void;
   controls: AtomSegmentedControlPropsControl[];
+  toolbar?: JSX.Element;
 }
 
 export function AtomSegmentedControl(props: AtomSegmentedControlProps) {
@@ -40,37 +43,49 @@ export function AtomSegmentedControl(props: AtomSegmentedControlProps) {
   createEffect(() => {
     setSelectedValue(props.control);
   });
+
+  const toolbar = children(() => props.toolbar);
+
+  const controls = () => (
+    <SegmentedControl
+      class="atom-segmented-control__controls"
+      value={selectedValue()}
+      onChange={updateSelectedValue}
+      defaultValue={props.control}
+    >
+      <SegmentedControl.Label class="atom-segmented-control__label">
+        {props.title}
+      </SegmentedControl.Label>
+      <div class="atom-segmented-control__wrapper" role="presentation">
+        <SegmentedControl.Indicator class="atom-segmented-control__indicator" />
+        <div class="atom-segmented-control__items" role="presentation">
+          <For each={props.controls}>
+            {(item) => (
+              <SegmentedControl.Item
+                value={item.value}
+                class="atom-segmented-control__item"
+                disabled={item.disabled}
+              >
+                <SegmentedControl.ItemInput class="atom-segmented-control__item-input" />
+                <SegmentedControl.ItemLabel class="atom-segmented-control__item-label">
+                  {item.text}
+                </SegmentedControl.ItemLabel>
+              </SegmentedControl.Item>
+            )}
+          </For>
+        </div>
+      </div>
+    </SegmentedControl>
+  );
+
   return (
     <div class="atom-segmented-control">
-      <SegmentedControl
-        class="atom-segmented-control__controls"
-        value={selectedValue()}
-        onChange={updateSelectedValue}
-        defaultValue={props.control}
-      >
-        <SegmentedControl.Label class="atom-segmented-control__label">
-          {props.title}
-        </SegmentedControl.Label>
-        <div class="atom-segmented-control__wrapper" role="presentation">
-          <SegmentedControl.Indicator class="atom-segmented-control__indicator" />
-          <div class="atom-segmented-control__items" role="presentation">
-            <For each={props.controls}>
-              {(item) => (
-                <SegmentedControl.Item
-                  value={item.value}
-                  class="atom-segmented-control__item"
-                  disabled={item.disabled}
-                >
-                  <SegmentedControl.ItemInput class="atom-segmented-control__item-input" />
-                  <SegmentedControl.ItemLabel class="atom-segmented-control__item-label">
-                    {item.text}
-                  </SegmentedControl.ItemLabel>
-                </SegmentedControl.Item>
-              )}
-            </For>
-          </div>
+      <Show when={toolbar()} fallback={controls()}>
+        <div class="atom-segmented-control__bar">
+          {controls()}
+          {toolbar()}
         </div>
-      </SegmentedControl>
+      </Show>
 
       <Switch>
         <For each={props.controls}>

@@ -38,6 +38,7 @@
 
 .classification__header--info > .classification__config-row {
   column-gap: var(--unit-2);
+  row-gap: var(--unit-05);
 }
 
 .classification__score-calculation {
@@ -206,6 +207,13 @@
 }
 
 .classification > .atom-segmented-control {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.obdx-clf__view {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
 }

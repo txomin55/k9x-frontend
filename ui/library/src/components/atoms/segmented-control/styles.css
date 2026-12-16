@@ -11,6 +11,23 @@
   padding: var(--unit-1) 0;
 }
 
+.atom-segmented-control__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--unit-2);
+  padding: var(--unit-1) 0;
+}
+
+.atom-segmented-control__bar > .atom-segmented-control__controls {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.atom-segmented-control__bar > :not(.atom-segmented-control__controls) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .atom-segmented-control__label {
   font-size: var(--text-caption-md);
   line-height: var(--text-caption-line-height);

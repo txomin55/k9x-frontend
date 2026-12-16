@@ -551,45 +551,91 @@ function EventClassificationPage() {
     },
   ]);
 
+  const pinnedSection = () => (
+    <Show when={pinnedCompetitors().length}>
+      <section class="obdx-clf__pinned">
+        <button
+          type="button"
+          class="obdx-clf__pinned-toggle text-caption-lg"
+          aria-expanded={!pinnedCollapsed()}
+          onClick={() => setPinnedCollapsed(!pinnedCollapsed())}
+        >
+          <span>
+            {t("STAGES.CLASSIFICATION.PINNED", {
+              count: pinnedCompetitors().length,
+            })}
+          </span>
+          <span aria-hidden="true">{pinnedCollapsed() ? "▸" : "▾"}</span>
+        </button>
+        <Show when={!pinnedCollapsed()}>
+          <div ref={fitPinnedRows} class="obdx-clf__pinned-list">
+            <For each={pinnedCompetitors()}>
+              {(competitor) => (
+                <ObdxClassificationRow
+                  competitor={competitor}
+                  trend={trends().get(competitor.dog.id)}
+                  pinned
+                  pinDisabled={liveIds().has(competitor.dog.id)}
+                  onTogglePin={() => togglePin(competitor.dog.id)}
+                  open={isPinnedOpen(competitor.dog.id)}
+                  onOpenChange={(open) =>
+                    setPinnedOpen(competitor.dog.id, open)
+                  }
+                  showScores
+                />
+              )}
+            </For>
+          </div>
+        </Show>
+      </section>
+    </Show>
+  );
+
   const listContent = () => (
-    <div ref={setScrollEl} class="obdx-clf__list">
-      <For each={sortedCompetitors()}>
-        {(item) => (
-          <ObdxClassificationRow
-            competitor={item}
-            trend={trends().get(item.dog.id)}
-            pinned={isPinned(item.dog.id)}
-            pinDisabled={liveIds().has(item.dog.id)}
-            onTogglePin={() => togglePin(item.dog.id)}
-            open={isOpen(item.dog.id)}
-            onOpenChange={(open) => setOpen(item.dog.id, open)}
-            showScores
-          />
-        )}
-      </For>
+    <div class="obdx-clf__view">
+      {pinnedSection()}
+      <div ref={setScrollEl} class="obdx-clf__list">
+        <For each={sortedCompetitors()}>
+          {(item) => (
+            <ObdxClassificationRow
+              competitor={item}
+              trend={trends().get(item.dog.id)}
+              pinned={isPinned(item.dog.id)}
+              pinDisabled={liveIds().has(item.dog.id)}
+              onTogglePin={() => togglePin(item.dog.id)}
+              open={isOpen(item.dog.id)}
+              onOpenChange={(open) => setOpen(item.dog.id, open)}
+              showScores
+            />
+          )}
+        </For>
+      </div>
     </div>
   );
 
   const tableContent = () => (
-    <div ref={setTableEl} class="obdx-clf-table">
-      <AtomTable<StageEventClassificationItemResponseDTO>
-        data={sortedCompetitors()}
-        columns={columns()}
-        getRowCanExpand={(row) => hasScoreDetail(row.original)}
-        expandOnRowClick
-        getRowId={(row) => row.dog.id}
-        expanded={expandedState()}
-        onExpandedChange={handleExpandedChange}
-        renderSubComponent={(row) => (
-          <ObdxClassificationContent
-            competitor={row.original}
-            open={isOpen(row.original.dog.id)}
-            onOpenChange={(open) => setOpen(row.original.dog.id, open)}
-            hideSquaresTotal
-            inlineDetail
-          />
-        )}
-      />
+    <div class="obdx-clf__view">
+      {pinnedSection()}
+      <div ref={setTableEl} class="obdx-clf-table">
+        <AtomTable<StageEventClassificationItemResponseDTO>
+          data={sortedCompetitors()}
+          columns={columns()}
+          getRowCanExpand={(row) => hasScoreDetail(row.original)}
+          expandOnRowClick
+          getRowId={(row) => row.dog.id}
+          expanded={expandedState()}
+          onExpandedChange={handleExpandedChange}
+          renderSubComponent={(row) => (
+            <ObdxClassificationContent
+              competitor={row.original}
+              open={isOpen(row.original.dog.id)}
+              onOpenChange={(open) => setOpen(row.original.dog.id, open)}
+              hideSquaresTotal
+              inlineDetail
+            />
+          )}
+        />
+      </div>
     </div>
   );
 
@@ -747,9 +793,9 @@ function EventClassificationPage() {
                         {eventTitle()}
                         {lastUpdatedBlock()}
                       </div>
-                      {judgesChips()}
                       <div class="classification__header--info">
                         <div class="classification__config-row">
+                          {judgesChips()}
                           {disciplineBlock()}
                           {scoreCalculationBlock()}
                           <EventRankingsLink
@@ -759,7 +805,6 @@ function EventClassificationPage() {
                         </div>
                       </div>
                     </div>
-                    {filters()}
                   </>
                 }
               >
@@ -793,45 +838,6 @@ function EventClassificationPage() {
                   </div>
                 </div>
               </Show>
-              <Show when={pinnedCompetitors().length}>
-                <section class="obdx-clf__pinned">
-                  <button
-                    type="button"
-                    class="obdx-clf__pinned-toggle text-caption-lg"
-                    aria-expanded={!pinnedCollapsed()}
-                    onClick={() => setPinnedCollapsed(!pinnedCollapsed())}
-                  >
-                    <span>
-                      {t("STAGES.CLASSIFICATION.PINNED", {
-                        count: pinnedCompetitors().length,
-                      })}
-                    </span>
-                    <span aria-hidden="true">
-                      {pinnedCollapsed() ? "▸" : "▾"}
-                    </span>
-                  </button>
-                  <Show when={!pinnedCollapsed()}>
-                    <div ref={fitPinnedRows} class="obdx-clf__pinned-list">
-                      <For each={pinnedCompetitors()}>
-                        {(competitor) => (
-                          <ObdxClassificationRow
-                            competitor={competitor}
-                            trend={trends().get(competitor.dog.id)}
-                            pinned
-                            pinDisabled={liveIds().has(competitor.dog.id)}
-                            onTogglePin={() => togglePin(competitor.dog.id)}
-                            open={isPinnedOpen(competitor.dog.id)}
-                            onOpenChange={(open) =>
-                              setPinnedOpen(competitor.dog.id, open)
-                            }
-                            showScores
-                          />
-                        )}
-                      </For>
-                    </div>
-                  </Show>
-                </section>
-              </Show>
               <Show
                 when={classification()?.obdx?.competitors?.length}
                 fallback={<span>{t("STAGES.CLASSIFICATION.NO_DATA")}</span>}
@@ -839,7 +845,10 @@ function EventClassificationPage() {
                 <Show
                   when={sortedCompetitors().length}
                   fallback={
-                    <span>{t("STAGES.CLASSIFICATION.NO_FILTER_RESULTS")}</span>
+                    <>
+                      <Show when={!isMobile()}>{filters()}</Show>
+                      <span>{t("STAGES.CLASSIFICATION.NO_FILTER_RESULTS")}</span>
+                    </>
                   }
                 >
                   <AtomSegmentedControl
@@ -847,6 +856,7 @@ function EventClassificationPage() {
                     control={controlValue()}
                     onControlChange={setControlValue}
                     controls={classificationControls()}
+                    toolbar={isMobile() ? undefined : filters()}
                   />
                 </Show>
               </Show>

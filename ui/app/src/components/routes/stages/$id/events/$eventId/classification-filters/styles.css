@@ -21,3 +21,7 @@
   flex: 1 1 16rem;
   min-width: 0;
 }
+
+.atom-segmented-control__bar > .obdx-clf__filter {
+  padding-top: 0;
+}

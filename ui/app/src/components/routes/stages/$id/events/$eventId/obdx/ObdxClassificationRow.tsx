@@ -35,6 +35,9 @@ export default function ObdxClassificationRow(
   const { t } = useI18n();
   const hasDetail = () => hasScoreDetail(props.competitor);
   const canOpen = () => hasDetail() || !props.showScores;
+  const showStrip = () =>
+    props.open ||
+    (props.showScores && (props.competitor.exercises?.length ?? 0) > 0);
 
   const chevron = () => (
     <span
@@ -129,7 +132,7 @@ export default function ObdxClassificationRow(
             <Show when={!props.showScores}>{chevron()}</Show>
           </div>
         </div>
-        <Show when={props.showScores || props.open}>
+        <Show when={showStrip()}>
           <div class="obdx-clf-row__scores">
             <ObdxScoreStrip exercises={props.competitor.exercises} />
             <Show when={props.showScores}>{chevron()}</Show>
