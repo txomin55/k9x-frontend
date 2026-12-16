@@ -442,19 +442,28 @@
 }
 
 /* The exercise column stays fixed whenever the detail scrolls. From 620px up
-   it gets a roomy 260px so names don't wrap awkwardly; below that it stays
-   compact so the score columns keep as much room as possible. */
+   it takes all the width the score columns leave (at least 260px) and the
+   judge and score columns keep a fixed width pinned to the right, so a
+   single judge doesn't float in the middle; below that it stays compact so
+   the score columns keep as much room as possible. */
 .obdx-clf__table thead th:first-child,
 .obdx-clf__ex-row td:first-child,
 .obdx-clf__tags-row td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
-  width: 260px;
+  width: auto;
   min-width: 260px;
-  max-width: 260px;
   overflow-wrap: anywhere;
   background: var(--surface);
+}
+
+.obdx-clf__table thead th:not(:first-child):not(:last-child) {
+  width: var(--unit-6);
+}
+
+.obdx-clf__table thead th:last-child {
+  width: var(--unit-10);
 }
 
 @media (max-width: 619.98px) {
