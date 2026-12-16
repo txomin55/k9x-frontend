@@ -154,6 +154,62 @@
   line-height: 1.5;
 }
 
+.landing-page__federations {
+  display: grid;
+  gap: var(--unit-1);
+}
+
+.landing-page__federations p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.landing-page__federations-list {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, calc(var(--unit-10) * 3)), 1fr)
+    );
+  gap: var(--unit-1);
+  margin: var(--unit-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-page__federation {
+  display: flex;
+  align-items: center;
+  gap: var(--unit-15);
+  padding: var(--unit-1) var(--unit-15);
+  border: 1px solid var(--border);
+  border-radius: var(--unit-15);
+}
+
+.landing-page__federation .federation-icon {
+  background: color-mix(in srgb, var(--surface) 88%, white 12%);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.landing-page__federation-text {
+  display: grid;
+  min-width: 0;
+}
+
+.landing-page__federation-id {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em;
+}
+
+.landing-page__federation-name {
+  color: var(--text-secondary);
+  font-size: var(--text-caption-md);
+  line-height: 1.3;
+}
+
 .landing-page__latest {
   display: grid;
   gap: var(--unit-2);

@@ -16,6 +16,7 @@ import {
 import { AppRoutePath } from "@/components/global/app-shell/paths";
 import PageSeo from "@/components/common/page-seo/PageSeo";
 import CountryFlag from "@/components/common/country-flag/CountryFlag";
+import FederationIcon from "@/components/common/federation-icon/FederationIcon";
 import StatusBadge from "@/components/common/status-badge/StatusBadge";
 import { useStages } from "@/services/fetch-stages/fetchStages";
 import { useI18n } from "@/stores/i18n/i18n";
@@ -36,6 +37,20 @@ import { defaultStagesDateRange, formatUtcDateOnly } from "@/utils/date";
 import "./styles.css";
 
 const CALLBACK_PARAMS_KEY = "k9x_oauth_callback_params";
+
+const SUPPORTED_FEDERATIONS = [
+  { id: "fci", name: "Fédération Cynologique Internationale" },
+  { id: "cpc", name: "Clube Português de Canicultura" },
+  { id: "dkk", name: "Dansk Kennel Klub" },
+  { id: "enci", name: "Ente Nazionale della Cinofilia Italiana" },
+  { id: "nkn", name: "Norsk Kennel Klub" },
+  { id: "okv", name: "Österreichischer Kynologenverband" },
+  { id: "rsce", name: "Real Sociedad Canina de España" },
+  { id: "scc", name: "Société Centrale Canine" },
+  { id: "skk", name: "Svenska Kennelklubben" },
+  { id: "spkl", name: "Suomen Palveluskoiraliitto" },
+  { id: "vdh", name: "Verband für das Deutsche Hundewesen" },
+];
 
 export const Route = createFileRoute("/")({
   component: EntryRoutePage,
@@ -295,6 +310,35 @@ function EntryRoutePage() {
           size="wide"
           title={i18n.t("HOME.IMPORTS_DIALOG_TITLE")}
         />
+      </div>
+
+      <div class="landing-page__federations">
+        <span class="landing-page__section-title">
+          {i18n.t("HOME.SUPPORTED_FEDERATIONS_TITLE")}
+        </span>
+        <p>{i18n.t("HOME.SUPPORTED_FEDERATIONS_DESCRIPTION")}</p>
+        <ul class="landing-page__federations-list">
+          <For each={SUPPORTED_FEDERATIONS}>
+            {(federation) => (
+              <li class="landing-page__federation">
+                <FederationIcon
+                  alt=""
+                  federation={federation.id}
+                  height={40}
+                  width={40}
+                />
+                <div class="landing-page__federation-text">
+                  <span class="landing-page__federation-id">
+                    {federation.id.toUpperCase()}
+                  </span>
+                  <span class="landing-page__federation-name">
+                    {federation.name}
+                  </span>
+                </div>
+              </li>
+            )}
+          </For>
+        </ul>
       </div>
 
       <AtomDialog

@@ -583,6 +583,8 @@
   "HOME.IMPORTS_DIALOG_TITLE": "Imported trials by date",
   "HOME.IMPORTS_DAY_COUNT": "{{count}} trials",
   "HOME.IMPORTS_EMPTY": "No trials have been imported yet.",
+  "HOME.SUPPORTED_FEDERATIONS_TITLE": "Supported federations",
+  "HOME.SUPPORTED_FEDERATIONS_DESCRIPTION": "K9X ships the official obedience regulations of these federations: grades, exercises, coefficients and tie-break rules.",
   "HOME.IMPORTS_ERROR": "The imports could not be loaded. Please try again later.",
   "HOME.FAQ_TITLE": "Frequently asked questions",
   "HOME.FAQ_WHAT_Q": "How does K9X work?",

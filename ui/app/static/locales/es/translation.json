@@ -583,6 +583,8 @@
   "HOME.IMPORTS_DIALOG_TITLE": "Pruebas importadas por fecha",
   "HOME.IMPORTS_DAY_COUNT": "{{count}} pruebas",
   "HOME.IMPORTS_EMPTY": "Todavía no se ha importado ninguna prueba.",
+  "HOME.SUPPORTED_FEDERATIONS_TITLE": "Federaciones soportadas",
+  "HOME.SUPPORTED_FEDERATIONS_DESCRIPTION": "K9X incluye los reglamentos oficiales de obediencia de estas federaciones: grados, ejercicios, coeficientes y reglas de desempate.",
   "HOME.IMPORTS_ERROR": "No se han podido cargar las importaciones. Inténtalo de nuevo más tarde.",
   "HOME.FAQ_TITLE": "Preguntas frecuentes",
   "HOME.FAQ_WHAT_Q": "¿Cómo funciona K9X?",
