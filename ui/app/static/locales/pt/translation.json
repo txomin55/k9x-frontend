@@ -817,5 +817,14 @@
   "DOGS.DETAIL.TEAM": "Equipa",
   "DOGS.DETAIL.ORIGIN": "Origem",
   "DOGS.DETAIL.LAST_UPDATE": "Última atualização",
-  "DOGS.DETAIL.NOT_FOUND": "Este cão não está disponível."
+  "DOGS.DETAIL.NOT_FOUND": "Este cão não está disponível.",
+  "MAINTENANCE.SCREEN.META_TITLE": "K9X — Voltamos já",
+  "MAINTENANCE.SCREEN.TITLE": "Estamos a atualizar os dados",
+  "MAINTENANCE.SCREEN.LEAD": "O K9X volta já. Esta página verifica a cada 30 segundos e regressa à app sozinha.",
+  "MAINTENANCE.SCREEN.SINCE": "A atualizar desde {{date}}",
+  "MAINTENANCE.SCREEN.SUPPORT_HINT": "Conta de suporte? Inicia sessão para continuar a trabalhar.",
+  "MAINTENANCE.BANNER.MESSAGE": "Modo de manutenção: só k9x.support vê a app. Os utilizadores veem o ecrã de manutenção.",
+  "MAINTENANCE.BANNER.RESTORE": "Restaurar",
+  "MAINTENANCE.BANNER.RESTORING": "A restaurar…",
+  "MAINTENANCE.BANNER.RESTORE_ERROR": "Não foi possível restaurar: {{message}}"
 }

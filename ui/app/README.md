@@ -51,6 +51,32 @@ SolidJS PWA powered by Vite and the shared components from the `library` package
 - This reconnect refetch applies to queries, not to mutations. Writes continue to go through the pending-task queue.
 - Manual verification steps for this flow live in `BACKGROUND_SYNC_TESTING.md`.
 
+## Maintenance mode
+
+- The backend can put the API in maintenance. Two operator endpoints, deliberately **outside the OpenAPI
+  contract** (not in `static/openapi.yaml`, not mocked by Prism), are called by hand through `rawRequest` in
+  `src/services/maintenance/maintenance.ts`:
+  - `GET /maintenance` (public): `{"on": boolean, "since": <epoch ms> | null}`.
+  - `PUT /secured/admin/maintenance` `{"on": boolean}`: support account only (403 otherwise).
+- While it is on, every API call from anyone but the support account answers `503 {"error": "maintenance"}`
+  (login, refresh and logout keep working).
+- Detection, state in `src/stores/maintenance/maintenance.ts`:
+  - at startup `setupMaintenanceWatch()` (mounted in `src/app.tsx`) asks `GET /maintenance`; a failure (no endpoint,
+    no network) leaves the current state alone;
+  - `rawRequest` in `src/utils/http/client.ts` is the single hook for API traffic: a 503 with
+    `error: "maintenance"` switches the store on and throws `MaintenanceError` (an `HttpRequestError` with
+    status 503, so queued offline writes stay queued as transient);
+  - while it is on, `GET /maintenance` is rechecked every 30 s; when it goes off the profile is fetched again
+    and every query is invalidated, so the app comes back by itself.
+- What is rendered (`resolveMaintenanceView`, used by `MaintenanceGate` in `AppShell` and by `AppLayout`):
+  - the support account (`SUPPORT_ACCOUNT_EMAIL`, compared with the logged-in user's `email`; the only place
+    it is written) uses the app normally, with `MaintenanceBanner` at the top and its **Restore** button
+    (`PUT … {"on": false}`, disabled and labelled "Restoring…" while it runs, error shown next to it);
+  - everyone else gets the full-page `MaintenanceScreen`, which keeps a login button; the OAuth return (`/`
+    with `?code=`) and `/auth/callback` are never blocked, so the support account can sign in;
+  - while the session is still loading nothing is rendered, so the support account never sees the screen flash.
+- Playwright pins `GET /maintenance` to off in `playwright/utils/defaultApiResponses.ts`.
+
 ## Environments and startup
 
 1. Install dependencies at the workspace root (`pnpm install`).

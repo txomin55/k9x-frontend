@@ -26,6 +26,12 @@ export default async function defaultApiResponses(page: Page) {
   await Promise.all([
     // Every country filter lists them, logged in or not, from an endpoint that needs no token.
     setupCountries(page),
+    // Operator endpoint outside the OAS (Prism does not serve it): pinned off so every suite sees the app.
+    setRouteResponses(page, {
+      method: "GET",
+      payload: { on: false, since: null },
+      pathname: "/maintenance",
+    }),
     setRouteResponses(page, {
       method: "POST",
       payload: mockAccessToken,

@@ -4,6 +4,10 @@ import {
   persistNotificationTranslations,
 } from "@/stores/i18n/i18n";
 import { extractErrorMessage } from "@/utils/http/extractErrorMessage";
+import {
+  isMaintenanceBody,
+  reportMaintenance,
+} from "@/stores/maintenance/maintenance";
 import type { LoginRequestDTO } from "@/services/secured/do-login/doLogin.types";
 import type {
   RequestOptions,
@@ -34,6 +38,14 @@ class SessionExpiredError extends HttpRequestError {
   }
 }
 
+/** A 503 with `{"error": "maintenance"}`: the backend is in maintenance and only the support account gets through. */
+class MaintenanceError extends HttpRequestError {
+  constructor(path: string) {
+    super(path, 503, `Maintenance mode is on (${path})`);
+    this.name = "MaintenanceError";
+  }
+}
+
 class NetworkRequestError extends Error {
   kind = "network" as const;
   path: string;
@@ -45,6 +57,17 @@ class NetworkRequestError extends Error {
     this.cause = cause;
   }
 }
+
+/** Reads the body of a 503 without consuming the response, and tells whether it is the maintenance one. */
+const isMaintenanceResponse = async (response: Response) => {
+  if (response.status !== 503) return false;
+
+  try {
+    return isMaintenanceBody(await response.clone().json());
+  } catch {
+    return false;
+  }
+};
 
 const getApiBaseUrl = () => import.meta.env.VITE_APP_API_ADDRESS;
 
@@ -192,6 +215,12 @@ const rawRequest = async <TResponse>({
     throw new SessionExpiredError(path);
   }
 
+  // The one place maintenance is detected from API traffic: every service goes through `rawRequest`.
+  if (await isMaintenanceResponse(response)) {
+    reportMaintenance();
+    throw new MaintenanceError(path);
+  }
+
   if (!response.ok) {
     throw new HttpRequestError(
       path,
@@ -283,6 +312,7 @@ const shouldAttemptSilentLogin = (path: string) => {
 
 export {
   HttpRequestError,
+  MaintenanceError,
   SessionExpiredError,
   loginWithToken,
   NetworkRequestError,

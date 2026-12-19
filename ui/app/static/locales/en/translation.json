@@ -817,5 +817,14 @@
   "DOGS.DETAIL.TEAM": "Team",
   "DOGS.DETAIL.ORIGIN": "Origin",
   "DOGS.DETAIL.LAST_UPDATE": "Last update",
-  "DOGS.DETAIL.NOT_FOUND": "This dog is not available."
+  "DOGS.DETAIL.NOT_FOUND": "This dog is not available.",
+  "MAINTENANCE.SCREEN.META_TITLE": "K9X — Back soon",
+  "MAINTENANCE.SCREEN.TITLE": "We are updating the data",
+  "MAINTENANCE.SCREEN.LEAD": "K9X will be back soon. This page checks every 30 seconds and returns to the app by itself.",
+  "MAINTENANCE.SCREEN.SINCE": "Updating since {{date}}",
+  "MAINTENANCE.SCREEN.SUPPORT_HINT": "Support account? Log in to keep working.",
+  "MAINTENANCE.BANNER.MESSAGE": "Maintenance mode: only k9x.support sees the app. Users see the maintenance screen.",
+  "MAINTENANCE.BANNER.RESTORE": "Restore",
+  "MAINTENANCE.BANNER.RESTORING": "Restoring…",
+  "MAINTENANCE.BANNER.RESTORE_ERROR": "Could not restore: {{message}}"
 }

@@ -125,3 +125,70 @@ describe("rawRequest on a 401", () => {
     expect(startGoogleInteractiveLogin).not.toHaveBeenCalled();
   });
 });
+
+describe("rawRequest on a 503", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    vi.resetModules();
+    fetchMock.mockReset();
+    globalThis.fetch = fetchMock as typeof fetch;
+  });
+
+  it("switches maintenance on when the body says so, whoever asked", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(503, { error: "maintenance", on: true }),
+    );
+    const { rawRequest, MaintenanceError, HttpRequestError } =
+      await loadClient();
+    const { isMaintenanceOn } = await import(
+      "@/stores/maintenance/maintenance"
+    );
+
+    const error = await rawRequest({ path: "/stages" }).catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).toBeInstanceOf(MaintenanceError);
+    expect(error).toBeInstanceOf(HttpRequestError);
+    expect((error as InstanceType<typeof HttpRequestError>).status).toBe(503);
+    expect(isMaintenanceOn()).toBe(true);
+  });
+
+  it("leaves any other 503 as a plain HTTP error", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(503, { error: "Service Unavailable" }),
+    );
+    const { rawRequest, MaintenanceError, HttpRequestError } =
+      await loadClient();
+    const { isMaintenanceOn } = await import(
+      "@/stores/maintenance/maintenance"
+    );
+
+    const error = await rawRequest({ path: "/stages" }).catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).toBeInstanceOf(HttpRequestError);
+    expect(error).not.toBeInstanceOf(MaintenanceError);
+    expect((error as Error).message).toBe("Service Unavailable");
+    expect(isMaintenanceOn()).toBe(false);
+  });
+
+  it("leaves a 503 without a JSON body alone", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response("Bad gateway", { status: 503 }),
+    );
+    const { rawRequest, MaintenanceError } = await loadClient();
+    const { isMaintenanceOn } = await import(
+      "@/stores/maintenance/maintenance"
+    );
+
+    const error = await rawRequest({ path: "/stages" }).catch(
+      (reason: unknown) => reason,
+    );
+
+    expect(error).not.toBeInstanceOf(MaintenanceError);
+    expect(isMaintenanceOn()).toBe(false);
+  });
+});

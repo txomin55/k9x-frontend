@@ -4,6 +4,7 @@ import { createEffect, onMount } from "solid-js";
 import AppLayout from "@/components/global/app-shell/layout/AppLayout";
 import TranslationsGate from "@/components/common/translations-gate/TranslationsGate";
 import Toast from "@/components/global/toast/Toast";
+import MaintenanceGate from "@/components/global/maintenance/MaintenanceGate";
 import NotificationGuard from "@/providers/notifications/NotificationsInit";
 import { resolveAppPath } from "@/utils/paths/app-paths";
 import { warmOfflineBundleInBackground } from "@/utils/service-worker/offline_bundle/warmOfflineBundle";
@@ -96,14 +97,16 @@ export default function AppShell() {
     <MetaProvider>
       <Link rel="manifest" href={resolveAppPath("/manifest.webmanifest")} />
       <TranslationsGate>
-        <NotificationGuard>
-          <AppLayout>
-            <div class="app-shell">
-              <Outlet />
-            </div>
-            <Toast />
-          </AppLayout>
-        </NotificationGuard>
+        <MaintenanceGate>
+          <NotificationGuard>
+            <AppLayout>
+              <div class="app-shell">
+                <Outlet />
+              </div>
+              <Toast />
+            </AppLayout>
+          </NotificationGuard>
+        </MaintenanceGate>
       </TranslationsGate>
     </MetaProvider>
   );

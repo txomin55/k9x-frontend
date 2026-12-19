@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/solid-query";
 import { RouterProvider } from "@tanstack/solid-router";
 import { onCleanup, onMount } from "solid-js";
 import { router } from "@/router";
+import { setupMaintenanceWatch } from "@/services/maintenance/maintenance";
 import { refetchNotificationsIfStale } from "@/services/secured/notifications/notifications";
 import { setupPendingTasksProcessing } from "@/utils/local-first/pending_tasks/pendingTasksRunner";
 import {
@@ -19,7 +20,9 @@ export default function App() {
     const unsubscribeNavigationRefetch = router.subscribe("onResolved", () => {
       void refetchNotificationsIfStale();
     });
+    const cleanupMaintenanceWatch = setupMaintenanceWatch();
     onCleanup(cleanupPendingTasksProcessing);
+    onCleanup(cleanupMaintenanceWatch);
     onCleanup(cleanupQueryRefetchOnReconnect);
     onCleanup(unsubscribeNavigationRefetch);
   });

@@ -21,6 +21,8 @@ import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomPopover from "@lib/components/atoms/popover/AtomPopover";
 import ProfileImage from "@lib/components/molecules/profile-image/ProfileImage";
 import WalkthroughDialog from "@/components/global/app-shell/layout/walkthrough/WalkthroughDialog";
+import MaintenanceBanner from "@/components/global/maintenance/MaintenanceBanner";
+import { useMaintenanceView } from "@/components/global/maintenance/useMaintenanceView";
 import FloatingShareButton from "@/components/common/floating-share-button/FloatingShareButton";
 import {
   applyTheme,
@@ -55,6 +57,7 @@ export default function AppLayout(props: ParentProps) {
   const authLoading = useAuthLoading();
   const { isOffline } = useOffline();
   const i18n = useI18n();
+  const maintenanceView = useMaintenanceView();
 
   const device = useDeviceType();
   const isDesktop = () => device() === "laptop";
@@ -132,6 +135,9 @@ export default function AppLayout(props: ParentProps) {
 
   return (
     <div class="app-layout">
+      <Show when={maintenanceView() === "support"}>
+        <MaintenanceBanner />
+      </Show>
       <WalkthroughDialog />
       <div class="app-layout__navigation">
         <button

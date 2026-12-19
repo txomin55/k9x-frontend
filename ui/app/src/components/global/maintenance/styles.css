@@ -1,0 +1,101 @@
+.maintenance-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--unit-3) var(--unit-2);
+  background:
+    radial-gradient(
+      circle at top left,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 35%
+    ),
+    linear-gradient(180deg, var(--surface-muted) 0%, var(--surface) 100%);
+}
+
+.maintenance-screen__card {
+  width: min(100%, 560px);
+  display: grid;
+  gap: var(--unit-3);
+  padding: var(--unit-4) var(--unit-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--unit-2);
+  background: color-mix(in srgb, var(--surface) 88%, white 12%);
+  box-shadow: 0 20px 60px rgba(15, 23, 32, 0.08);
+}
+
+.maintenance-screen__title {
+  margin: 0;
+}
+
+.maintenance-screen__lead {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.maintenance-screen__since {
+  color: var(--text-muted);
+}
+
+.maintenance-screen__login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--unit-2);
+  padding-top: var(--unit-2);
+  border-top: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+/* Solid red in both themes: support must never forget that users are locked out while it is on. */
+.maintenance-banner {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--unit-1) var(--unit-2);
+  padding: var(--unit-2) var(--unit-3);
+  background: var(--error-600);
+  color: #fff;
+  border-bottom: 3px solid var(--error-700);
+  box-shadow: 0 2px 12px rgba(153, 27, 27, 0.35);
+}
+
+.maintenance-banner .maintenance-banner__message,
+.maintenance-banner .maintenance-banner__error {
+  color: #fff;
+}
+
+.maintenance-banner__message {
+  flex: 1 1 260px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.maintenance-banner__message::before {
+  content: "⚠ ";
+}
+
+.maintenance-banner__actions button {
+  background: #fff;
+  color: var(--error-700);
+  border-color: #fff;
+  font-weight: 700;
+}
+
+.maintenance-banner__actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.maintenance-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--unit-1);
+}
+
+.maintenance-banner__error {
+  color: #fff;
+  font-weight: 600;
+}

@@ -18,6 +18,7 @@ import { useI18n } from "@/stores/i18n/i18n";
 import { clearLocalFirstQueryCache } from "@/utils/local-first/query_snapshots/localFirstQueryCache";
 import { clearLocalFirstData } from "@/utils/local-first/storage/localFirstDatabase";
 import { logger } from "@/utils/logger/logger";
+import { MaintenanceError } from "@/utils/http/client";
 import { processPendingTasks } from "@/utils/local-first/pending_tasks/pendingTasksRunner";
 import { resolveAppPath } from "@/utils/paths/app-paths";
 import { requestWalkthrough } from "@/components/global/app-shell/layout/walkthrough/walkthroughState";
@@ -152,6 +153,13 @@ function AuthCallbackPage() {
     try {
       await runCallback();
     } catch (error) {
+      // Signed in, but the backend is in maintenance for everyone except support: the session is kept
+      // and the maintenance screen takes over; the profile is fetched again when maintenance ends.
+      if (error instanceof MaintenanceError) {
+        setUser(null);
+        await navigate({ to: AppRoutePath.HOME as "/", replace: true });
+        return;
+      }
       logger.error(error);
       setStatus("error");
       setErrorMessage(
