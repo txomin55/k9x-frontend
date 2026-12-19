@@ -72,19 +72,17 @@ const isMaintenanceResponse = async (response: Response) => {
 const getApiBaseUrl = () => import.meta.env.VITE_APP_API_ADDRESS;
 
 /**
- * The bearer token goes to every /secured/ path, and to a public one only when the caller opts in with
- * `auth`: some public endpoints answer differently for a known user, and this keeps it visible where the
- * token travels.
+ * The bearer token, when there is one, goes to every path, public ones included: a public endpoint that
+ * does not need it ignores it, some answer differently for a known user (the ranking), and the backend in
+ * maintenance lets the support account through only when it knows who is asking.
  */
-const buildHeaders = (path: string, headers?: HeadersInit, auth = false) => {
+const buildHeaders = (path: string, headers?: HeadersInit) => {
   const nextHeaders = new Headers(headers);
   nextHeaders.set("Accept-language", getCurrentLocale());
 
-  if (path.startsWith("/secured/") || auth) {
-    const token = globalThis.localStorage.getItem(ACCESS_TOKEN_KEY);
-    if (token) {
-      nextHeaders.set("Authorization", `Bearer ${token}`);
-    }
+  const token = globalThis.localStorage.getItem(ACCESS_TOKEN_KEY);
+  if (token) {
+    nextHeaders.set("Authorization", `Bearer ${token}`);
   }
 
   if (!nextHeaders.has("Content-Type")) {
@@ -122,7 +120,6 @@ const fileNameFromContentDisposition = (header: string | null) => {
 };
 
 const createSerializableRequest = ({
-  auth = false,
   body,
   credentials,
   headers,
@@ -131,7 +128,7 @@ const createSerializableRequest = ({
 }: RequestOptions): SerializableRequest => ({
   body: serializeBody(body),
   credentials,
-  headers: serializeHeaders(buildHeaders(path, headers, auth)),
+  headers: serializeHeaders(buildHeaders(path, headers)),
   method,
   url: `${getApiBaseUrl()}${path}`,
 });
@@ -146,6 +143,7 @@ const rawRequest = async <TResponse>({
   redirectOnSessionExpired = true,
   responseType = "auto",
   retryOnUnauthorized = auth || path.startsWith("/secured/"),
+  retryOnMaintenance = true,
 }: RequestOptions): Promise<TResponse> => {
   let response: Response;
 
@@ -217,6 +215,40 @@ const rawRequest = async <TResponse>({
 
   // The one place maintenance is detected from API traffic: every service goes through `rawRequest`.
   if (await isMaintenanceResponse(response)) {
+    // Maybe it is the support account, unrecognised: the request went without a token (a public path
+    // before maintenance was known) or with one the backend forgot (a restart empties its token cache).
+    // One refresh (exempt from maintenance) and one retry with the token; a second 503 is maintenance.
+    if (
+      retryOnMaintenance &&
+      path !== REFRESH_ENDPOINT_PATH &&
+      path !== LOGIN_ENDPOINT_PATH &&
+      globalThis.localStorage.getItem(ACCESS_TOKEN_KEY)
+    ) {
+      let token: string | null = null;
+      try {
+        token = await refreshAccessToken();
+      } catch {
+        // no session to refresh: it is maintenance for this user
+      }
+      if (token) {
+        globalThis.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+        return rawRequest<TResponse>({
+          auth: true,
+          body,
+          credentials,
+          headers: {
+            ...Object.fromEntries(new Headers(headers).entries()),
+            Authorization: `Bearer ${token}`,
+          },
+          method,
+          path,
+          redirectOnSessionExpired,
+          responseType,
+          retryOnUnauthorized: false,
+          retryOnMaintenance: false,
+        });
+      }
+    }
     reportMaintenance();
     throw new MaintenanceError(path);
   }

@@ -192,3 +192,63 @@ describe("rawRequest on a 503", () => {
     expect(isMaintenanceOn()).toBe(false);
   });
 });
+
+describe("rawRequest on a maintenance 503 with a session", () => {
+  const fetchMock = vi.fn();
+  const maintenance = () => jsonResponse(503, { error: "maintenance", on: true });
+
+  beforeEach(() => {
+    vi.resetModules();
+    fetchMock.mockReset();
+    globalThis.fetch = fetchMock as typeof fetch;
+    globalThis.localStorage.setItem("k9x_access_token", "forgotten");
+  });
+
+  afterEach(() => {
+    globalThis.localStorage.clear();
+  });
+
+  it("refreshes once and retries a public path with the token: support passes", async () => {
+    fetchMock
+      .mockResolvedValueOnce(maintenance())
+      .mockResolvedValueOnce(jsonResponse(200, "fresh"))
+      .mockResolvedValueOnce(jsonResponse(200, [{ id: "s1" }]));
+    const { rawRequest } = await loadClient();
+
+    await expect(rawRequest({ path: "/stages" })).resolves.toEqual([
+      { id: "s1" },
+    ]);
+
+    expect(fetchMock.mock.calls[0][1].headers.authorization).toBe(
+      "Bearer forgotten",
+    );
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/refresh$/);
+    expect(fetchMock.mock.calls[2][1].headers.authorization).toBe(
+      "Bearer fresh",
+    );
+  });
+
+  it("is maintenance when the retry with a fresh token gets the 503 too", async () => {
+    fetchMock
+      .mockResolvedValueOnce(maintenance())
+      .mockResolvedValueOnce(jsonResponse(200, "fresh"))
+      .mockResolvedValueOnce(maintenance());
+    const { rawRequest, MaintenanceError } = await loadClient();
+
+    await expect(rawRequest({ path: "/stages" })).rejects.toBeInstanceOf(
+      MaintenanceError,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("sends the token to public paths too", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, []));
+    const { rawRequest } = await loadClient();
+
+    await rawRequest({ path: "/countries" });
+
+    expect(fetchMock.mock.calls[0][1].headers.authorization).toBe(
+      "Bearer forgotten",
+    );
+  });
+});
