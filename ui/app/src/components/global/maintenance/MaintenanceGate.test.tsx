@@ -1,6 +1,7 @@
 import { render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MaintenanceGate from "@/components/global/maintenance/MaintenanceGate";
+import { queryClient } from "@/utils/http/query-client";
 import {
   SUPPORT_ACCOUNT_EMAIL,
   setMaintenanceStatus,
@@ -65,6 +66,20 @@ describe("MaintenanceGate", () => {
     expect(
       screen.getByRole("button", { name: "GLOBAL.APP_LAYOUT.LOGIN" }),
     ).toBeEnabled();
+  });
+
+  it("refetches what failed once the support account is known in maintenance", () => {
+    const invalidate = vi
+      .spyOn(queryClient, "invalidateQueries")
+      .mockResolvedValue(undefined);
+    auth.email = SUPPORT_ACCOUNT_EMAIL;
+    renderGate();
+    expect(invalidate).not.toHaveBeenCalled();
+
+    setMaintenanceStatus({ on: true, since: null });
+
+    expect(invalidate).toHaveBeenCalledTimes(1);
+    invalidate.mockRestore();
   });
 
   it("keeps the app for the support account", () => {
