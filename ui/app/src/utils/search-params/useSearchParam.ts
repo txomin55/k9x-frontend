@@ -21,6 +21,8 @@ export function useSearchParam(
     const current = search();
     if (typeof current === "string") return current;
     if (typeof current === "number") return String(current);
+    // The router parses the search as JSON, so `?flag=true` comes back as a boolean.
+    if (typeof current === "boolean") return String(current);
     return defaultValue;
   };
 

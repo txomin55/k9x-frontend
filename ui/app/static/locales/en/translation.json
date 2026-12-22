@@ -631,6 +631,7 @@
   "MY.DOGS.LIST.LOADING_MORE": "Loading more dogs...",
   "MY.DOGS.LIST.NAME_FILTER": "Dog name",
   "MY.COMPETITIONS.LIST.NAME_FILTER": "Competition name",
+  "MY.COMPETITIONS.LIST.SHOW_FINISHED": "Show finished",
   "HOME.META_TITLE": "K9X | Canine events, live scores & competition management",
   "HOME.META_DESCRIPTION": "K9X is a self-managed platform for canine sport: browse events and results, follow live scores, enroll your dogs, and create and run competitions.",
   "STAGES.INDEX.META_TITLE": "Trials | K9X",

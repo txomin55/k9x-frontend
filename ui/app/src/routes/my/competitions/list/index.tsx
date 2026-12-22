@@ -11,12 +11,14 @@ import CountryFilter, {
   ANY_COUNTRY,
 } from "@/components/common/country-filter/CountryFilter";
 import Page from "@/components/common/page/Page";
+import AtomCheckbox from "@lib/components/atoms/checkbox/AtomCheckbox";
 import CompetitionCard from "@/components/routes/my/competitions/list/competition-card/CompetitionCard";
 import {
   useCompetitions,
   useCompetitionsByCountry,
 } from "@/services/secured/competition-crud/competitionCrud";
 import { useAuthUser } from "@/stores/auth/auth";
+import { COMPETITION_STATUS } from "@/utils/competition";
 import { useI18n } from "@/stores/i18n/i18n";
 import { buildNameMatcher, isSameCountry } from "@/utils/filter/nameFilter";
 import { isOffline } from "@/utils/local-first/localFirstPolicy";
@@ -57,6 +59,9 @@ function MyCompetitionsIndexPage() {
     "country",
     ANY_COUNTRY,
   );
+  // Finished competitions are hidden unless asked for: seeing them has to be a deliberate choice.
+  const [finishedFilter, setFinishedFilter] = useSearchParam("finished", "");
+  const showFinished = () => finishedFilter() === "true";
 
   // The country travels in the request; the name is still matched here, over what came back.
   const competitionsByCountry = useCompetitionsByCountry(countryFilter);
@@ -71,7 +76,8 @@ function MyCompetitionsIndexPage() {
     return listedCompetitions().filter(
       (competition) =>
         matches(competition.name) &&
-        isSameCountry(competition.country, country),
+        isSameCountry(competition.country, country) &&
+        (showFinished() || competition.status !== COMPETITION_STATUS.FINISHED),
     );
   });
 
@@ -113,6 +119,7 @@ function MyCompetitionsIndexPage() {
             active={[
               textFilterChip(nameFilter()),
               countryFilterChip(countryFilter()),
+              showFinished() && i18n.t("MY.COMPETITIONS.LIST.SHOW_FINISHED"),
             ]}
           >
             <NameFilter
@@ -123,6 +130,11 @@ function MyCompetitionsIndexPage() {
             <CountryFilter
               value={countryFilter()}
               onChange={setCountryFilter}
+            />
+            <AtomCheckbox
+              label={i18n.t("MY.COMPETITIONS.LIST.SHOW_FINISHED")}
+              checked={showFinished()}
+              setChecked={(checked) => setFinishedFilter(checked ? "true" : "")}
             />
           </CollapsibleFilters>
           <Show
