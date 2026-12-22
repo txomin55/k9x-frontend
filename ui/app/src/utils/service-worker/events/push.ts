@@ -67,7 +67,8 @@ export const registerPushHandler = (scope) => {
             // A Web Push body is plain text, so an organizer's *bold* would reach the tray with the
             // asterisks in it. The in-app list renders the markers instead of dropping them.
             body: stripRichTextMarkers(body),
-            icon: iconUrl,
+            // Only the badge (the small icon in the header and status bar). The installed app already puts
+            // its own icon and name in the notification header, so a large `icon` showed the logo twice.
             badge: iconUrl,
             // `notification-click.ts` reads `data.url` to open/focus the app on click.
             data: { url },
