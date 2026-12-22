@@ -1,4 +1,5 @@
 .maintenance-screen {
+  box-sizing: border-box;
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -13,6 +14,7 @@
 }
 
 .maintenance-screen__card {
+  box-sizing: border-box;
   width: min(100%, 560px);
   display: grid;
   gap: var(--unit-3);
@@ -21,6 +23,12 @@
   border-radius: var(--unit-2);
   background: color-mix(in srgb, var(--surface) 88%, white 12%);
   box-shadow: 0 20px 60px rgba(15, 23, 32, 0.08);
+}
+
+@media (max-width: 360px) {
+  .maintenance-screen__card {
+    padding-inline: var(--unit-2);
+  }
 }
 
 .maintenance-screen__title {
