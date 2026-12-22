@@ -12,16 +12,17 @@ pnpm/turbo monorepo with a SolidJS PWA and a component library. Uses Vite 7, Sol
 
 ## Project structure
 
-- `ui/app`: SolidJS + Vite PWA, Prism mock server over a runtime-generated `static/openapi.yaml`, Playwright for E2E and Vitest for unit tests.
+- `ui/app`: SolidJS + Vite PWA, Playwright for E2E and Vitest for unit tests.
 - `ui/library`: SolidJS component library with Vite, Storybook 10/Chromatic, and Vitest.
 - `configuration/my-vitest`: shared Vitest preset.
 - `coverage_processor`: utilities to merge coverage and junit.
 
 ## Local development
 
-- `pnpm dev`: runs `ui/app/start:integrated`.
-- `pnpm --filter ./ui/app run start:standalone`: builds the service worker, prepares the standalone OpenAPI spec, starts Prism on `http://127.0.0.1:4010`, and starts Vite on `http://127.0.0.1:3000`.
-- `pnpm --filter ./ui/app run start:integrated|serve|preview`: alternative app modes.
+- `pnpm dev`: the app on `http://localhost:5173`, against the backend on `http://localhost:4000`.
+- `pnpm --filter ./ui/app run start:standalone`: the same app against the remote Apidog mock, which can be behind the contract.
+- `pnpm oas:types`: generates the API types from `../k9x-oas-definition/openapi.yaml`, so that repository has to be cloned next to this one. The result is committed.
+- `pnpm --filter ./ui/app run preview`: serves the built app.
 - `pnpm build`: `turbo run build -- --mode ${CI_BUILD_ENV}` (uses `CI_BUILD_ENV` to select the mode for each package build).
 
 ## Quality and formatting
@@ -30,6 +31,7 @@ pnpm/turbo monorepo with a SolidJS PWA and a component library. Uses Vite 7, Sol
 - `pnpm lint:fix`: same pass applying every safe fix.
 - `pnpm format`: Biome formatter only (`biome format --write .`), covering TS/TSX/JS/JSON/CSS.
 - `pnpm typecheck`: runs TypeScript checks for app, Playwright, library, shared config, and coverage processor.
+- `make verify`: lint, types and unit tests, at the same time. `make e2e` runs Playwright.
 - Pre-commit via Make: `make pre-commit` runs `pnpm lint` + unit tests.
 
 ## Tests and coverage
@@ -43,10 +45,7 @@ pnpm/turbo monorepo with a SolidJS PWA and a component library. Uses Vite 7, Sol
 - Combined coverage:
   - `pnpm total:coverage-merge` mixes merged unit coverage with Playwright E2E coverage and writes `lcov.info` and `cobertura-coverage.xml` to `.reports/test/total/coverage`.
 
-## CI workflow
+## Conventions
 
-- GitHub Actions workflow lives in `.github/workflows/pull-request.yml`.
-- `unit_tests`: installs dependencies, runs unit coverage, and uploads `.reports`.
-- `e2e_tests`: caches Playwright browsers under `ui/app/.cache/ms-playwright`, prepares the standalone OpenAPI spec, runs Playwright E2E coverage, and uploads `.reports`.
-- `test_summary`: downloads unit/e2e artifacts, merges coverage, and publishes the combined Cobertura report.
-- `sonar_check`: downloads the same artifacts and runs the SonarQube scan against `.reports`.
+How to work here, and what a change has to meet, is in [CLAUDE.md](CLAUDE.md). The workflows in
+`.github/workflows` only deploy, and are started by hand.

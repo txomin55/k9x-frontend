@@ -13,6 +13,7 @@
     "test:e2e:coverage": "playwright test",
     "test:smoke": "playwright test --config playwright.smoke.config.ts",
     "test:smoke:report": "playwright show-report .reports/test/smoke/html",
+    "oas:types": "openapi-typescript ../../../k9x-oas-definition/openapi.yaml -o src/services/_generated/api.d.ts",
     "ts": "pnpm exec tsc"
   },
   "license": "MIT",
@@ -30,6 +31,7 @@
     "@vitest/coverage-v8": "catalog:",
     "monocart-coverage-reports": "^2.12.9",
     "my-vitest": "workspace:^",
+    "openapi-typescript": "7.13.0",
     "vite": "catalog:",
     "vite-jsconfig-paths": "catalog:",
     "vite-plugin-commonjs": "^0.10.4",

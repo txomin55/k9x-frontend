@@ -19,6 +19,7 @@
     "test:e2e:coverage": "pnpm --filter ./ui/app test:e2e:coverage",
     "total:coverage-merge": "tsx coverage_processor/total_coverage_processor.ts",
     "preinstall": "npx only-allow pnpm",
+    "oas:types": "pnpm --filter ./ui/app oas:types",
     "dev": "pnpm --filter ./ui/app dev"
   },
   "devDependencies": {
