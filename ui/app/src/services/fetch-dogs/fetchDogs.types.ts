@@ -62,6 +62,8 @@ export interface PublicDogDetail {
   threeFciGenerationsConfirmed: boolean | null;
   /** Epoch millis of the last change to the dog. */
   lastUpdate: number;
+  /** Email of the user that owns the dog; absent when nobody does, which is when it can be claimed. */
+  owner?: string | null;
 }
 
 /**

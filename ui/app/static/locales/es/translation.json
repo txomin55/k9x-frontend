@@ -818,6 +818,8 @@
   "DOGS.DETAIL.TEAM": "Equipo",
   "DOGS.DETAIL.ORIGIN": "Origen",
   "DOGS.DETAIL.LAST_UPDATE": "Última actualización",
+  "DOGS.DETAIL.CLAIM": "Reclamar este perro",
+  "DOGS.DETAIL.LOGIN_TO_CLAIM": "Inicia sesión para reclamar este perro",
   "DOGS.DETAIL.NOT_FOUND": "Este perro no está disponible.",
   "MAINTENANCE.SCREEN.META_TITLE": "K9X — Volvemos enseguida",
   "MAINTENANCE.SCREEN.TITLE": "Estamos actualizando los datos",

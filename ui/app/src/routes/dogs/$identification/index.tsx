@@ -1,9 +1,14 @@
+import AtomButton, {
+  BUTTON_TYPES,
+} from "@lib/components/atoms/button/AtomButton";
+import AtomDialog from "@lib/components/atoms/dialog/AtomDialog";
 import AtomSkeleton from "@lib/components/atoms/skeleton/AtomSkeleton";
 import { AtomSegmentedControl } from "@lib/components/atoms/segmented-control/AtomSegmentedControl";
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   createEffect,
   createMemo,
+  createSignal,
   For,
   Show,
   Suspense,
@@ -12,6 +17,7 @@ import {
 import CountryFlag from "@/components/common/country-flag/CountryFlag";
 import Page from "@/components/common/page/Page";
 import PageSeo from "@/components/common/page-seo/PageSeo";
+import OwnDogForm from "@/components/global/app-shell/layout/navigation/OwnDogForm";
 import SexIcon from "@/components/common/sex-icon/SexIcon";
 import DogK9xIndex from "@/components/routes/dogs/dog-k9x-index/DogK9xIndex";
 import DogK9xRanking from "@/components/routes/dogs/dog-k9x-ranking/DogK9xRanking";
@@ -24,8 +30,10 @@ import {
 } from "@/services/fetch-dogs/fetchDogs";
 import type { PublicDogDetail } from "@/services/fetch-dogs/fetchDogs.types";
 import type { IdNameDTO } from "@/services/secured/judge-crud/judgeCrud.types";
+import { useAuthUser } from "@/stores/auth/auth";
 import { useI18n } from "@/stores/i18n/i18n";
 import { formatDateTime } from "@/utils/date";
+import { startGoogleInteractiveLogin } from "@/utils/google-auth/googleAuth";
 import { useSearchParam } from "@/utils/search-params/useSearchParam";
 import "./styles.css";
 
@@ -135,6 +143,48 @@ function DogDetailTabs(props: { bio: JSX.Element; country?: IdNameDTO }) {
       onControlChange={setTabParam}
       controls={controls()}
     />
+  );
+}
+
+/**
+ * Offered only on a dog nobody owns. A signed-in reader asks for it through the same Google Form as «Take
+ * ownership» in their own dog list; anyone else is first asked to log in, as the stage page does to enroll.
+ */
+function DogClaim(props: { identification: string }) {
+  const i18n = useI18n();
+  const user = useAuthUser();
+  const [isOpen, setIsOpen] = createSignal(false);
+
+  return (
+    <div class="dog-detail__claim">
+      <Show
+        when={user()}
+        fallback={
+          <AtomButton
+            type={BUTTON_TYPES.GHOST}
+            onClick={startGoogleInteractiveLogin}
+          >
+            {i18n.t("DOGS.DETAIL.LOGIN_TO_CLAIM")}
+          </AtomButton>
+        }
+      >
+        <AtomButton onClick={() => setIsOpen(true)}>
+          {i18n.t("DOGS.DETAIL.CLAIM")}
+        </AtomButton>
+        <AtomDialog
+          title={i18n.t("DOGS.DETAIL.CLAIM")}
+          content={
+            <OwnDogForm
+              dogIdentification={props.identification}
+              onClose={() => setIsOpen(false)}
+            />
+          }
+          open={isOpen()}
+          onOpenChange={setIsOpen}
+          trigger={<span aria-hidden />}
+        />
+      </Show>
+    </div>
   );
 }
 
@@ -259,6 +309,9 @@ function PublicDogDetailPage() {
                   />
                 </Show>
               </div>
+              <Show when={!detail().owner?.trim()}>
+                <DogClaim identification={detail().identification} />
+              </Show>
               <DogDetailTabs
                 country={detail().country}
                 bio={

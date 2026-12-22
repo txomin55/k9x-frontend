@@ -106,3 +106,8 @@
   flex: 2 1 calc(var(--unit-10) * 6);
   min-width: 0;
 }
+
+.dog-detail__claim {
+  display: flex;
+  justify-content: flex-end;
+}

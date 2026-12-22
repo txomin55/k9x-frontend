@@ -79,6 +79,24 @@ vi.mock("@/components/routes/dogs/dog-k9x-ranking/DogK9xRanking", () => ({
   ),
 }));
 
+const user = vi.fn<() => { email: string } | undefined>(() => undefined);
+
+vi.mock("@/stores/auth/auth", () => ({
+  useAuthUser: () => user,
+}));
+
+const startLogin = vi.fn();
+
+vi.mock("@/utils/google-auth/googleAuth", () => ({
+  startGoogleInteractiveLogin: () => startLogin(),
+}));
+
+vi.mock("@/components/global/app-shell/layout/navigation/OwnDogForm", () => ({
+  default: (props: { dogIdentification: string }) => (
+    <div class="own-dog-form-stub">{props.dogIdentification}</div>
+  ),
+}));
+
 vi.mock("@/components/common/page-seo/PageSeo", () => ({
   default: () => null,
 }));
@@ -119,6 +137,55 @@ describe("public dog detail route", () => {
     setTabParam.mockClear();
     prefetchParticipations.mockClear();
     prefetchIndex.mockClear();
+    user.mockReturnValue(undefined);
+    startLogin.mockClear();
+  });
+
+  test("offers no claim on a dog that already has an owner", () => {
+    dog.mockReturnValue(detail({ owner: "someone@k9x.com" }));
+    user.mockReturnValue({ email: "me@k9x.com" });
+
+    const { container } = renderPage();
+
+    expect(container.querySelector(".dog-detail__claim")).toBeNull();
+  });
+
+  /** A signed-in reader claims a dog nobody owns through the same form as «Take ownership». */
+  test("lets a signed-in reader claim a dog nobody owns", () => {
+    dog.mockReturnValue(detail({ owner: null }));
+    user.mockReturnValue({ email: "me@k9x.com" });
+
+    const { container } = renderPage();
+
+    const claim = container.querySelector(".dog-detail__claim button")!;
+    fireEvent.click(claim);
+
+    expect(startLogin).not.toHaveBeenCalled();
+    expect(document.querySelector(".own-dog-form-stub")).toHaveTextContent(
+      "981098106001010",
+    );
+  });
+
+  /** A blank owner is how the clients store "nobody": that dog can be claimed too. */
+  test("reads a blank owner as nobody", () => {
+    dog.mockReturnValue(detail({ owner: "  " }));
+    user.mockReturnValue({ email: "me@k9x.com" });
+
+    const { container } = renderPage();
+
+    expect(container.querySelector(".dog-detail__claim")).not.toBeNull();
+  });
+
+  /** As on the stage page to enroll, a reader with no session is asked to log in first. */
+  test("asks a reader with no session to log in to claim a dog nobody owns", () => {
+    dog.mockReturnValue(detail({ owner: undefined }));
+
+    const { container } = renderPage();
+
+    fireEvent.click(container.querySelector(".dog-detail__claim button")!);
+
+    expect(startLogin).toHaveBeenCalled();
+    expect(document.querySelector(".own-dog-form-stub")).toBeNull();
   });
 
   test("shows the public fields of the dog, without its chip, license, height or FCI generations", () => {

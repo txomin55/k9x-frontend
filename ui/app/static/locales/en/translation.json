@@ -818,6 +818,8 @@
   "DOGS.DETAIL.TEAM": "Team",
   "DOGS.DETAIL.ORIGIN": "Origin",
   "DOGS.DETAIL.LAST_UPDATE": "Last update",
+  "DOGS.DETAIL.CLAIM": "Claim this dog",
+  "DOGS.DETAIL.LOGIN_TO_CLAIM": "Log in to claim this dog",
   "DOGS.DETAIL.NOT_FOUND": "This dog is not available.",
   "MAINTENANCE.SCREEN.META_TITLE": "K9X — Back soon",
   "MAINTENANCE.SCREEN.TITLE": "We are updating the data",
