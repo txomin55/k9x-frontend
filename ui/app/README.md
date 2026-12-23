@@ -32,14 +32,14 @@ SolidJS PWA powered by Vite and the shared components from the `library` package
 ## Local-first data
 
 - GET-style data reads use `fetchWithOfflineSnapshot()` from
-  `src/utils/local_first/query_snapshots/querySnapshotFetch.ts`.
+  `src/utils/local-first/query_snapshots/querySnapshotFetch.ts`.
 - Query snapshots are stored in IndexedDB through the local-first database.
 - The `user` payload is stored as a plain serializable object, not as a method-based view model, so it survives
   persistence and can be restored offline.
 - When a request fails, the app falls back to the persisted snapshot if one exists, even if `navigator.onLine`
   does not yet reflect the real network failure.
 - Offline mutations are not cached as queries. They are queued and retried through
-  `src/utils/local_first/pending_tasks/pendingTasksRunner.ts`.
+  `src/utils/local-first/pending_tasks/pendingTasksRunner.ts`.
 
 ## Reconnect behavior
 
@@ -49,12 +49,11 @@ SolidJS PWA powered by Vite and the shared components from the `library` package
 - Cached TanStack queries are also refetched on reconnect via `setupQueryRefetchOnReconnect()` in
   `src/utils/http/query-client.ts`.
 - This reconnect refetch applies to queries, not to mutations. Writes continue to go through the pending-task queue.
-- Manual verification steps for this flow live in `BACKGROUND_SYNC_TESTING.md`.
 
 ## Maintenance mode
 
 - The backend can put the API in maintenance. Two operator endpoints, deliberately **outside the OpenAPI
-  contract** (not in `static/openapi.yaml`, not mocked by Prism), are called by hand through `rawRequest` in
+  contract** (not in `openapi.yaml`), are called by hand through `rawRequest` in
   `src/services/maintenance/maintenance.ts`:
   - `GET /maintenance` (public): `{"on": boolean, "since": <epoch ms> | null}`.
   - `PUT /secured/admin/maintenance` `{"on": boolean}`: support account only (403 otherwise).
@@ -81,8 +80,8 @@ SolidJS PWA powered by Vite and the shared components from the `library` package
 
 1. Install dependencies at the workspace root (`pnpm install`).
 2. Start in standalone (mock) mode with:
-    - `pnpm run start:standalone` (builds `static/sw.js`, downloads the standalone OAS into `static/openapi.yaml`,
-      starts Prism at `http://127.0.0.1:4010`, and starts Vite at `http://127.0.0.1:3000`).
+    - `pnpm run start:standalone` (builds `static/sw.js` and starts Vite at `http://localhost:5173`, against the
+      remote Apidog mock set in `.env.standalone`).
 3. Start in integrated mode with:
     - `pnpm run dev` or `pnpm run start:integrated`.
 4. Service worker builds:
@@ -92,12 +91,7 @@ SolidJS PWA powered by Vite and the shared components from the `library` package
     - `pnpm run build`
     - `pnpm run preview`
     - `pnpm run preview` serves `.output/public` using `npx serve .output/public -l 5173`
-6. Mock server only:
-    - `pnpm run prepare:standalone-oas && pnpm run mock-server`
-7. CI web server mode:
-    - `pnpm run start:standalone:prepared` expects `static/openapi.yaml` to already exist and does not download it
-      again.
-8. GitHub Pages artifact build: `bash ./ci-scripts/pages.sh`.
+6. GitHub Pages artifact build: `bash ./ci-scripts/pages.sh`.
 
 ## Testing
 
@@ -105,11 +99,9 @@ SolidJS PWA powered by Vite and the shared components from the `library` package
   Coverage uses the Vitest `v8` provider. Reports include `ui/app` files plus any `ui/library` components that are
   actually executed from app tests. This is intentional so shared UI exercised through the app is accounted for without
   forcing coverage over the whole library package.
-- Background Sync:
-  - See `BACKGROUND_SYNC_TESTING.md` for the unit-test scope plus the Chrome/Chromium manual verification flow.
 - E2E (Playwright, Chromium):
-    - `pnpm run test:e2e:coverage` runs the Playwright suite against standalone mode.
-    - Playwright starts `pnpm run start:standalone` locally and `pnpm run start:standalone:prepared` in CI.
+    - `pnpm run test:e2e:coverage` runs the Playwright suite. It starts `pnpm run start:standalone` unless something is
+      already running on port 5173, and answers every API request with its own mocks.
     - Coverage is generated via `monocart-coverage-reports` into `.reports/test/e2e/coverage`.
     - Reports:
         - JUnit: `.reports/test/e2e/junit.xml`

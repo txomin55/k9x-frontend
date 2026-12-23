@@ -18,6 +18,7 @@
       "!**/test-results",
       "!**/.reports",
       "!**/routeTree.gen.ts",
+      "!**/_generated",
       "!**/*.svg",
       "!.fallowrc.jsonc",
       "!pnpm-lock.yaml"
