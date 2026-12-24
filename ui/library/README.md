@@ -44,9 +44,9 @@ Install dependencies with `pnpm install` at the workspace root and use the scrip
 [Chromatic](https://www.chromatic.com/) generates visual snapshots for each story and publishes the library:
 
 - Run `pnpm run chromatic` to upload the build.
-- Useful URLs:
-    - Library: https://www.chromatic.com/library?appId=664da716aa9828a2c671d8b6&branch=master
-    - Component: https://www.chromatic.com/component?appId=664da716aa9828a2c671d8b6&csfId=atoms-corebutton&branch=master
+- It takes the project token from `CHROMATIC_PROJECT_TOKEN`, in `ui/library/.env`, which git ignores. Never write it in a
+  tracked file.
+- Published Storybook, open to anyone: https://main--6b2d22b21d094630a74ed29a.chromatic.com/
 
 ## Tests
 
